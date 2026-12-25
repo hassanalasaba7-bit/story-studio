@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>استوديو قصص الغموض العائلي</title>
+<meta name="theme-color" content="#10131f">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#10131f;color:#f4f1e8;line-height:1.7}
+header{padding:22px 18px 8px;text-align:center}h1{font-size:28px;margin:0;color:#f2c14e}h2{color:#f2c14e;margin:10px 0}h3{margin:14px 0 6px}
+.sub{color:#c9c4b4;margin:4px 0}main{max-width:860px;margin:auto;padding:14px 16px 60px}
+.bigbtn{display:block;width:100%;padding:20px;margin:12px 0;font-size:21px;font-weight:700;border:0;border-radius:18px;background:#f2c14e;color:#17130a;cursor:pointer}
+.bigbtn.alt{background:#232842;color:#f4f1e8;border:1px solid #3a4066}.bigbtn:disabled{opacity:.5}
+.btn{padding:12px 18px;margin:6px 4px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:#f2c14e;color:#17130a;cursor:pointer}
+.btn.alt{background:#232842;color:#f4f1e8;border:1px solid #3a4066}.btn.danger{background:#7a2730;color:#fff}.btn:disabled{opacity:.5}
+.card{background:#191e33;border:1px solid #2d3354;border-radius:18px;padding:16px;margin:14px 0}
+input,textarea,select{width:100%;padding:13px;margin:6px 0 12px;font-size:16px;border-radius:12px;border:1px solid #3a4066;background:#0d1020;color:#f4f1e8;font-family:inherit}
+label{font-weight:700}.note{color:#c9c4b4;font-size:14px}.ok{color:#7ee2a0}.warn{color:#ffd166}.err{color:#ff8f9d}
+.progress{height:16px;background:#0d1020;border-radius:99px;overflow:hidden;margin:8px 0}.progress>div{height:100%;background:#f2c14e;width:0;transition:width .4s}
+#playerWrap{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:16/9}
+#playerWrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+#playerWrap img.show{opacity:1}
+#subtitle{position:absolute;left:4%;right:4%;bottom:5%;text-align:center;font-size:clamp(17px,4.6vw,30px);font-weight:800;text-shadow:0 2px 8px #000;background:rgba(0,0,0,.45);border-radius:14px;padding:8px 12px}
+#subtitle .gold{color:#f2c14e}
+#titleCard{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:rgba(5,6,14,.55);padding:20px}
+#titleCard div{font-size:clamp(28px,8vw,54px);font-weight:900;color:#f2c14e;text-shadow:0 3px 14px #000}
+.scene{border-top:1px solid #2d3354;padding:12px 0}.scene img{max-width:100%;border-radius:12px}
+.copybox{white-space:pre-wrap;background:#0d1020;border:1px solid #3a4066;border-radius:12px;padding:12px;word-break:break-word}
+.hidden{display:none!important}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direction:ltr;display:inline-block}
+</style>
+</head>
+<body>
+<header><h1>🎬 استوديو قصص الغموض العائلي</h1><p class="sub">قصص واقعية 3–5 دقائق بصوت راوٍ، مجاناً من متصفحك</p></header>
+<main>
+<section id="screen-home">
+ <div class="card" id="homeStatus">جارٍ فتح الاستوديو…</div>
+ <button class="bigbtn" id="btnWatch">▶ شاهد الفيديو النهائي</button>
+ <button class="bigbtn" id="btnNew">✍ اصنع قصة جديدة</button>
+ <button class="bigbtn alt" id="btnStories">📚 قصصي السابقة</button>
+ <button class="bigbtn alt" id="btnSettings">🔑 الإعدادات والمفاتيح</button>
+ <p class="note">كل بياناتك ومفاتيحك تبقى على جهازك فقط. الإنتاج يكمل أثناء فتح الموقع؛ إذا أغلقته يتوقف ويكمل من الناقص عند فتحه من جديد.</p>
+</section>
+
+<section id="screen-stories" class="hidden">
+ <button class="btn alt" data-home>⬅ الرئيسية</button><h2>قصصي</h2><div id="storyList"></div>
+</section>
+
+<section id="screen-new" class="hidden">
+ <button class="btn alt" data-home>⬅ الرئيسية</button><h2>قصة جديدة</h2>
+ <div class="card">
+  <button class="bigbtn" id="btnInvent">✨ اخترع لي قصة كاملة الآن</button>
+  <p class="note">ما تحتاج فكرة: الموقع يخترع فكرة غموض عائلي جديدة ويكتب القصة والمشاهد ونص الراوي المشكّل، وأنت تراجع وتعدّل قبل الإنتاج. إذا ما عجبتك اضغط «فكرة أخرى».</p>
+  <label>طول القصة</label>
+  <select id="sceneCount"><option value="10">قصيرة — 10 مشاهد (نحو 3 دقائق)</option><option value="12" selected>متوسطة — 12 مشهداً (نحو 4 دقائق)</option><option value="15">طويلة — 15 مشهداً (نحو 5 دقائق)</option></select>
+  <p class="note" id="createMsg"></p>
+ </div>
+ <div class="card">
+  <h3>أو اختر فكرة جاهزة بضغطة</h3><div id="ideaChips"></div>
+ </div>
+ <div class="card">
+  <label>أو اكتب فكرتك بجملة واحدة</label>
+  <textarea id="idea" rows="2" placeholder="مثال: أم تجد كل صباح كوب شاي ساخناً أمام باب غرفة ابنها المسافر منذ سنوات…"></textarea>
+  <button class="btn" id="btnCreate">اكتب القصة من فكرتي</button>
+ </div>
+ <div class="card">
+  <label>أو الصق قصة جاهزة كاملة</label>
+  <textarea id="pasteStory" rows="6" placeholder="الصق قصتك هنا، وسيقسمها الموقع مشاهد تلقائياً…"></textarea>
+  <button class="btn" id="btnPaste">قسّمها مشاهد وافتحها</button>
+ </div>
+</section>
+
+<section id="screen-story" class="hidden">
+ <button class="btn alt" data-home>⬅ الرئيسية</button>
+ <h2 id="storyTitle"></h2><p class="sub" id="storyIdea"></p>
+ <div class="card">
+  <div id="prodStatus">…</div><div class="progress"><div id="prodBar"></div></div>
+  <button class="bigbtn" id="btnProduce">🎬 أنتج الفيديو كاملاً</button>
+  <button class="btn alt" id="btnAnotherIdea">🔄 فكرة أخرى (قصة جديدة، لا تحذف هذه)</button>
+  <p class="note">يولّد الناقص فقط: الصور واللقطات وصوت الراوي. الجاهز لا يُعاد أبداً. إذا انتهت الحصة اليومية ينتظر، ويكمل عند فتح الموقع لاحقاً من أول قطعة ناقصة.</p>
+ </div>
+ <div class="card">
+  <h3>المشاهدة</h3>
+  <div id="playerWrap"><img id="imgA" alt=""><img id="imgB" alt=""><div id="titleCard"><div id="titleCardText"></div></div><div id="subtitle">اضغط تشغيل</div></div>
+  <div class="row">
+   <button class="btn" id="btnPlay">▶ تشغيل</button>
+   <button class="btn alt" id="btnStop">⏹ إيقاف</button>
+   <button class="btn alt" id="btnFx">المؤثرات: تشغيل</button>
+  </div>
+  <audio id="narration" preload="auto"></audio>
+ </div>
+ <div class="card">
+  <h3>التنزيل والنشر</h3>
+  <p class="note" id="sizeNote"></p>
+  <div class="row">
+   <button class="btn" id="btnDlMain">⬇ فيديو يوتيوب أفقي 16:9</button>
+   <button class="btn alt" id="btnDlTeaser">⬇ مقطع عمودي 9:16</button>
+   <button class="btn alt" id="btnThumb">🖼 الصورة المصغرة</button>
+   <button class="btn alt" id="btnCancelDl" disabled>إلغاء التنزيل</button>
+  </div>
+  <p class="note" id="dlMsg">يُركّب الفيديو داخل متصفحك بجودة قوية وحجم صغير، ويستغرق وقتاً بقدر مدة الفيديو تقريباً.</p>
+  <h3>حزمة النشر</h3><div id="publishPack"></div>
+  <button class="btn alt" id="btnBundle">📦 تنزيل حزمة النشر كاملة (بيانات منظمة)</button>
+  <p class="note">ملف واحد فيه العنوان والوصف والهاشتاغات وأسماء ملفات الفيديو والصورة المصغرة ببنية واضحة، جاهز لأي نشر مستقبلي.</p>
+ </div>
+ <div class="card"><h3>المشاهد (قابلة للتحرير)</h3><div id="sceneList"></div>
+  <button class="btn" id="btnSaveScenes">حفظ التعديلات</button>
+  <button class="btn alt" id="btnExtend">➕ أضف فصلاً (3 مشاهد)</button>
+  <button class="btn danger" id="btnDeleteStory">حذف القصة</button>
+ </div>
+</section>
+
+<section id="screen-settings" class="hidden">
+ <button class="btn alt" data-home>⬅ الرئيسية</button><h2>الإعدادات والمفاتيح</h2>
+ <div class="card">
+  <h3>مفتاح Agnes (الصور وكتابة القصة)</h3>
+  <p class="note">مجاني من <a href="https://platform.agnes-ai.com" target="_blank" rel="noopener">platform.agnes-ai.com</a>: سجّل، ثم API Keys، ثم أنشئ مفتاحاً والصقه هنا. لا تشترك في أي خطة مدفوعة.</p>
+  <input id="agnesKey" type="password" autocomplete="off" placeholder="الصق مفتاح Agnes هنا">
+  <div class="row"><button class="btn" id="saveAgnes">حفظ</button><button class="btn danger" id="delAgnes">حذف</button><span id="agnesState"></span></div>
+ </div>
+ <div class="card">
+  <h3>مفتاح Gemini (صوت الراوي)</h3>
+  <p class="note">مجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> بحسابك: أنشئ مفتاحاً في مشروع مجاني، بدون تفعيل فوترة وبدون بطاقة، والصقه هنا.</p>
+  <input id="geminiKey" type="password" autocomplete="off" placeholder="الصق مفتاح Gemini هنا">
+  <div class="row"><button class="btn" id="saveGemini">حفظ</button><button class="btn danger" id="delGemini">حذف</button><span id="geminiState"></span></div>
+  <button class="btn alt" id="btnVoiceTest">🔊 جرّب صوت الراوي</button><span id="voiceTestMsg"></span>
+ </div>
+ <div class="card">
+  <h3>🔔 تنبيهات جاهزية الحلقة</h3>
+  <p class="note">ينبّهك الموقع فور اكتمال إنتاج حلقة 100%، وعند توقف الإنتاج بانتظار تجدد الحصة. كل إعدادات التنبيه تُحفظ على جهازك فقط.</p>
+  <label><input type="checkbox" id="notifyMaster" style="width:auto"> تشغيل التنبيهات (مفتاح عام)</label>
+  <h4>تنبيه المتصفح (مجاني)</h4>
+  <p class="note">يظهر تنبيه على جهازك والموقع مفتوح أو في الخلفية. لا يُطلب الإذن إلا عندما تضغط الزر.</p>
+  <label><input type="checkbox" id="notifyBrowser" style="width:auto"> تفعيل تنبيه المتصفح</label>
+  <div class="row"><button class="btn" id="btnNotifyPerm">فعّل تنبيه المتصفح</button>
+  <button class="btn alt" id="btnNotifyTest">جرّب تنبيه المتصفح</button></div>
+  <p class="note" id="notifyPermState"></p>
+  <h4>تنبيه تيليجرام (مجاني، اختياري)</h4>
+  <p class="note">كيف تنشئ بوتاً خاصاً بك مجاناً:<br>
+  1) افتح تيليجرام وابحث عن <b>@BotFather</b> وابدأ معه محادثة.<br>
+  2) أرسل له الأمر <b>/newbot</b>، ثم اختر اسماً للبوت، ثم اسم مستخدم ينتهي بكلمة bot.<br>
+  3) سيعطيك رمزاً (Token) طويلاً؛ انسخه والصقه في خانة «رمز البوت» هنا. لا تشاركه مع أحد.<br>
+  4) افتح بوتك الجديد في تيليجرام واضغط «ابدأ / Start» وأرسل له أي رسالة.<br>
+  5) للحصول على معرّف محادثتك: ابحث عن <b>@userinfobot</b> وأرسل له أي رسالة، وسيرد عليك برقم هو معرّفك؛ الصقه في خانة «معرّف المحادثة».</p>
+  <label>رمز بوت تيليجرام</label>
+  <input id="tgToken" type="password" autocomplete="off" placeholder="الصق رمز البوت هنا">
+  <label>معرّف المحادثة</label>
+  <input id="tgChat" type="text" autocomplete="off" placeholder="مثال: 123456789">
+  <label><input type="checkbox" id="notifyTelegram" style="width:auto"> تفعيل تنبيه تيليجرام عند اكتمال حلقة أو توقفها بالحصة</label>
+  <div class="row"><button class="btn" id="saveNotify">حفظ إعدادات التنبيه</button>
+  <button class="btn alt" id="btnTgTest">جرّب التنبيه</button></div>
+  <h4>واتساب (اختياري، يحتاج خدمة وسيطة منك)</h4>
+  <p class="note">بصراحة: واتساب الرسمي للأعمال ليس مجانياً ببساطة؛ يحتاج حساب أعمال وموافقات ورسوماً على الرسائل، ولا يستطيع هذا الموقع إرسال واتساب مباشرة. هذا الخيار لا يعمل إلا إذا ربطت بنفسك خدمة وسيطة اخترتها أنت تعطيك رابط webhook يستقبل الرسالة ويحوّلها لواتساب. الصق رابطها هنا وسيُرسل إليه الموقع نص التنبيه بصيغة JSON. بدون خدمة منك، اتركه فارغاً ولن يحدث شيء.</p>
+  <label>رابط webhook لخدمتك الوسيطة (إن وجدت)</label>
+  <input id="waWebhook" type="url" autocomplete="off" placeholder="https://…">
+  <label><input type="checkbox" id="notifyWhatsapp" style="width:auto"> إرسال التنبيه إلى رابط الـ webhook أعلاه</label>
+  <h4>البريد الإلكتروني (يدوي فقط)</h4>
+  <p class="note">موقع ثابت مثل هذا لا يستطيع إرسال بريد تلقائياً بدون خادم. الزر التالي يفتح بريدك أنت برسالة جاهزة، وأنت تضغط إرسال بنفسك؛ هو تذكير يدوي، ليس تنبيهاً تلقائياً.</p>
+  <label>بريدك الإلكتروني</label>
+  <input id="notifyEmail" type="email" autocomplete="off" placeholder="name@example.com">
+  <div class="row"><button class="btn alt" id="btnMailReady">افتح بريدي برسالة جاهزة (يدوي)</button></div>
+  <p class="note" id="notifyMsg"></p>
+ </div>
+ <div class="card">
+  <h3>النسخة الاحتياطية</h3>
+  <p class="note">ملف واحد فيه قصصك وصورك وأصواتك (بدون المفاتيح). احفظه عندك، واستعده في أي متصفح.</p>
+  <div class="row"><button class="btn" id="btnBackup">⬇ تنزيل نسخة احتياطية</button>
+  <label class="btn alt" style="cursor:pointer">⬆ استعادة من ملف<input id="restoreFile" type="file" accept="application/json" class="hidden"></label></div>
+  <p class="note" id="backupMsg"></p>
+ </div>
+ <p class="note">قفل مجاني: هذا الموقع يستخدم النماذج المجانية فقط ولا يحتوي أي مسار دفع أو فوترة.</p>
+</section>
+</main>
+<script>
+"use strict";
+const HIJAB="Every woman in the image wears a fully covering hijab and modest loose long clothing with long sleeves, same hijab color for the same character in every shot. ";
+const SEED=[
+ {
+  "title": "مفتاح الغرفة المقفلة",
+  "idea": "غرفة الأب المقفلة التي يُسمع منها صوت مفتاح كل ليلة بعد وفاته",
+  "consistency": "Mariam, 68-year-old Arab widow, always wearing a fully covering deep teal hijab (same deep teal hijab in every scene) and a modest loose long dark teal dress with long sleeves; Sami, her 38-year-old son, short black beard, navy shirt; Layla, her 32-year-old daughter, always wearing a fully covering burgundy hijab (same burgundy hijab in every scene) and a modest loose long burgundy dress with long sleeves; Abu Fouad, 74-year-old neighbor, white moustache, grey flat cap; old Levantine stone house with arched windows, wooden doors, warm lamps. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene.",
+  "publish": {
+   "title": "مفتاح الغرفة المقفلة | قصة غموض عائلي حقيقية المشاعر",
+   "desc": "غرفة الأب المقفلة التي يُسمع منها صوت مفتاح كل ليلة بعد وفاته\n\nقصة غموض عائلي واقعي: سرّ داخل بيت، وخطّاف من أول ثانية، ونهاية لم يتوقعها أحد.\nإذا أعجبتك القصة اشترك في القناة وفعّل الجرس، واكتب في التعليقات: هل توقعت النهاية؟\n\nتنبيه: هذا المحتوى مُنتج بمساعدة الذكاء الاصطناعي (نص وصور وتعليق)، والشخصيات خيالية.",
+   "tags": "#قصص #غموض #قصة_عائلية #حكايات #قصص_مؤثرة #دراما #سر_العائلة"
+  },
+  "scenes": [
+   {
+    "narration": "في الليلة التي دفنّا فيها أبي، جلسنا صامتين في الصالة... وفجأة سمعنا صوت مفتاح يدور ببطء داخل غرفته المقفلة. من الداخل. نظرت أمي إلى الباب وقالت بصوت مرتجف: أبوكم رجع؟",
+    "tts": "فِي اللَّيْلَةِ الَّتِي دَفَنَّا فِيهَا أَبِي، جَلَسْنَا صَامِتِينَ فِي الصَّالَةِ. وَفَجْأَةً، سَمِعْنَا صَوْتَ مِفْتَاحٍ يَدُورُ بِبُطْءٍ، دَاخِلَ غُرْفَتِهِ الْمُقْفَلَةِ. مِنَ الدَّاخِلِ. نَظَرَتْ أُمِّي إِلَى الْبَابِ، وَقَالَتْ بِصَوْتٍ مُرْتَجِفٍ: أَبُوكُمْ رَجَعَ؟",
+    "visual": "العائلة صامتة في صالة معتمة، وكل الأنظار تتجه نحو باب خشبي مقفل",
+    "prompt": "A grieving Arab family sitting in silence in a dim living room at night, Mariam in her deep teal hijab and Layla in her burgundy hijab beside Sami, all turning toward a closed wooden bedroom door, a keyhole glowing faintly with lamplight from inside. Character and location lock: Mariam, 68-year-old Arab widow, always wearing a fully covering deep teal hijab (same deep teal hijab in every scene) and a modest loose long dark teal dress with long sleeves; Sami, her 38-year-old son, short black beard, navy shirt; Layla, her 32-year-old daughter, always wearing a fully covering burgundy hijab (same burgundy hijab in every scene) and a modest loose long burgundy dress with long sleeves; Abu Fouad, 74-year-old neighbor, white moustache, grey flat cap; old Levantine stone house with arched windows, wooden doors, warm lamps. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "اقترب سامي من الباب وطرق ثلاث مرات. لا جواب. وضع أذنه على الخشب فسمع خطوات خفيفة تبتعد، ثم صوت كرسي يتحرك. الغرفة مقفلة منذ أسبوع، والمفتاح الوحيد... في جيب أبي الذي دُفن معه.",
+    "tts": "اِقْتَرَبَ سَامِي مِنَ الْبَابِ، وَطَرَقَ ثَلَاثَ مَرَّاتٍ. لَا جَوَابَ. وَضَعَ أُذُنَهُ عَلَى الْخَشَبِ، فَسَمِعَ خُطُوَاتٍ خَفِيفَةً تَبْتَعِدُ، ثُمَّ صَوْتَ كُرْسِيٍّ يَتَحَرَّكُ. الْغُرْفَةُ مُقْفَلَةٌ مُنْذُ أُسْبُوعٍ، وَالْمِفْتَاحُ الْوَحِيدُ، فِي جَيْبِ أَبِي الَّذِي دُفِنَ مَعَهُ.",
+    "visual": "سامي يلصق أذنه بباب الغرفة المقفلة وأمه وأخته خلفه بخوف",
+    "prompt": "Sami pressing his ear against a locked wooden door in a dark hallway, his mother Mariam in her deep teal hijab and his sister Layla in her burgundy hijab standing behind him frightened, single warm lamp. Character and location lock: Mariam, 68-year-old Arab widow, always wearing a fully covering deep teal hijab (same deep teal hijab in every scene) and a modest loose long dark teal dress with long sleeves; Sami, her 38-year-old son, short black beard, navy shirt; Layla, her 32-year-old daughter, always wearing a fully covering burgundy hijab (same burgundy hijab in every scene) and a modest loose long burgundy dress with long sleeves; Abu Fouad, 74-year-old neighbor, white moustache, grey flat cap; old Levantine stone house with arched windows, wooden doors, warm lamps. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "في الصباح، كسر سامي القفل أخيراً. الغرفة كما تركها أبي تماماً: سرير مرتب، نظارته على الطاولة، وكوب شاي... ما زال دافئاً. وعلى المكتب وجدنا ظرفاً أبيض مكتوباً عليه بخط أبي: إلى مريم، في عيد زواجنا.",
+    "tts": "فِي الصَّبَاحِ، كَسَرَ سَامِي الْقُفْلَ أَخِيرًا. الْغُرْفَةُ كَمَا تَرَكَهَا أَبِي تَمَامًا: سَرِيرٌ مُرَتَّبٌ، وَنَظَّارَتُهُ عَلَى الطَّاوِلَةِ، وَكُوبُ شَايٍ، مَا زَالَ دَافِئًا. وَعَلَى الْمَكْتَبِ وَجَدْنَا ظَرْفًا أَبْيَضَ، مَكْتُوبًا عَلَيْهِ بِخَطِّ أَبِي: إِلَى مَرْيَمَ، فِي عِيدِ زَوَاجِنَا.",
+    "visual": "باب الغرفة مفتوح، سرير مرتب وكوب شاي يتصاعد منه البخار وظرف أبيض على المكتب",
+    "prompt": "An opened bedroom door revealing a neatly made bed, reading glasses on a side table, a steaming cup of tea, and a white envelope on a wooden desk, morning light through arched window. Character and location lock: Mariam, 68-year-old Arab widow, always wearing a fully covering deep teal hijab (same deep teal hijab in every scene) and a modest loose long dark teal dress with long sleeves; Sami, her 38-year-old son, short black beard, navy shirt; Layla, her 32-year-old daughter, always wearing a fully covering burgundy hijab (same burgundy hijab in every scene) and a modest loose long burgundy dress with long sleeves; Abu Fouad, 74-year-old neighbor, white moustache, grey flat cap; old Levantine stone house with arched windows, wooden doors, warm lamps. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "فتحت أمي الظرف بيدين ترتجفان. كان فيه رسالة قصيرة: مريم، سامحيني أني أخفيت عنك مرضي. كنت أريد أن أراك تضحكين، لا أن تعدّي أيامي. ثم سقط من الظرف مفتاح صغير آخر... لم نره من قبل.",
+    "tts": "فَتَحَتْ أُمِّي الظَّرْفَ بِيَدَيْنِ تَرْتَجِفَانِ. كَانَ فِيهِ رِسَالَةٌ قَصِيرَةٌ: مَرْيَمُ، سَامِحِينِي أَنِّي أَخْفَيْتُ عَنْكِ مَرَضِي. كُنْتُ أُرِيدُ أَنْ أَرَاكِ تَضْحَكِينَ، لَا أَنْ تَعُدِّي أَيَّامِي. ثُمَّ سَقَطَ مِنَ الظَّرْفِ مِفْتَاحٌ صَغِيرٌ آخَرُ، لَمْ نَرَهُ مِنْ قَبْلُ.",
+    "visual": "مريم تقرأ رسالة وبجانبها سامي وليلى، ومفتاح صغير على الطاولة",
+    "prompt": "Mariam in her deep teal hijab reading a handwritten letter with trembling hands, Sami and Layla in her burgundy hijab beside her, a small brass key on the table, emotional warm light. Character and location lock: Mariam, 68-year-old Arab widow, always wearing a fully covering deep teal hijab (same deep teal hijab in every scene) and a modest loose long dark teal dress with long sleeves; Sami, her 38-year-old son, short black beard, navy shirt; Layla, her 32-year-old daughter, always wearing a fully covering burgundy hijab (same burgundy hijab in every scene) and a modest loose long burgundy dress with long sleeves; Abu Fouad, 74-year-old neighbor, white moustache, grey flat cap; old Levantine stone house with arched windows, wooden doors, warm lamps. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "سألنا الجيران واحداً واحداً. الجميع أقسم أنه لم يقترب من بيتنا. إلا أبو فؤاد، جارنا العجوز، الذي تجنّب النظر في عيوننا وقال: الميت لا يرجع يا أولاد... اتركوا الغرفة وشأنها.",
+    "tts": "سَأَلْنَا الْجِيرَانَ وَاحِدًا وَاحِدًا. الْجَمِيعُ أَقْسَمَ أَنَّهُ لَمْ يَقْتَرِبْ مِنْ بَيْتِنَا. إِلَّا أَبَا فُؤَادٍ، جَارَنَا الْعَجُوزَ، الَّذِي تَجَنَّبَ النَّظَرَ فِي عُيُونِنَا، وَقَالَ: الْمَيِّتُ لَا يَرْجِعُ يَا أَوْلَادُ. اُتْرُكُوا الْغُرْفَةَ وَشَأْنَهَا.",
+    "visual": "أبو فؤاد عند باب بيته يتجنب النظر، وسامي يواجهه",
+    "prompt": "An elderly neighbor with a grey flat cap avoiding eye contact at his doorway while Sami questions him, old stone alley, late afternoon light. Character and location lock: Mariam, 68-year-old Arab widow, always wearing a fully covering deep teal hijab (same deep teal hijab in every scene) and a modest loose long dark teal dress with long sleeves; Sami, her 38-year-old son, short black beard, navy shirt; Layla, her 32-year-old daughter, always wearing a fully covering burgundy hijab (same burgundy hijab in every scene) and a modest loose long burgundy dress with long sleeves; Abu Fouad, 74-year-old neighbor, white moustache, grey flat cap; old Levantine stone house with arched windows, wooden doors, warm lamps. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "تلك الليلة، اختبأ سامي في الصالة المظلمة يراقب باب الغرفة. عند الثانية فجراً، سمع صوت المفتاح من جديد. قفز وفتح الباب دفعة واحدة... فوجد أبو فؤاد واقفاً في الداخل، يحمل إبريق ماء، وعيناه مليئتان بالدموع.",
+    "tts": "تِلْكَ اللَّيْلَةَ، اِخْتَبَأَ سَامِي فِي الصَّالَةِ الْمُظْلِمَةِ، يُرَاقِبُ بَابَ الْغُرْفَةِ. عِنْدَ السَّاعَةِ الثَّانِيَةِ فَجْرًا، سَمِعَ صَوْتَ الْمِفْتَاحِ مِنْ جَدِيدٍ. قَفَزَ وَفَتَحَ الْبَابَ دُفْعَةً وَاحِدَةً، فَوَجَدَ أَبَا فُؤَادٍ وَاقِفًا فِي الدَّاخِلِ، يَحْمِلُ إِبْرِيقَ مَاءٍ، وَعَيْنَاهُ مَلِيئَتَانِ بِالدُّمُوعِ.",
+    "visual": "سامي يفتح باب الغرفة فجأة فيجد أبو فؤاد بالداخل يحمل إبريقاً",
+    "prompt": "Sami throwing open a bedroom door at night to find elderly Abu Fouad inside holding a water jug, tears in his eyes, dramatic lamplight. Character and location lock: Mariam, 68-year-old Arab widow, always wearing a fully covering deep teal hijab (same deep teal hijab in every scene) and a modest loose long dark teal dress with long sleeves; Sami, her 38-year-old son, short black beard, navy shirt; Layla, her 32-year-old daughter, always wearing a fully covering burgundy hijab (same burgundy hijab in every scene) and a modest loose long burgundy dress with long sleeves; Abu Fouad, 74-year-old neighbor, white moustache, grey flat cap; old Levantine stone house with arched windows, wooden doors, warm lamps. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "قال أبو فؤاد: أبوك عرف بمرضه قبل سنة. طلب مني وعدين: أن أسقي نبتته كل ليلة حتى لا تموت قبله، وأن أوصل رسائله إليكم في مواعيدها، حتى لا تشعروا أنه غاب فجأة.",
+    "tts": "قَالَ أَبُو فُؤَادٍ: أَبُوكُمْ عَرَفَ بِمَرَضِهِ قَبْلَ سَنَةٍ. طَلَبَ مِنِّي وَعْدَيْنِ: أَنْ أَسْقِيَ نَبْتَتَهُ كُلَّ لَيْلَةٍ حَتَّى لَا تَمُوتَ قَبْلَهُ، وَأَنْ أُوصِلَ رَسَائِلَهُ إِلَيْكُمْ فِي مَوَاعِيدِهَا، حَتَّى لَا تَشْعُرُوا أَنَّهُ غَابَ فَجْأَةً.",
+    "visual": "أبو فؤاد يسقي نبتة صغيرة عند نافذة الغرفة ويتحدث بحزن",
+    "prompt": "Abu Fouad watering a small green plant on a windowsill inside the bedroom, speaking sadly, moonlight and warm lamp mixing. Character and location lock: Mariam, 68-year-old Arab widow, always wearing a fully covering deep teal hijab (same deep teal hijab in every scene) and a modest loose long dark teal dress with long sleeves; Sami, her 38-year-old son, short black beard, navy shirt; Layla, her 32-year-old daughter, always wearing a fully covering burgundy hijab (same burgundy hijab in every scene) and a modest loose long burgundy dress with long sleeves; Abu Fouad, 74-year-old neighbor, white moustache, grey flat cap; old Levantine stone house with arched windows, wooden doors, warm lamps. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "أخرج من جيبه دفتراً صغيراً فيه تواريخ مكتوبة بخط أبي: رسالة لمريم في عيد الزواج، ورسالة لسامي يوم يولد ابنه، ورسالة لليلى يوم زفافها. كان أبي قد خطط لحضور مستقبلنا... حتى وهو يرحل.",
+    "tts": "أَخْرَجَ مِنْ جَيْبِهِ دَفْتَرًا صَغِيرًا، فِيهِ تَوَارِيخُ مَكْتُوبَةٌ بِخَطِّ أَبِي: رِسَالَةٌ لِمَرْيَمَ فِي عِيدِ الزَّوَاجِ، وَرِسَالَةٌ لِسَامِي يَوْمَ يُولَدُ ابْنُهُ، وَرِسَالَةٌ لِلَيْلَى يَوْمَ زِفَافِهَا. كَانَ أَبِي قَدْ خَطَّطَ لِحُضُورِ مُسْتَقْبَلِنَا، حَتَّى وَهُوَ يَرْحَلُ.",
+    "visual": "دفتر صغير مفتوح على تواريخ مكتوبة بخط اليد بجانب أظرف مرتبة",
+    "prompt": "A small notebook open with handwritten dates beside a neat stack of sealed white envelopes on a wooden desk, warm desk lamp. Character and location lock: Mariam, 68-year-old Arab widow, always wearing a fully covering deep teal hijab (same deep teal hijab in every scene) and a modest loose long dark teal dress with long sleeves; Sami, her 38-year-old son, short black beard, navy shirt; Layla, her 32-year-old daughter, always wearing a fully covering burgundy hijab (same burgundy hijab in every scene) and a modest loose long burgundy dress with long sleeves; Abu Fouad, 74-year-old neighbor, white moustache, grey flat cap; old Levantine stone house with arched windows, wooden doors, warm lamps. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "بكت أمي كما لم تبكِ يوم الدفن. ثم ضحكت فجأة وقالت: حتى بعد موته، ما زال يفاجئني. وفي تلك الليلة، نامت لأول مرة منذ أسبوع، والمفتاح الصغير تحت وسادتها.",
+    "tts": "بَكَتْ أُمِّي كَمَا لَمْ تَبْكِ يَوْمَ الدَّفْنِ. ثُمَّ ضَحِكَتْ فَجْأَةً، وَقَالَتْ: حَتَّى بَعْدَ مَوْتِهِ، مَا زَالَ يُفَاجِئُنِي. وَفِي تِلْكَ اللَّيْلَةِ، نَامَتْ لِأَوَّلِ مَرَّةٍ مُنْذُ أُسْبُوعٍ، وَالْمِفْتَاحُ الصَّغِيرُ تَحْتَ وِسَادَتِهَا.",
+    "visual": "مريم تبتسم بين الدموع وهي تمسك المفتاح الصغير في غرفتها",
+    "prompt": "Mariam in her deep teal hijab smiling through tears holding a small brass key in her bedroom at night, soft warm bedside lamp, peaceful mood. Character and location lock: Mariam, 68-year-old Arab widow, always wearing a fully covering deep teal hijab (same deep teal hijab in every scene) and a modest loose long dark teal dress with long sleeves; Sami, her 38-year-old son, short black beard, navy shirt; Layla, her 32-year-old daughter, always wearing a fully covering burgundy hijab (same burgundy hijab in every scene) and a modest loose long burgundy dress with long sleeves; Abu Fouad, 74-year-old neighbor, white moustache, grey flat cap; old Levantine stone house with arched windows, wooden doors, warm lamps. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "لكن بقي سؤال واحد: ما هذا المفتاح الصغير الذي سقط من الظرف؟ جرّبناه على كل أدراج البيت فلم يفتح شيئاً. حتى تذكّرت ليلى صندوق أبي الخشبي القديم في السقيفة، الذي لم يفتحه أحد منذ ثلاثين سنة.",
+    "tts": "لَكِنْ بَقِيَ سُؤَالٌ وَاحِدٌ: مَا هَذَا الْمِفْتَاحُ الصَّغِيرُ الَّذِي سَقَطَ مِنَ الظَّرْفِ؟ جَرَّبْنَاهُ عَلَى كُلِّ أَدْرَاجِ الْبَيْتِ، فَلَمْ يَفْتَحْ شَيْئًا. حَتَّى تَذَكَّرَتْ لَيْلَى صُنْدُوقَ أَبِي الْخَشَبِيَّ الْقَدِيمَ فِي السَّقِيفَةِ، الَّذِي لَمْ يَفْتَحْهُ أَحَدٌ مُنْذُ ثَلَاثِينَ سَنَةً.",
+    "visual": "ليلى تحمل صندوقاً خشبياً قديماً مغبراً من السقيفة",
+    "prompt": "Layla in her burgundy hijab carrying an old dusty wooden chest down from an attic, cobwebs and shafts of light, family watching below. Character and location lock: Mariam, 68-year-old Arab widow, always wearing a fully covering deep teal hijab (same deep teal hijab in every scene) and a modest loose long dark teal dress with long sleeves; Sami, her 38-year-old son, short black beard, navy shirt; Layla, her 32-year-old daughter, always wearing a fully covering burgundy hijab (same burgundy hijab in every scene) and a modest loose long burgundy dress with long sleeves; Abu Fouad, 74-year-old neighbor, white moustache, grey flat cap; old Levantine stone house with arched windows, wooden doors, warm lamps. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "دار المفتاح بسهولة، كأنه انتظر هذه اللحظة. داخل الصندوق: صور زفاف أمي وأبي، وذهبها الذي ظنت أنه ضاع في الحرب، ورسالة أخيرة: مريم، الذهب أمانة عندي منذ أربعين سنة، واليوم أعيده إليك... مع قلبي.",
+    "tts": "دَارَ الْمِفْتَاحُ بِسُهُولَةٍ، كَأَنَّهُ انْتَظَرَ هَذِهِ اللَّحْظَةَ. دَاخِلَ الصُّنْدُوقِ: صُوَرُ زِفَافِ أُمِّي وَأَبِي، وَذَهَبُهَا الَّذِي ظَنَّتْ أَنَّهُ ضَاعَ فِي الْحَرْبِ، وَرِسَالَةٌ أَخِيرَةٌ: مَرْيَمُ، الذَّهَبُ أَمَانَةٌ عِنْدِي مُنْذُ أَرْبَعِينَ سَنَةً، وَالْيَوْمَ أُعِيدُهُ إِلَيْكِ، مَعَ قَلْبِي.",
+    "visual": "الصندوق مفتوح وفيه صور قديمة وأساور ذهبية ورسالة",
+    "prompt": "An open wooden chest containing old wedding photographs in which the bride wears a fully covering white hijab, gold bracelets, and a folded letter, Mariam's hands reaching in, golden warm light. Character and location lock: Mariam, 68-year-old Arab widow, always wearing a fully covering deep teal hijab (same deep teal hijab in every scene) and a modest loose long dark teal dress with long sleeves; Sami, her 38-year-old son, short black beard, navy shirt; Layla, her 32-year-old daughter, always wearing a fully covering burgundy hijab (same burgundy hijab in every scene) and a modest loose long burgundy dress with long sleeves; Abu Fouad, 74-year-old neighbor, white moustache, grey flat cap; old Levantine stone house with arched windows, wooden doors, warm lamps. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "منذ تلك الليلة، لم نعد نقفل غرفة أبي. صارت غرفة الرسائل، نجلس فيها كل جمعة نقرأ ونتذكر. لأن بعض الناس لا يرحلون حقاً... هم فقط ينتقلون من البيت إلى القلب، ويتركون المفتاح مع من يحبون.",
+    "tts": "مُنْذُ تِلْكَ اللَّيْلَةِ، لَمْ نَعُدْ نُقْفِلُ غُرْفَةَ أَبِي. صَارَتْ غُرْفَةَ الرَّسَائِلِ، نَجْلِسُ فِيهَا كُلَّ جُمُعَةٍ، نَقْرَأُ وَنَتَذَكَّرُ. لِأَنَّ بَعْضَ النَّاسِ لَا يَرْحَلُونَ حَقًّا، هُمْ فَقَطْ يَنْتَقِلُونَ مِنَ الْبَيْتِ إِلَى الْقَلْبِ، وَيَتْرُكُونَ الْمِفْتَاحَ مَعَ مَنْ يُحِبُّونَ.",
+    "visual": "العائلة مجتمعة في غرفة الأب حول طاولة عليها الرسائل والشاي، أجواء دافئة",
+    "prompt": "The family gathered warmly in the father's room around a table with letters and tea glasses, Mariam in her deep teal hijab and Layla in her burgundy hijab smiling, evening lamplight, hopeful peaceful ending. Character and location lock: Mariam, 68-year-old Arab widow, always wearing a fully covering deep teal hijab (same deep teal hijab in every scene) and a modest loose long dark teal dress with long sleeves; Sami, her 38-year-old son, short black beard, navy shirt; Layla, her 32-year-old daughter, always wearing a fully covering burgundy hijab (same burgundy hijab in every scene) and a modest loose long burgundy dress with long sleeves; Abu Fouad, 74-year-old neighbor, white moustache, grey flat cap; old Levantine stone house with arched windows, wooden doors, warm lamps. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   }
+  ]
+ },
+ {
+  "title": "الصورة التي تصل كل ليلة",
+  "idea": "صورة تصل كل ليلة 3:33 لبيتنا من الخارج، وشخص يقترب من الباب خطوة كل ليلة",
+  "consistency": "Noura, 58-year-old Arab widow, always wearing a fully covering deep navy hijab (same deep navy hijab in every scene) and a modest loose long dark abaya with long sleeves; Karim, her 34-year-old son, short beard, dark grey sweater; Sara, her 27-year-old daughter, always wearing a fully covering dusty-rose hijab (same dusty-rose hijab in every scene) and a modest loose long dress with long sleeves; old Arab stone house with a wooden front door and a side door, quiet street at night, warm lamps inside, cold blue night outside. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene.",
+  "publish": {
+   "title": "",
+   "desc": "",
+   "tags": ""
+  },
+  "scenes": [
+   {
+    "narration": "كل ليلة، في الثالثة وثلاث وثلاثين دقيقة، تصل إلى هاتف أبي الميت صورة لبيتنا من الخارج. في الليلة الأولى كان الشخص بعيداً عند أول الشارع. وفي الثانية صار أقرب خطوة. قالت أمي وهي ترتجف: في الليلة السابعة... سيصل إلى الباب.",
+    "tts": "كُلَّ لَيْلَةٍ، فِي الثَّالِثَةِ وَثَلَاثٍ وَثَلَاثِينَ دَقِيقَةً، تَصِلُ إِلَى هَاتِفِ أَبِي الْمَيِّتِ صُورَةٌ لِبَيْتِنَا مِنَ الْخَارِجِ. فِي اللَّيْلَةِ الْأُولَى كَانَ الشَّخْصُ بَعِيدًا عِنْدَ أَوَّلِ الشَّارِعِ. وَفِي الثَّانِيَةِ صَارَ أَقْرَبَ خُطْوَةً. قَالَتْ أُمِّي وَهِيَ تَرْتَجِفُ: فِي اللَّيْلَةِ السَّابِعَةِ، سَيَصِلُ إِلَى الْبَابِ.",
+    "visual": "هاتف يضيء في الظلام يعرض صورة بيت من الخارج وشخصاً بعيداً في الشارع",
+    "prompt": "A phone glowing in a dark bedroom showing a night photo of a stone house from the street, a distant figure in a dark abaya standing far down the road, 3:33 mood, cold blue night. Character and location lock: Noura, 58-year-old Arab widow, always wearing a fully covering deep navy hijab (same deep navy hijab in every scene) and a modest loose long dark abaya with long sleeves; Karim, her 34-year-old son, short beard, dark grey sweater; Sara, her 27-year-old daughter, always wearing a fully covering dusty-rose hijab (same dusty-rose hijab in every scene) and a modest loose long dress with long sleeves; old Arab stone house with a wooden front door and a side door, quiet street at night, warm lamps inside, cold blue night outside. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "الهاتف كان لأبي، وأمي تحتفظ به مشحوناً بجانب سريرها. الصور تأتي من كاميرا باب جارنا، لأن أبي هو من ركّبها له قبل وفاته، والتنبيهات ما زالت تصل إلى هاتفه. لكن جارنا مسافر منذ شهر، وبيته مظلم تماماً.",
+    "tts": "الْهَاتِفُ كَانَ لِأَبِي، وَأُمِّي تَحْتَفِظُ بِهِ مَشْحُونًا بِجَانِبِ سَرِيرِهَا. الصُّوَرُ تَأْتِي مِنْ كَامِيرَا بَابِ جَارِنَا، لِأَنَّ أَبِي هُوَ مَنْ رَكَّبَهَا لَهُ قَبْلَ وَفَاتِهِ، وَالتَّنْبِيهَاتُ مَا زَالَتْ تَصِلُ إِلَى هَاتِفِهِ. لَكِنَّ جَارَنَا مُسَافِرٌ مُنْذُ شَهْرٍ، وَبَيْتُهُ مُظْلِمٌ تَمَامًا.",
+    "visual": "نورة بحجابها الكحلي تمسك هاتف زوجها الراحل بجانب سريرها ليلاً",
+    "prompt": "Noura in her deep navy hijab holding her late husband's phone beside her bed at night, a small camera visible on the neighbor's dark house across the street through the window. Character and location lock: Noura, 58-year-old Arab widow, always wearing a fully covering deep navy hijab (same deep navy hijab in every scene) and a modest loose long dark abaya with long sleeves; Karim, her 34-year-old son, short beard, dark grey sweater; Sara, her 27-year-old daughter, always wearing a fully covering dusty-rose hijab (same dusty-rose hijab in every scene) and a modest loose long dress with long sleeves; old Arab stone house with a wooden front door and a side door, quiet street at night, warm lamps inside, cold blue night outside. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "غيّر كريم كلمة سر الكاميرا، وأطفأ الهاتف، وأقسم أن الليلة ستمر بسلام. لكن في الثالثة وثلاث وثلاثين، اهتز هاتف أمي هي هذه المرة. الصورة الجديدة: الشخص أقرب، يرتدي عباءة داكنة، ووجهه لا يظهر أبداً.",
+    "tts": "غَيَّرَ كَرِيمُ كَلِمَةَ سِرِّ الْكَامِيرَا، وَأَطْفَأَ الْهَاتِفَ، وَأَقْسَمَ أَنَّ اللَّيْلَةَ سَتَمُرُّ بِسَلَامٍ. لَكِنَّ فِي الثَّالِثَةِ وَثَلَاثٍ وَثَلَاثِينَ، اهْتَزَّ هَاتِفُ أُمِّي هِيَ هَذِهِ الْمَرَّةُ. الصُّورَةُ الْجَدِيدَةُ: الشَّخْصُ أَقْرَبُ، يَرْتَدِي عَبَاءَةً دَاكِنَةً، وَوَجْهُهُ لَا يَظْهَرُ أَبَدًا.",
+    "visual": "كريم وسارة بحجابها الوردي ونورة بحجابها الكحلي ينظرون إلى صورة جديدة على الهاتف بخوف",
+    "prompt": "Karim, Sara in her dusty-rose hijab, and Noura in her deep navy hijab staring frightened at a phone photo of a figure in a dark abaya closer to their door, night interior. Character and location lock: Noura, 58-year-old Arab widow, always wearing a fully covering deep navy hijab (same deep navy hijab in every scene) and a modest loose long dark abaya with long sleeves; Karim, her 34-year-old son, short beard, dark grey sweater; Sara, her 27-year-old daughter, always wearing a fully covering dusty-rose hijab (same dusty-rose hijab in every scene) and a modest loose long dress with long sleeves; old Arab stone house with a wooden front door and a side door, quiet street at night, warm lamps inside, cold blue night outside. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "فتّشت سارة في صور العائلة القديمة، فوجدت ما أبكاها: أبي كان يعود من وردية الليل في الثالثة وثلاث وثلاثين بالضبط، وأمي تنتظره عند الباب بكوب شاي، كل ليلة، لثلاثين سنة. قالت سارة: التوقيت ليس عشوائياً يا كريم.",
+    "tts": "فَتَّشَتْ سَارَةُ فِي صُوَرِ الْعَائِلَةِ الْقَدِيمَةِ، فَوَجَدَتْ مَا أَبْكَاهَا: أَبِي كَانَ يَعُودُ مِنْ وَرْدِيَّةِ اللَّيْلِ فِي الثَّالِثَةِ وَثَلَاثٍ وَثَلَاثِينَ بِالضَّبْطِ، وَأُمِّي تَنْتَظِرُهُ عِنْدَ الْبَابِ بِكُوبِ شَايٍ، كُلَّ لَيْلَةٍ، لِثَلَاثِينَ سَنَةً. قَالَتْ سَارَةُ: التَّوْقِيتُ لَيْسَ عَشْوَائِيًّا يَا كَرِيمُ.",
+    "visual": "سارة بحجابها الوردي تقلب صوراً عائلية قديمة فيها الأب عائداً ليلاً والأم عند الباب",
+    "prompt": "Sara in her dusty-rose hijab looking through old family photographs showing her father returning home at night and her mother waiting at the door with tea, tears in her eyes, warm lamp. Character and location lock: Noura, 58-year-old Arab widow, always wearing a fully covering deep navy hijab (same deep navy hijab in every scene) and a modest loose long dark abaya with long sleeves; Karim, her 34-year-old son, short beard, dark grey sweater; Sara, her 27-year-old daughter, always wearing a fully covering dusty-rose hijab (same dusty-rose hijab in every scene) and a modest loose long dress with long sleeves; old Arab stone house with a wooden front door and a side door, quiet street at night, warm lamps inside, cold blue night outside. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "ركّب كريم كاميرا داخل الصالة، وجلسنا نراقب حتى الفجر. لم نرَ شيئاً. لكن الصورة وصلت في موعدها: الشخص عند بابنا، يده على المقبض. قفز كريم وفتح الباب دفعة واحدة... الشارع فارغ، وعلى العتبة كوب شاي ما زال ساخناً.",
+    "tts": "رَكَّبَ كَرِيمُ كَامِيرَا دَاخِلَ الصَّالَةِ، وَجَلَسْنَا نُرَاقِبُ حَتَّى الْفَجْرِ. لَمْ نَرَ شَيْئًا. لَكِنَّ الصُّورَةَ وَصَلَتْ فِي مَوْعِدِهَا: الشَّخْصُ عِنْدَ بَابِنَا، يَدُهُ عَلَى الْمِقْبَضِ. قَفَزَ كَرِيمُ وَفَتَحَ الْبَابَ دُفْعَةً وَاحِدَةً. الشَّارِعُ فَارِغٌ، وَعَلَى الْعَتَبَةِ كُوبُ شَايٍ مَا زَالَ سَاخِنًا.",
+    "visual": "كريم يفتح باب البيت فجأة ليلاً فيجد الشارع فارغاً وكوب شاي ساخناً على العتبة",
+    "prompt": "Karim throwing open the front door at night to an empty street, a steaming cup of tea left on the doorstep, dramatic cold night light. Character and location lock: Noura, 58-year-old Arab widow, always wearing a fully covering deep navy hijab (same deep navy hijab in every scene) and a modest loose long dark abaya with long sleeves; Karim, her 34-year-old son, short beard, dark grey sweater; Sara, her 27-year-old daughter, always wearing a fully covering dusty-rose hijab (same dusty-rose hijab in every scene) and a modest loose long dress with long sleeves; old Arab stone house with a wooden front door and a side door, quiet street at night, warm lamps inside, cold blue night outside. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "في الصباح، لاحظت سارة حذاء أمي عند الباب الجانبي: مبلل بندى الفجر، وعليه تراب الشارع. أمي أقسمت أنها نامت طوال الليل ولم تخرج. لكن كوب الشاي الثاني في المطبخ كان ناقصاً، كأن أحداً شرب نصفه وتركه.",
+    "tts": "فِي الصَّبَاحِ، لَاحَظَتْ سَارَةُ حِذَاءَ أُمِّي عِنْدَ الْبَابِ الْجَانِبِيِّ: مُبَلَّلٌ بِنَدَى الْفَجْرِ، وَعَلَيْهِ تُرَابُ الشَّارِعِ. أُمِّي أَقْسَمَتْ أَنَّهَا نَامَتْ طَوَالَ اللَّيْلِ وَلَمْ تَخْرُجْ. لَكِنَّ كُوبَ الشَّايِ الثَّانِيَ فِي الْمَطْبَخِ كَانَ نَاقِصًا، كَأَنَّ أَحَدًا شَرِبَ نِصْفَهُ وَتَرَكَهُ.",
+    "visual": "سارة بحجابها الوردي تنظر إلى حذاء مبلل عند الباب الجانبي وكوب شاي ناقص في المطبخ",
+    "prompt": "Sara in her dusty-rose hijab noticing wet shoes with street dust by the side door and a half-finished cup of tea in the kitchen, morning light, dawning realization. Character and location lock: Noura, 58-year-old Arab widow, always wearing a fully covering deep navy hijab (same deep navy hijab in every scene) and a modest loose long dark abaya with long sleeves; Karim, her 34-year-old son, short beard, dark grey sweater; Sara, her 27-year-old daughter, always wearing a fully covering dusty-rose hijab (same dusty-rose hijab in every scene) and a modest loose long dress with long sleeves; old Arab stone house with a wooden front door and a side door, quiet street at night, warm lamps inside, cold blue night outside. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "تلك الليلة اختبأ كريم في سيارة جارنا يراقب بيتنا. في الثالثة وثلاث وثلاثين، فُتح بابنا الجانبي ببطء، وخرج الشخص بالعباءة الداكنة يحمل كوبي شاي. تجمّد كريم في مكانه: كانت أمي، تمشي نائمة، وعيناها مفتوحتان لا تريان أحداً.",
+    "tts": "تِلْكَ اللَّيْلَةَ اخْتَبَأَ كَرِيمُ فِي سَيَّارَةِ جَارِنَا يُرَاقِبُ بَيْتَنَا. فِي الثَّالِثَةِ وَثَلَاثٍ وَثَلَاثِينَ، فُتِحَ بَابُنَا الْجَانِبِيُّ بِبُطْءٍ، وَخَرَجَ الشَّخْصُ بِالْعَبَاءَةِ الدَّاكِنَةِ يَحْمِلُ كُوبَيْ شَايٍ. تَجَمَّدَ كَرِيمُ فِي مَكَانِهِ: كَانَتْ أُمِّي، تَمْشِي نَائِمَةً، وَعَيْنَاهَا مَفْتُوحَتَانِ لَا تَرَيَانِ أَحَدًا.",
+    "visual": "نورة بحجابها الكحلي تخرج نائمة من الباب الجانبي تحمل كوبي شاي وكريم يراقب من سيارة",
+    "prompt": "Noura in her deep navy hijab and dark abaya sleepwalking out of the side door at night carrying two cups of tea, eyes open and unseeing, Karim watching stunned from a parked car. Character and location lock: Noura, 58-year-old Arab widow, always wearing a fully covering deep navy hijab (same deep navy hijab in every scene) and a modest loose long dark abaya with long sleeves; Karim, her 34-year-old son, short beard, dark grey sweater; Sara, her 27-year-old daughter, always wearing a fully covering dusty-rose hijab (same dusty-rose hijab in every scene) and a modest loose long dress with long sleeves; old Arab stone house with a wooden front door and a side door, quiet street at night, warm lamps inside, cold blue night outside. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "لم يوقظها كريم. وقفت أمي عند بابنا الأمامي، في المكان نفسه الذي كان أبي يقف فيه يتنفس قبل الدخول، وهمست: تأخرت يا أبو كريم، الشاي يبرد. ثم عادت إلى سريرها، وفي الصباح لم تتذكر شيئاً.",
+    "tts": "لَمْ يُوقِظْهَا كَرِيمُ. وَقَفَتْ أُمِّي عِنْدَ بَابِنَا الْأَمَامِيِّ، فِي الْمَكَانِ نَفْسِهِ الَّذِي كَانَ أَبِي يَقِفُ فِيهِ يَتَنَفَّسُ قَبْلَ الدُّخُولِ، وَهَمَسَتْ: تَأَخَّرْتَ يَا أَبَا كَرِيمَ، الشَّايُ يَبْرُدُ. ثُمَّ عَادَتْ إِلَى سَرِيرِهَا، وَفِي الصَّبَاحِ لَمْ تَتَذَكَّرْ شَيْئًا.",
+    "visual": "نورة بحجابها الكحلي واقفة نائمة عند الباب الأمامي تحمل كوبي الشاي في الليل",
+    "prompt": "Noura in her deep navy hijab standing sleepwalking at the front door at night holding two cups of tea, whispering to someone who is not there, moonlight. Character and location lock: Noura, 58-year-old Arab widow, always wearing a fully covering deep navy hijab (same deep navy hijab in every scene) and a modest loose long dark abaya with long sleeves; Karim, her 34-year-old son, short beard, dark grey sweater; Sara, her 27-year-old daughter, always wearing a fully covering dusty-rose hijab (same dusty-rose hijab in every scene) and a modest loose long dress with long sleeves; old Arab stone house with a wooden front door and a side door, quiet street at night, warm lamps inside, cold blue night outside. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "قال الطبيب: المشي أثناء النوم بعد الفقد يحدث، وقلبها يذهب كل ليلة إلى الموعد الذي عاشته ثلاثين سنة. الخطر أنها تعبر الشارع نائمة. أغلقنا الباب الجانبي بمفتاح إضافي، فاستيقظت أمي عنده مرتبكة تبكي، كأننا حبسناها عن أبي.",
+    "tts": "قَالَ الطَّبِيبُ: الْمَشْيُ أَثْنَاءَ النَّوْمِ بَعْدَ الْفَقْدِ يَحْدُثُ، وَقَلْبُهَا يَذْهَبُ كُلَّ لَيْلَةٍ إِلَى الْمَوْعِدِ الَّذِي عَاشَتْهُ ثَلَاثِينَ سَنَةً. الْخَطَرُ أَنَّهَا تَعْبُرُ الشَّارِعَ نَائِمَةً. أَغْلَقْنَا الْبَابَ الْجَانِبِيَّ بِمِفْتَاحٍ إِضَافِيٍّ، فَاسْتَيْقَظَتْ أُمِّي عِنْدَهُ مُرْتَبِكَةً تَبْكِي، كَأَنَّنَا حَبَسْنَاهَا عَنْ أَبِي.",
+    "visual": "نورة بحجابها الكحلي تبكي عند الباب الجانبي المقفل وكريم وسارة يواسيانها",
+    "prompt": "Noura in her deep navy hijab crying confused at the locked side door at night, Karim and Sara in her dusty-rose hijab comforting her, emotional warm light. Character and location lock: Noura, 58-year-old Arab widow, always wearing a fully covering deep navy hijab (same deep navy hijab in every scene) and a modest loose long dark abaya with long sleeves; Karim, her 34-year-old son, short beard, dark grey sweater; Sara, her 27-year-old daughter, always wearing a fully covering dusty-rose hijab (same dusty-rose hijab in every scene) and a modest loose long dress with long sleeves; old Arab stone house with a wooden front door and a side door, quiet street at night, warm lamps inside, cold blue night outside. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "قالت سارة: لن نمنعها بالقفل، سنرافقها إلى الموعد. في الليلة التالية جلسنا عند الباب قبل الثالثة وثلاث وثلاثين، بإبريق شاي وثلاثة أكواب. خرجت أمي نائمة، فقال كريم بهدوء: وصلنا يا أمي... الشاي جاهز، اجلسي معنا.",
+    "tts": "قَالَتْ سَارَةُ: لَنْ نَمْنَعَهَا بِالْقُفْلِ، سَنُرَافِقُهَا إِلَى الْمَوْعِدِ. فِي اللَّيْلَةِ التَّالِيَةِ جَلَسْنَا عِنْدَ الْبَابِ قَبْلَ الثَّالِثَةِ وَثَلَاثٍ وَثَلَاثِينَ، بِإِبْرِيقِ شَايٍ وَثَلَاثَةِ أَكْوَابٍ. خَرَجَتْ أُمِّي نَائِمَةً، فَقَالَ كَرِيمُ بِهُدُوءٍ: وَصَلْنَا يَا أُمِّي. الشَّايُ جَاهِزٌ، اجْلِسِي مَعَنَا.",
+    "visual": "كريم وسارة بحجابها الوردي جالسان عند الباب ليلاً بإبريق شاي ينتظران أمهما",
+    "prompt": "Karim and Sara in her dusty-rose hijab sitting at the front door at night with a teapot and three cups, waiting, as Noura in her deep navy hijab sleepwalks toward them. Character and location lock: Noura, 58-year-old Arab widow, always wearing a fully covering deep navy hijab (same deep navy hijab in every scene) and a modest loose long dark abaya with long sleeves; Karim, her 34-year-old son, short beard, dark grey sweater; Sara, her 27-year-old daughter, always wearing a fully covering dusty-rose hijab (same dusty-rose hijab in every scene) and a modest loose long dress with long sleeves; old Arab stone house with a wooden front door and a side door, quiet street at night, warm lamps inside, cold blue night outside. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "جلست أمي بيننا، واستيقظت على صوت سارة. بكت، ثم ضحكت وهي تمسك كوبها: أبوكم كان يقف هنا يتنفس، حتى لا يحمل تعب الوردية إلى البيت. وأنا... كنت أخاف أن يصل ولا يجدني. التقطنا صورة أخيرة عند الباب، كلنا معاً.",
+    "tts": "جَلَسَتْ أُمِّي بَيْنَنَا، وَاسْتَيْقَظَتْ عَلَى صَوْتِ سَارَةَ. بَكَتْ، ثُمَّ ضَحِكَتْ وَهِيَ تُمْسِكُ كُوبَهَا: أَبُوكُمْ كَانَ يَقِفُ هُنَا يَتَنَفَّسُ، حَتَّى لَا يَحْمِلَ تَعَبَ الْوَرْدِيَّةِ إِلَى الْبَيْتِ. وَأَنَا، كُنْتُ أَخَافُ أَنْ يَصِلَ وَلَا يَجِدَنِي. الْتَقَطْنَا صُورَةً أَخِيرَةً عِنْدَ الْبَابِ، كُلُّنَا مَعًا.",
+    "visual": "العائلة مجتمعة عند الباب ليلاً: نورة بحجابها الكحلي بين كريم وسارة بحجابها الوردي وأكواب الشاي",
+    "prompt": "The family together at the front door at night, Noura in her deep navy hijab smiling through tears between Karim and Sara in her dusty-rose hijab, tea cups in hand, warm hopeful light. Character and location lock: Noura, 58-year-old Arab widow, always wearing a fully covering deep navy hijab (same deep navy hijab in every scene) and a modest loose long dark abaya with long sleeves; Karim, her 34-year-old son, short beard, dark grey sweater; Sara, her 27-year-old daughter, always wearing a fully covering dusty-rose hijab (same dusty-rose hijab in every scene) and a modest loose long dress with long sleeves; old Arab stone house with a wooden front door and a side door, quiet street at night, warm lamps inside, cold blue night outside. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   },
+   {
+    "narration": "منذ تلك الليلة، الصورة الأخيرة مؤطرة بجانب سرير أمي، وهاتف أبي صامت أخيراً. تعلّمنا أن بعض من نحب لا يطرق الباب بعد رحيله... نحن من نمشي إليه في نومنا، حتى يرافقنا أحد إلى الموعد، فنستيقظ بسلام.",
+    "tts": "مُنْذُ تِلْكَ اللَّيْلَةِ، الصُّورَةُ الْأَخِيرَةُ مُؤَطَّرَةٌ بِجَانِبِ سَرِيرِ أُمِّي، وَهَاتِفُ أَبِي صَامِتٌ أَخِيرًا. تَعَلَّمْنَا أَنَّ بَعْضَ مَنْ نُحِبُّ لَا يَطْرُقُ الْبَابَ بَعْدَ رَحِيلِهِ. نَحْنُ مَنْ نَمْشِي إِلَيْهِ فِي نَوْمِنَا، حَتَّى يُرَافِقَنَا أَحَدٌ إِلَى الْمَوْعِدِ، فَنَسْتَيْقِظَ بِسَلَامٍ.",
+    "visual": "صورة عائلية مؤطرة بجانب سرير نورة وهاتف صامت، ضوء فجر هادئ",
+    "prompt": "A framed family photo beside Noura's bed and a silent phone on the nightstand, peaceful dawn light through the window, hopeful ending. Character and location lock: Noura, 58-year-old Arab widow, always wearing a fully covering deep navy hijab (same deep navy hijab in every scene) and a modest loose long dark abaya with long sleeves; Karim, her 34-year-old son, short beard, dark grey sweater; Sara, her 27-year-old daughter, always wearing a fully covering dusty-rose hijab (same dusty-rose hijab in every scene) and a modest loose long dress with long sleeves; old Arab stone house with a wooden front door and a side door, quiet street at night, warm lamps inside, cold blue night outside. Cinematic photorealistic film still, 16:9, warm practical lamplight, deep shadows, shallow depth of field, realistic Arab family home interior, no text, no subtitles, no watermark, no logo, consistent characters and wardrobe in every scene. STANDING RULE, never break it: every woman or girl who appears anywhere in the frame — main character, background person, old photograph, or reflection — wears a fully covering hijab that covers all of her hair, ears, neck, and chest, together with modest loose long clothing covering her arms and legs. No visible hair, no uncovered neckline, no tight, short, sleeveless, or revealing clothing on any female character. Each female character keeps the exact same hijab color and style in every scene."
+   }
+  ]
+ }
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return String(h)}
+/* ---------- IndexedDB ---------- */
+let dbP=null;
+function db(){if(dbP)return dbP;dbP=new Promise((res,rej)=>{const r=indexedDB.open("independent-studio",1);
+ r.onupgradeneeded=()=>{r.result.createObjectStore("projects",{keyPath:"id"});r.result.createObjectStore("media",{keyPath:"id"})};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbP}
+async function store(name,mode,fn){const d=await db();return new Promise((res,rej)=>{const tx=d.transaction(name,mode);const rq=fn(tx.objectStore(name));
+ rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);tx.onerror=()=>rej(tx.error)})}
+const getAllProjects=()=>store("projects","readonly",s=>s.getAll());
+const putProject=p=>store("projects","readwrite",s=>s.put(p));
+const delProject=id=>store("projects","readwrite",s=>s.delete(id));
+const getMedia=id=>store("media","readonly",s=>s.get(id));
+const putMedia=m=>store("media","readwrite",s=>s.put(m));
+const getAllMedia=()=>store("media","readonly",s=>s.getAll());
+const delMedia=id=>store("media","readwrite",s=>s.delete(id));
+/* ---------- keys ---------- */
+const keys={get agnes(){return localStorage.getItem("agnesKey")||""},get gemini(){return localStorage.getItem("geminiKey")||""}};
+let projects=[],current=null,producing=false,playing=false,fxOn=true,exporting=false,exportCancel=false;
+function show(id){for(const s of["home","stories","new","story","settings"])$("screen-"+s).classList.toggle("hidden",s!==id);window.scrollTo(0,0)}
+document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{stopPlay();show("home");renderHome()});
+async function seedIfNeeded(){projects=await getAllProjects();
+ if(!projects.length&&!localStorage.getItem("seeded")){for(let i=0;i<SEED.length;i++){const s=SEED[i];
+  await putProject({id:"seed"+(i+1),title:s.title,idea:s.idea,consistency:s.consistency,publish:s.publish,scenes:s.scenes,created:Date.now()+i,waiting:""})}
+  localStorage.setItem("seeded","1");projects=await getAllProjects()}}
+async function mediaCounts(p){let img=0,aud=0;const totalImg=p.scenes.length*3;
+ for(let i=0;i<p.scenes.length;i++){for(let sh=0;sh<3;sh++)if(await getMedia(p.id+":img:"+i+":"+sh))img++;
+  if(await getMedia(p.id+":aud:"+i))aud++}return{img,totalImg,aud,totalAud:p.scenes.length}}
+async function renderHome(){projects=(await getAllProjects()).sort((a,b)=>a.created-b.created);
+ const lines=[];for(const p of projects){const c=await mediaCounts(p);
+  lines.push("«"+esc(p.title)+"»: صور "+c.img+"/"+c.totalImg+"، صوت "+c.aud+"/"+c.totalAud+(p.waiting?" — "+esc(p.waiting):""))}
+ $("homeStatus").innerHTML="<b>حالة قصصك:</b><br>"+(lines.join("<br>")||"لا قصص بعد")+
+  "<br><span class='note'>المفاتيح: Agnes "+(keys.agnes?"✅ محفوظ":"❌ غير مدخل")+"، Gemini "+(keys.gemini?"✅ محفوظ":"❌ غير مدخل")+"</span>"}
+$("btnStories").onclick=async()=>{await renderStories();show("stories")};
+$("btnNew").onclick=()=>show("new");
+$("btnSettings").onclick=()=>{renderKeyStates();renderNotifySettings();show("settings")};
+$("btnWatch").onclick=async()=>{projects=(await getAllProjects()).sort((a,b)=>a.created-b.created);
+ if(projects.length)openStory(projects[projects.length-1].id);else show("new")};
+async function renderStories(){projects=(await getAllProjects()).sort((a,b)=>a.created-b.created);
+ $("storyList").innerHTML=projects.map(p=>'<div class="card"><h3>'+esc(p.title)+'</h3><p class="sub">'+esc(p.idea)+'</p><p class="note">'+p.scenes.length+' مشهداً</p><button class="btn" onclick="openStory(\''+p.id+'\')">افتح القصة</button></div>').join("")||"<p>لا قصص بعد.</p>"}
+/* ---------- story open/render ---------- */
+window.openStory=async id=>{projects=await getAllProjects();current=projects.find(p=>p.id===id);if(!current)return;
+ $("storyTitle").textContent=current.title;$("storyIdea").textContent=current.idea;
+ renderScenes();renderPublish();await renderProd();show("story")};
+async function renderProd(){if(!current)return;const c=await mediaCounts(current);
+ const pct=Math.round(100*(c.img+c.aud)/(c.totalImg+c.totalAud||1));
+ $("prodBar").style.width=pct+"%";
+ $("prodStatus").innerHTML="<b>الجاهزية:</b> صور ولقطات "+c.img+"/"+c.totalImg+"، صوت الراوي "+c.aud+"/"+c.totalAud+" ("+pct+"%)"+
+  (current.waiting?'<br><span class="warn">'+esc(current.waiting)+'</span>':"")+
+  (pct===100?'<br><span class="ok">الفيديو جاهز للمشاهدة والتنزيل ✅</span>':"");
+ const mins=current.scenes.length*23/60;$("sizeNote").textContent="الحجم التقريبي للفيديو الأفقي: نحو "+Math.max(1,Math.round(368000*current.scenes.length*23/8/1048576))+" ميجابايت (جودة قوية وحجم صغير)."}
+function renderScenes(){$("sceneList").innerHTML=current.scenes.map((s,i)=>
+ '<div class="scene"><b>المشهد '+(i+1)+'</b><label>نص الراوي</label><textarea rows="3" id="nar'+i+'">'+esc(s.narration)+'</textarea>'+
+ '<label>وصف الصورة</label><textarea rows="2" id="vis'+i+'">'+esc(s.visual)+'</textarea>'+
+ '<span class="note" id="sceneState'+i+'"></span></div>').join("");
+ current.scenes.forEach(async(s,i)=>{let img=0;for(let sh=0;sh<3;sh++)if(await getMedia(current.id+":img:"+i+":"+sh))img++;
+  const aud=await getMedia(current.id+":aud:"+i);const el=$("sceneState"+i);
+  if(el)el.textContent="الصور: "+img+"/3 — الصوت: "+(aud?"جاهز ✅":"غير جاهز")})}
+$("btnSaveScenes").onclick=async()=>{current.scenes.forEach((s,i)=>{s.narration=$("nar"+i).value.trim();s.visual=$("vis"+i).value.trim();
+  if(!s.tts||hash(s.tts)!==hash(s.narration))s.tts=s.narration;s.prompt="Cinematic realistic scene: "+s.visual});
+ await putProject(current);await renderProd();alert("حُفظت التعديلات. القطع التي تغيّر نصها فقط ستُعاد عند الإنتاج.")};
+$("btnExtend").onclick=async()=>{const base=current.scenes.length;
+ for(let k=0;k<3;k++){const n=base+k+1;current.scenes.push({narration:"وفي المشهد "+n+" اقترب السر خطوة جديدة، ولم يعد أحد في البيت ينام كما كان.",
+  tts:"وَفِي الْمَشْهَدِ التَّالِي اقْتَرَبَ السِّرُّ خُطْوَةً جَدِيدَةً، وَلَمْ يَعُدْ أَحَدٌ فِي الْبَيْتِ يَنَامُ كَمَا كَانَ.",
+  visual:"العائلة مجتمعة ليلاً حول طاولة وعلامة جديدة من السر أمامهم",prompt:"Cinematic realistic family mystery scene, Arab family at night around a table, a new clue before them"})}
+ await putProject(current);renderScenes();await renderProd();alert("أُضيف فصل من 3 مشاهد في آخر القصة، عدّل نصوصه ثم اضغط أنتج.")};
+$("btnDeleteStory").onclick=async()=>{if(!confirm("حذف هذه القصة ووسائطها نهائياً؟"))return;
+ for(const m of await getAllMedia())if(m.id.startsWith(current.id+":"))await delMedia(m.id);
+ await delProject(current.id);current=null;show("home");renderHome()};
+function publishPack(p){if(p.publish&&p.publish.title)return p.publish;
+ return{title:p.title+" | قصة غموض عائلي",desc:p.idea+"\n\nقصة غموض عائلي واقعي: سرّ داخل بيت، ونهاية لم يتوقعها أحد.\nهل توقعت النهاية؟ اكتب في التعليقات.\nتنبيه: محتوى مُنتج بمساعدة الذكاء الاصطناعي.",
+ tags:"#قصص #غموض #قصة_عائلية #حكايات #قصص_مؤثرة #سر_العائلة"}}
+function renderPublish(){const pk=publishPack(current);
+ $("publishPack").innerHTML=["العنوان|"+pk.title,"الوصف|"+pk.desc,"الهاشتاغات|"+pk.tags].map((x,i)=>{
+  const[label,val]=x.split(/\|([\s\S]*)/);return "<label>"+label+'</label><div class="copybox" id="pk'+i+'">'+esc(val)+'</div><button class="btn alt" onclick="copyBox(\'pk'+i+'\')">نسخ</button>'}).join("")}
+window.copyBox=async id=>{await navigator.clipboard.writeText($(id).textContent);alert("نُسخ ✅")};
+/* ---------- errors ---------- */
+function apiError(status,what){if(status===429)return{kind:"quota",msg:"انتهت حصة "+what+" المجانية اليوم. انتظر تجددها وافتح الموقع لاحقاً، وسيكمل من الناقص فقط."};
+ if(status===401||status===403)return{kind:"key",msg:"المفتاح غير مقبول عند "+what+". تأكد من المفتاح في الإعدادات."};
+ if(status===503||status===502)return{kind:"busy",msg:"خدمة "+what+" مزدحمة الآن، سيعيد المحاولة بعد قليل."};
+ return{kind:"other",msg:"خطأ من "+what+" (رمز "+status+"). لم يُخصم شيء، جرّب لاحقاً."}}
+/* ---------- Agnes ---------- */
+async function agnes(path,body){const r=await fetch("https://apihub.agnes-ai.com/v1"+path,{method:"POST",
+ headers:{"Content-Type":"application/json","Authorization":"Bearer "+keys.agnes},body:JSON.stringify(body)});
+ if(!r.ok)throw apiError(r.status,"Agnes");return r.json()}
+function shotPrompt(p,s,sh){const angles=["wide establishing shot","closer medium shot, different angle","close-up detail shot of the key object or hands"];
+ return HIJAB+"Photorealistic cinematic 16:9 film still, warm lamp light, realistic Arab family home. "+(s.prompt||s.visual)+
+ ". Character and location lock: "+(p.consistency||"same Arab family, same old stone house")+". "+angles[sh]+
+ ". No text, no watermark, no cartoon, no illustration."}
+async function genImage(p,i,sh){const s=p.scenes[i];const prompt=shotPrompt(p,s,sh);
+ const d=await agnes("/images/generations",{model:"agnes-image-2.5-flash",prompt,size:"1K",ratio:"16:9",return_base64:true,extra_body:{response_format:"b64_json"}});
+ const item=(d.data||[])[0]||{};let blob;
+ if(item.b64_json){const bin=atob(item.b64_json);const arr=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)arr[k]=bin.charCodeAt(k);blob=new Blob([arr],{type:"image/png"})}
+ else if(item.url){blob=await(await fetch(item.url)).blob()}else throw{kind:"other",msg:"لم ترجع صورة من Agnes."};
+ await putMedia({id:p.id+":img:"+i+":"+sh,blob,hash:hash(prompt)})}
+/* ---------- Gemini TTS ---------- */
+function pcmToWav(b64,rate){const bin=atob(b64);const pcm=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)pcm[i]=bin.charCodeAt(i);
+ const buf=new ArrayBuffer(44+pcm.length);const v=new DataView(buf);const wstr=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ wstr(0,"RIFF");v.setUint32(4,36+pcm.length,true);wstr(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);
+ v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+ wstr(36,"data");v.setUint32(40,pcm.length,true);new Uint8Array(buf,44).set(pcm);return new Blob([buf],{type:"audio/wav"})}
+async function genAudio(p,i){const s=p.scenes[i];
+ const text="اقرأ بصوت راوٍ عربي عميق وهادئ ومشوّق، ببطء ووضوح، مع وقفات طبيعية عند النقط: "+(s.tts||s.narration);
+ const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent",
+  {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":keys.gemini},
+   body:JSON.stringify({contents:[{parts:[{text}]}],generationConfig:{responseModalities:["AUDIO"],
+    speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Charon"}}}}})});
+ if(!r.ok)throw apiError(r.status,"Gemini");
+ const d=await r.json();const part=(((d.candidates||[])[0]||{}).content||{}).parts?.find(x=>x.inlineData);
+ if(!part)throw{kind:"other",msg:"لم يرجع صوت من Gemini."};
+ const rate=parseInt((part.inlineData.mimeType.match(/rate=(\d+)/)||[])[1]||"24000",10);
+ await putMedia({id:p.id+":aud:"+i,blob:pcmToWav(part.inlineData.data,rate),hash:hash(s.tts||s.narration)})}
+/* ---------- production queue ---------- */
+$("btnProduce").onclick=()=>produce(current);
+async function produce(p){if(producing||!p)return;
+ if(!keys.agnes||!keys.gemini){alert("أدخل مفتاحي Agnes وGemini أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return}
+ producing=true;$("btnProduce").disabled=true;p.waiting="";await putProject(p);
+ try{for(let i=0;i<p.scenes.length;i++){
+   for(let sh=0;sh<3;sh++){const id=p.id+":img:"+i+":"+sh;const ex=await getMedia(id);
+    if(ex&&ex.hash===hash(shotPrompt(p,p.scenes[i],sh)))continue;
+    $("prodStatus").textContent="جارٍ توليد صورة المشهد "+(i+1)+" لقطة "+(sh+1)+"…";
+    await withBusyRetry(()=>genImage(p,i,sh));await renderProd()}
+   const aid=p.id+":aud:"+i;const aex=await getMedia(aid);
+   if(!(aex&&aex.hash===hash(p.scenes[i].tts||p.scenes[i].narration))){
+    $("prodStatus").textContent="جارٍ توليد صوت المشهد "+(i+1)+"…";
+    await withBusyRetry(()=>genAudio(p,i));await renderProd()}}
+  p.waiting="";await putProject(p);renderScenes();await renderProd();
+  notifyEvent("اكتملت حلقتك ✅","«"+p.title+"» اكتمل إنتاجها 100%، والفيديو جاهز للمشاهدة والتنزيل.");
+  alert("اكتمل الإنتاج ✅ الفيديو جاهز للمشاهدة والتنزيل.");
+ }catch(e){p.waiting=e.msg||"توقف الإنتاج، افتح الموقع لاحقاً واضغط أنتج ليكمل من الناقص.";
+  await putProject(p);await renderProd();
+  if(e.kind==="quota")notifyEvent("توقف الإنتاج بانتظار الحصة ⏳","«"+p.title+"»: "+p.waiting);
+  alert(p.waiting)}
+ producing=false;$("btnProduce").disabled=false}
+async function withBusyRetry(fn){for(let a=0;;a++){try{return await fn()}catch(e){
+ if(e.kind==="busy"&&a<3){$("prodStatus").textContent=e.msg+" (محاولة "+(a+2)+")";await sleep(30000);continue}throw e}}}
+/* ---------- create story ---------- */
+function localStory(idea,n){const beats=[
+ "في تلك الليلة حدث في بيتنا ما لم يحدث من قبل: "+idea+" وقفنا جميعاً صامتين، لا أحد يجرؤ أن يتكلم أولاً.",
+ "في الصباح حاولنا أن ننسى، لكن العلامة عادت أوضح من قبل، وكأن البيت نفسه يريد أن يقول شيئاً.",
+ "فتّشنا في كل مكان، وسألنا كل من يعرف بيتنا، فلم نجد تفسيراً واحداً يطمئن القلب.",
+ "عندها تذكّرت أمي شيئاً قديماً كانت قد دفنته في صدرها منذ سنوات، وتغيّر وجهها وهي تنظر إلينا.",
+ "في الليلة التالية انتظرنا جميعاً ولم ننم، وعند اللحظة نفسها عاد الصوت، أقرب هذه المرة.",
+ "تقدّم أخي بخطوات بطيئة نحو مصدر السر، وقلوبنا تخفق، ويد أمي ترتجف في يدي.",
+ "ما وجدناه لم يكن كما تخيّلنا أبداً، بل كان أثراً تركه من نحب ليصل إلينا في الوقت المناسب.",
+ "بكينا جميعاً، لا خوفاً هذه المرة، بل لأن الحقيقة كانت أرقّ من كل ظنوننا.",
+ "ومنذ تلك الليلة صار للسر مكان في بيتنا، وصارت الحكاية تُروى كلما اجتمعنا.",
+ "لكن بقي سؤال واحد لم يجب عنه أحد، وظلّ ينتظرنا عند الباب كل مساء.",
+ "وفي آخر ليلة فهمنا أن بعض الأسرار لا تخيفنا، بل تحرسنا ونحن لا ندري.",
+ "وهكذا أُغلق الباب أخيراً، وبقي في قلوبنا نور صغير لا ينطفئ."];
+ const scenes=[];for(let i=0;i<n;i++){const t=beats[i%beats.length];
+  scenes.push({narration:t,tts:t,visual:"مشهد غموض عائلي واقعي داخل بيت عربي قديم، إضاءة دافئة خافتة، لحظة توتر",
+   prompt:"Cinematic realistic Arab family mystery scene inside an old stone house, warm dim lamp light, tense emotional moment"})}
+ return{title:"سرّ البيت",consistency:"Arab family in an old stone house with arched windows and wooden doors; mother in a deep navy hijab and modest abaya; daughter in a burgundy hijab",
+  scenes}}
+$("btnCreate").onclick=async()=>{const idea=$("idea").value.trim();const n=parseInt($("sceneCount").value,10);
+ if(!idea){alert("اكتب فكرة القصة أولاً.");return}
+ $("btnCreate").disabled=true;let story=null;
+ if(keys.agnes){$("createMsg").textContent="جارٍ كتابة القصة بالذكاء الاصطناعي المجاني…";
+  try{const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:.8,max_tokens:8000,messages:[
+   {role:"system",content:"أنت كاتب قصص غموض عائلي واقعي بالعربية. أعد JSON فقط بدون أي شرح."},
+   {role:"user",content:"اكتب قصة غموض عائلي واقعي من "+n+" مشهداً حول: "+idea+
+    ". خطّاف مشوّق من أول جملة، تصعيد كل مشهد، نهاية مفاجئة مؤثرة. كل النساء محجبات. أعد JSON بهذا الشكل فقط: "+
+    '{"title":"العنوان","consistency":"وصف إنجليزي ثابت للشخصيات والمكان مع لون حجاب ثابت لكل امرأة","scenes":[{"narration":"نص راوٍ عربي 40-60 كلمة","tts":"النص نفسه مشكّلاً بالكامل لصحة النطق","visual":"وصف عربي قصير للصورة","prompt":"English cinematic image prompt"}]}'}]});
+   const txt=d.choices[0].message.content;story=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1));
+   if(!story.scenes||!story.scenes.length)throw new Error("bad");
+  }catch(e){$("createMsg").textContent="تعذّرت الكتابة بالذكاء الاصطناعي ("+(e.msg||"خطأ")+"). استُخدم القالب المحلي، عدّله بنفسك."}}
+ if(!story)story=localStory(idea,n);
+ const p={id:"p"+Date.now(),title:story.title||"قصة جديدة",idea,consistency:story.consistency||"",
+  scenes:story.scenes.slice(0,20),publish:null,created:Date.now(),waiting:""};
+ await putProject(p);$("btnCreate").disabled=false;openStory(p.id)};
+/* ---------- notifications ---------- */
+function notifySettings(){try{return Object.assign({enabled:true,browser:true,telegram:false,whatsapp:false,tgToken:"",tgChat:"",waWebhook:"",email:""},JSON.parse(localStorage.getItem("notifySettings")||"{}"))}catch(_){return{enabled:true,browser:true,telegram:false,whatsapp:false,tgToken:"",tgChat:"",waWebhook:"",email:""}}}
+function saveNotifySettings(n){localStorage.setItem("notifySettings",JSON.stringify(n))}
+function browserNotify(title,body){
+ if(!("Notification" in window))return false;
+ if(Notification.permission!=="granted")return false;
+ try{new Notification(title,{body,dir:"rtl",lang:"ar"});return true}catch(_){return false}}
+async function telegramNotify(text,n){n=n||notifySettings();
+ if(!n.tgToken||!n.tgChat)throw new Error("أدخل رمز البوت ومعرّف المحادثة أولاً.");
+ const r=await fetch("https://api.telegram.org/bot"+encodeURIComponent(n.tgToken)+"/sendMessage",
+  {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:n.tgChat,text})});
+ if(!r.ok)throw new Error("رفض تيليجرام الإرسال (رمز "+r.status+"). تأكد من الرمز والمعرّف، وأنك ضغطت Start عند بوتك.");
+ return true}
+async function webhookNotify(text,n){n=n||notifySettings();
+ if(!n.waWebhook)throw new Error("لا يوجد رابط webhook محفوظ.");
+ const r=await fetch(n.waWebhook,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});
+ if(!r.ok)throw new Error("خدمتك الوسيطة ردّت بخطأ (رمز "+r.status+").");
+ return true}
+async function notifyEvent(title,body){const n=notifySettings();
+ if(!n.enabled)return{skipped:true};
+ const out={browser:false,telegram:false,whatsapp:false};
+ if(n.browser)out.browser=browserNotify(title,body);
+ if(n.telegram&&n.tgToken&&n.tgChat){try{out.telegram=await telegramNotify(title+"\n"+body,n)}catch(e){out.telegramError=e.message}}
+ if(n.whatsapp&&n.waWebhook){try{out.whatsapp=await webhookNotify(title+"\n"+body,n)}catch(e){out.whatsappError=e.message}}
+ return out}
+function renderNotifySettings(){const n=notifySettings();
+ $("notifyMaster").checked=!!n.enabled;$("notifyBrowser").checked=!!n.browser;
+ $("notifyTelegram").checked=!!n.telegram;$("notifyWhatsapp").checked=!!n.whatsapp;
+ $("tgToken").value=n.tgToken||"";$("tgChat").value=n.tgChat||"";
+ $("waWebhook").value=n.waWebhook||"";$("notifyEmail").value=n.email||"";
+ $("notifyPermState").textContent=!("Notification" in window)?"متصفحك لا يدعم تنبيهات المتصفح. جرّب تيليجرام بدلاً عنها."
+  :Notification.permission==="granted"?"تنبيه المتصفح مفعّل ✅"
+  :Notification.permission==="denied"?"المتصفح رفض إذن التنبيه. فعّله من إعدادات الموقع في متصفحك، أو استخدم تيليجرام."
+  :"تنبيه المتصفح غير مفعّل بعد؛ اضغط «فعّل تنبيه المتصفح»."}
+function collectNotifySettings(){return{enabled:$("notifyMaster").checked,browser:$("notifyBrowser").checked,
+ telegram:$("notifyTelegram").checked,whatsapp:$("notifyWhatsapp").checked,
+ tgToken:$("tgToken").value.trim(),tgChat:$("tgChat").value.trim(),
+ waWebhook:$("waWebhook").value.trim(),email:$("notifyEmail").value.trim()}}
+$("saveNotify").onclick=()=>{saveNotifySettings(collectNotifySettings());renderNotifySettings();
+ $("notifyMsg").textContent="حُفظت إعدادات التنبيه على جهازك فقط ✅"};
+$("btnNotifyPerm").onclick=async()=>{
+ if(!("Notification" in window)){$("notifyMsg").textContent="متصفحك لا يدعم تنبيهات المتصفح. جرّب تنبيه تيليجرام بدلاً عنها.";return}
+ let perm=Notification.permission;
+ if(perm==="default"){try{perm=await Notification.requestPermission()}catch(_){perm="denied"}}
+ renderNotifySettings();
+ if(perm==="granted"){$("notifyMsg").textContent="تم تفعيل تنبيه المتصفح ✅";
+  browserNotify("تنبيهات الاستوديو مفعّلة 🔔","سننبّهك هنا عند اكتمال حلقة أو توقفها بانتظار الحصة.")}
+ else $("notifyMsg").textContent="رفض المتصفح إذن التنبيه، فلن تصلك تنبيهات متصفح. يمكنك تفعيله من إعدادات الموقع في متصفحك، أو استخدام تيليجرام."};
+$("btnNotifyTest").onclick=()=>{
+ if(!("Notification" in window)){$("notifyMsg").textContent="متصفحك لا يدعم تنبيهات المتصفح.";return}
+ if(Notification.permission!=="granted"){$("notifyMsg").textContent="فعّل تنبيه المتصفح أولاً بالزر الذي قبله.";return}
+ browserNotify("تجربة تنبيه 🔔","هكذا سيصلك تنبيه اكتمال الحلقة.");
+ $("notifyMsg").textContent="أُرسل تنبيه تجريبي؛ إذا لم تره فتأكد أن تنبيهات المتصفح غير مكتومة في جهازك."};
+$("btnTgTest").onclick=async()=>{const n=collectNotifySettings();saveNotifySettings(n);
+ $("notifyMsg").textContent="جارٍ إرسال رسالة تجريبية إلى تيليجرام…";
+ try{await telegramNotify("🔔 تجربة تنبيه من استوديو قصصك: هكذا سيصلك خبر اكتمال الحلقة.",n);
+  $("notifyMsg").textContent="وصلت الرسالة التجريبية إلى تيليجرام ✅ فعّل خيار تيليجرام أعلاه ليصلك تنبيه كل حلقة."}
+ catch(e){$("notifyMsg").textContent=e.message}};
+$("btnMailReady").onclick=()=>{const n=collectNotifySettings();saveNotifySettings(n);
+ if(!n.email){$("notifyMsg").textContent="أدخل بريدك الإلكتروني أولاً.";return}
+ const subject=encodeURIComponent("تنبيه استوديو القصص");
+ const body=encodeURIComponent("تذكير يدوي من استوديو قصصك: افتح الموقع للتحقق من جاهزية حلقتك.\nهذا البريد أرسلته أنت بنفسك؛ الموقع لا يرسل بريداً تلقائياً.");
+ location.href="mailto:"+encodeURIComponent(n.email)+"?subject="+subject+"&body="+body;
+ $("notifyMsg").textContent="فُتح بريدك برسالة جاهزة؛ اضغط إرسال بنفسك. هذا يدوي وليس تنبيهاً تلقائياً."};
+/* ---------- settings / keys ---------- */
+function renderKeyStates(){$("agnesState").textContent=keys.agnes?"✅ محفوظ على جهازك":"غير مدخل";
+ $("geminiState").textContent=keys.gemini?"✅ محفوظ على جهازك":"غير مدخل";
+ $("agnesKey").value="";$("geminiKey").value=""}
+$("saveAgnes").onclick=()=>{const v=$("agnesKey").value.trim();if(v)localStorage.setItem("agnesKey",v);renderKeyStates();alert("حُفظ مفتاح Agnes على جهازك فقط.")};
+$("delAgnes").onclick=()=>{localStorage.removeItem("agnesKey");renderKeyStates()};
+$("saveGemini").onclick=()=>{const v=$("geminiKey").value.trim();if(v)localStorage.setItem("geminiKey",v);renderKeyStates();alert("حُفظ مفتاح Gemini على جهازك فقط.")};
+$("delGemini").onclick=()=>{localStorage.removeItem("geminiKey");renderKeyStates()};
+$("btnVoiceTest").onclick=async()=>{if(!keys.gemini){alert("أدخل مفتاح Gemini أولاً.");return}
+ $("voiceTestMsg").textContent="جارٍ توليد العيّنة…";
+ try{const tmp={id:"voicetest",scenes:[{narration:"في تلك الليلة، لم يكن في البيت أحد، سوى صوت المفتاح وهو يدور ببطء في القفل.",
+   tts:"فِي تِلْكَ اللَّيْلَةِ، لَمْ يَكُنْ فِي الْبَيْتِ أَحَدٌ، سِوَى صَوْتِ الْمِفْتَاحِ وَهُوَ يَدُورُ بِبُطْءٍ فِي الْقُفْلِ."}]};
+  if(!(await getMedia("voicetest:aud:0")))await genAudio(tmp,0);
+  const m=await getMedia("voicetest:aud:0");const a=new Audio(URL.createObjectURL(m.blob));await a.play();
+  $("voiceTestMsg").textContent="هذا صوت الراوي الثابت لكل الحلقات."}
+ catch(e){$("voiceTestMsg").textContent=e.msg||"تعذّر توليد العيّنة."}};
+/* ---------- backup / restore ---------- */
+function blobToB64(blob){return new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.readAsDataURL(blob)})}
+function b64ToBlob(b64,type){const bin=atob(b64);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type})}
+$("btnBackup").onclick=async()=>{$("backupMsg").textContent="جارٍ تجهيز النسخة الاحتياطية…";
+ const media=[];for(const m of await getAllMedia())media.push({id:m.id,hash:m.hash,type:m.blob.type,data:await blobToB64(m.blob)});
+ const out={app:"independent-studio",version:1,projects:await getAllProjects(),media};
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));
+ a.download="نسخة-استوديو-القصص.json";a.click();$("backupMsg").textContent="نزلت النسخة الاحتياطية ✅ (بدون المفاتيح)"};
+$("restoreFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{const d=JSON.parse(await f.text());if(d.app!=="independent-studio")throw new Error("bad");
+  for(const p of d.projects)await putProject(p);
+  for(const m of d.media)await putMedia({id:m.id,hash:m.hash,blob:b64ToBlob(m.data,m.type)});
+  localStorage.setItem("seeded","1");$("backupMsg").textContent="استُعيدت النسخة ✅";renderHome()}
+ catch(_){$("backupMsg").textContent="هذا الملف ليس نسخة احتياطية صالحة."}};
+/* ---------- player ---------- */
+function phrases(text){return text.split(/(?<=[.!؟…،])\s+/).map(s=>s.trim()).filter(Boolean)}
+let fxCtx=null,fxGain=null;
+function startFx(){if(!fxOn)return;try{fxCtx=fxCtx||new(window.AudioContext||window.webkitAudioContext)();
+ fxGain=fxCtx.createGain();fxGain.gain.value=.018;fxGain.connect(fxCtx.destination);
+ [110,164.8,220].forEach(f=>{const o=fxCtx.createOscillator();o.type="sine";o.frequency.value=f;o.connect(fxGain);o.start();
+  setTimeout(()=>{try{o.stop()}catch(_){}} ,600000)});}catch(_){}}
+function stopFx(){if(fxGain)fxGain.gain.value=0}
+$("btnFx").onclick=()=>{fxOn=!fxOn;$("btnFx").textContent="المؤثرات: "+(fxOn?"تشغيل":"إيقاف");if(!fxOn)stopFx();else if(playing&&fxGain)fxGain.gain.value=.018};
+let playToken=0;
+$("btnPlay").onclick=()=>playStory();
+$("btnStop").onclick=()=>stopPlay();
+function stopPlay(){playing=false;playToken++;const a=$("narration");a.pause();stopFx();$("subtitle").textContent="توقف"}
+async function sceneMedia(p,i){const imgs=[];for(let sh=0;sh<3;sh++){const m=await getMedia(p.id+":img:"+i+":"+sh);if(m)imgs.push(m.blob)}
+ const aud=await getMedia(p.id+":aud:"+i);return{imgs,aud:aud?aud.blob:null}}
+async function playStory(){if(!current||playing)return;const p=current;playing=true;const tok=++playToken;
+ let front=$("imgA"),back=$("imgB");startFx();
+ $("titleCardText").textContent=p.title;$("titleCard").style.display="flex";
+ const first=await sceneMedia(p,0);if(first.imgs[0]){front.src=URL.createObjectURL(first.imgs[0]);front.classList.add("show")}
+ await sleep(3000);if(tok!==playToken)return;$("titleCard").style.display="none";
+ for(let i=0;i<p.scenes.length&&tok===playToken;i++){const{imgs,aud}=await sceneMedia(p,i);
+  if(!aud){$("subtitle").textContent="صوت المشهد "+(i+1)+" غير جاهز بعد — اضغط أنتج الفيديو كاملاً";break}
+  const ph=phrases(p.scenes[i].narration);const weights=ph.map(x=>x.length);const totalW=weights.reduce((a,b)=>a+b,0)||1;
+  const audio=$("narration");audio.src=URL.createObjectURL(aud);
+  const dur=await new Promise(res=>{audio.onloadedmetadata=()=>res(audio.duration||20);audio.onerror=()=>res(20)});
+  let shotShown=-1;const t0=performance.now();
+  const tick=()=>{if(tok!==playToken)return;const t=audio.currentTime;const frac=Math.min(1,t/dur);
+   let acc=0,idx=0;for(let k=0;k<ph.length;k++){acc+=weights[k]/totalW;if(frac<=acc){idx=k;break}idx=k}
+   $("subtitle").innerHTML=ph.map((x,k)=>k===idx?'<span class="gold">'+esc(x)+"</span>":esc(x)).join(" ");
+   const shot=Math.min(imgs.length-1,Math.floor(frac*imgs.length));
+   if(imgs.length&&shot!==shotShown){shotShown=shot;back.src=URL.createObjectURL(imgs[shot]);
+    back.classList.add("show");front.classList.remove("show");const tmp=front;front=back;back=tmp}
+   if(!audio.ended)requestAnimationFrame(tick)};
+  try{await audio.play()}catch(_){$("subtitle").textContent="اضغط تشغيل مرة أخرى";break}
+  tick();
+  await new Promise(res=>{audio.onended=res;const iv=setInterval(()=>{if(tok!==playToken){clearInterval(iv);res()}},300)});
+ }
+ if(tok===playToken){playing=false;stopFx();$("subtitle").textContent="انتهت القصة 🌙"}}
+/* ---------- export / download ---------- */
+function drawCover(ctx,img,w,h,zoom){const s=Math.max(w/img.width,h/img.height)*zoom;const dw=img.width*s,dh=img.height*s;
+ ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh)}
+function wrapText(ctx,text,x,y,maxW,lh){const words=text.split(/\s+/);let line="",yy=y;
+ for(const wd of words){const test=line?line+" "+wd:wd;if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,yy);line=wd;yy+=lh}else line=test}
+ if(line)ctx.fillText(line,x,yy);return yy}
+async function loadImg(blob){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(blob)})}
+$("btnCancelDl").onclick=()=>{exportCancel=true};
+async function exportVideo(vertical){if(!current||exporting)return;const p=current;
+ const sceneIdx=vertical?p.scenes.map((_,i)=>i).slice(0,6):p.scenes.map((_,i)=>i);
+ const assets=[];for(const i of sceneIdx){const m=await sceneMedia(p,i);
+  if(!m.aud||!m.imgs.length){alert("المشهد "+(i+1)+" غير جاهز بعد. اضغط أنتج الفيديو كاملاً أولاً.");return}
+  assets.push({i,imgs:await Promise.all(m.imgs.map(loadImg)),aud:m.aud})}
+ exporting=true;exportCancel=false;$("btnCancelDl").disabled=false;
+ const W=vertical?720:1280,H=vertical?1280:720;
+ const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const ctx=canvas.getContext("2d");
+ const actx=new(window.AudioContext||window.webkitAudioContext)();
+ const dest=actx.createMediaStreamDestination();
+ if(fxOn){const g=actx.createGain();g.gain.value=.015;g.connect(dest);
+  [110,164.8].forEach(f=>{const o=actx.createOscillator();o.frequency.value=f;o.connect(g);o.start()})}
+ const stream=new MediaStream([...canvas.captureStream(24).getVideoTracks(),...dest.stream.getAudioTracks()]);
+ const mime=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||"";
+ const rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:320000,audioBitsPerSecond:48000});
+ const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ const done=new Promise(res=>rec.onstop=res);rec.start(1000);
+ const totalSec=assets.length*23;let elapsed=0;
+ const drawScene=(asset,frac)=>{ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+  const shot=Math.min(asset.imgs.length-1,Math.floor(frac*asset.imgs.length));
+  drawCover(ctx,asset.imgs[shot],W,H,1+frac*.06);
+  const ph=phrases(p.scenes[asset.i].narration);const weights=ph.map(x=>x.length);const tw=weights.reduce((a,b)=>a+b,0)||1;
+  let acc=0,idx=0;for(let k=0;k<ph.length;k++){acc+=weights[k]/tw;if(frac<=acc){idx=k;break}idx=k}
+  ctx.fillStyle="rgba(0,0,0,.5)";const bh=vertical?190:120;ctx.fillRect(30,H-bh-30,W-60,bh);
+  ctx.textAlign="center";ctx.font="bold "+(vertical?34:32)+"px system-ui,Tahoma";ctx.fillStyle="#f2c14e";
+  wrapText(ctx,ph[idx]||"",W/2,H-bh+22,W-110,vertical?46:42)};
+ try{ // title card 3s
+  ctx.fillStyle="#10131f";ctx.fillRect(0,0,W,H);if(assets[0].imgs[0])drawCover(ctx,assets[0].imgs[0],W,H,1);
+  ctx.fillStyle="rgba(5,6,14,.55)";ctx.fillRect(0,0,W,H);ctx.textAlign="center";
+  ctx.font="900 "+(vertical?58:64)+"px system-ui,Tahoma";ctx.fillStyle="#f2c14e";
+  wrapText(ctx,p.title,W/2,H/2,W-100,vertical?76:82);
+  await sleep(3000);
+  for(const asset of assets){if(exportCancel)break;
+   const buf=await actx.decodeAudioData(await asset.aud.arrayBuffer());
+   const src=actx.createBufferSource();src.buffer=buf;src.connect(dest);
+   const startAt=actx.currentTime;src.start();
+   await new Promise(res=>{const iv=setInterval(()=>{const t=actx.currentTime-startAt;const frac=Math.min(1,t/buf.duration);
+     drawScene(asset,frac);
+     $("dlMsg").textContent="جارٍ تركيب الفيديو… المشهد "+(asset.i+1)+" من "+p.scenes.length+" — لا تغلق الصفحة";
+     if(frac>=1||exportCancel){clearInterval(iv);try{src.stop()}catch(_){}res()}},100)})}
+ }finally{rec.stop();await done;exporting=false;$("btnCancelDl").disabled=true;actx.close().catch(()=>{})}
+ if(exportCancel){$("dlMsg").textContent="أُلغي التنزيل.";return}
+ const blob=new Blob(chunks,{type:mime.split(";")[0]||"video/webm"});
+ const ext=blob.type.includes("mp4")?"mp4":"webm";
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download=p.title+(vertical?"-عمودي":"")+"."+ext;a.click();
+ $("dlMsg").textContent="نزل الفيديو ✅ حجمه "+(blob.size/1048576).toFixed(1)+" ميجابايت"}
+$("btnDlMain").onclick=()=>exportVideo(false);
+$("btnDlTeaser").onclick=()=>exportVideo(true);
+$("btnThumb").onclick=async()=>{if(!current)return;const m=await sceneMedia(current,0);
+ const canvas=document.createElement("canvas");canvas.width=1280;canvas.height=720;const ctx=canvas.getContext("2d");
+ ctx.fillStyle="#10131f";ctx.fillRect(0,0,1280,720);
+ if(m.imgs[0])drawCover(ctx,await loadImg(m.imgs[0]),1280,720,1);
+ ctx.fillStyle="rgba(5,6,14,.5)";ctx.fillRect(0,0,1280,720);ctx.textAlign="center";
+ ctx.font="900 76px system-ui,Tahoma";ctx.fillStyle="#f2c14e";wrapText(ctx,current.title,640,380,1120,96);
+ const a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="صورة-مصغرة-"+current.title+".png";a.click()};
+/* ---------- invent idea / suggestions / paste ---------- */
+const IDEA_BANK=[
+ "أم تصلها كل ليلة رسالة صوتية من رقم زوجها الراحل، وفي كل رسالة كلمة واحدة فقط",
+ "عائلة تجد باباً صغيراً خلف خزانة الجدة لم يره أحد من قبل، وخلفه أغراض تخص كل فرد فيهم",
+ "أب يترك كل صباح مفتاحاً جديداً على الطاولة، ولا أحد يعرف أي باب يفتح آخر مفتاح",
+ "ابن يعود من السفر فيجد غرفته مرتبة كل يوم رغم أن أمه تقسم أنها لا تدخلها",
+ "جدة تحتفظ بصندوق مقفل وتوصي أن يُفتح فقط عندما يجتمع الأحفاد كلهم لأول مرة",
+ "عائلة تسمع صوت أذان خافتاً من مذياع قديم مفصول عن الكهرباء في وقت واحد كل يوم",
+ "أخت تجد صورتها في ألبوم عائلة غريبة بتاريخ قبل ولادتها بعشرين سنة",
+ "بيت يصل إليه طرد كل شهر بلا مرسل، وداخله شيء فقدته العائلة قبل سنوات",
+ "أم ترى ابنها الصغير يلوّح كل مساء لشخص لا يراه غيره عند نافذة الجيران الفارغة",
+ "عائلة تكتشف أن جارهم الصامت يترك طعاماً عند بابهم منذ وفاة أبيهم دون أن يعرفوا",
+ "حفيد يجد دفتر جدّه وفيه أسماء وتواريخ، وآخر صفحة تحمل تاريخ الغد",
+ "أخوان يتنازعان بيت العائلة فيجدان وصية ثانية مخبأة داخل جدار المطبخ",
+ "أم تسمع طرقاً على بابها كل فجر، وحين تفتح لا تجد إلا وردة من حديقة زوجها الراحل",
+ "عائلة تنتقل لبيت جديد فتجد على الجدار علامات طول أطفال بأسماء أبنائها قبل أن يولدوا"];
+function usedIdeas(){try{return JSON.parse(localStorage.getItem("usedIdeas")||"[]")}catch(_){return[]}}
+function markIdea(x){const u=usedIdeas();if(x&&!u.includes(x)){u.push(x);localStorage.setItem("usedIdeas",JSON.stringify(u.slice(-60)))}}
+function pickIdea(){const u=usedIdeas();const fresh=IDEA_BANK.filter(x=>!u.includes(x));
+ const pool=fresh.length?fresh:IDEA_BANK;return pool[Math.floor(Math.random()*pool.length)]}
+async function aiStory(idea,n,invent){const avoid=usedIdeas().slice(-20).join("؛ ");
+ const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:.9,max_tokens:8000,messages:[
+  {role:"system",content:"أنت كاتب قصص غموض عائلي واقعي بالعربية. أعد JSON فقط بدون أي شرح."},
+  {role:"user",content:(invent?"اخترع فكرة غموض عائلي واقعي جديدة تماماً (سرّ داخل بيت عائلة عربية) واكتب":"اكتب")+
+   " قصة من "+n+" مشهداً"+(invent?"": " حول: "+idea)+
+   ". خطّاف مشوّق من أول جملة، تصعيد كل مشهد، نهاية مفاجئة مؤثرة. كل النساء محجبات بحجاب ساتر. لا تكرر هذه الأفكار السابقة: "+avoid+
+   ". أعد JSON بهذا الشكل فقط: "+
+   '{"title":"العنوان","idea":"الفكرة في جملة","consistency":"وصف إنجليزي ثابت للشخصيات والمكان مع لون حجاب ثابت لكل امرأة","scenes":[{"narration":"نص راوٍ عربي 40-60 كلمة","tts":"النص نفسه مشكّلاً بالكامل لصحة النطق","visual":"وصف عربي قصير للصورة","prompt":"English cinematic image prompt"}]}'}]});
+ const txt=d.choices[0].message.content;const story=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1));
+ if(!story.scenes||!story.scenes.length)throw new Error("bad");return story}
+async function saveStory(story,idea){const p={id:"p"+Date.now(),title:story.title||"قصة جديدة",idea:story.idea||idea||"",
+ consistency:story.consistency||"",scenes:story.scenes.slice(0,20),publish:null,created:Date.now(),waiting:""};
+ markIdea(p.idea);markIdea(p.title);await putProject(p);openStory(p.id);return p}
+async function inventFlow(){const n=parseInt($("sceneCount").value,10);
+ $("btnInvent").disabled=true;$("createMsg").textContent="جارٍ اختراع فكرة وكتابة قصة كاملة…";
+ try{let story=null;
+  if(keys.agnes){try{story=await aiStory("",n,true)}catch(e){$("createMsg").textContent="تعذّرت الكتابة بالذكاء الاصطناعي، استُخدمت فكرة جاهزة وقالب محلي."}}
+  if(!story){const idea=pickIdea();story=localStory(idea,n);story.idea=idea;
+   story.title=idea.split("،")[0].slice(0,42)}
+  await saveStory(story,story.idea);
+ }finally{$("btnInvent").disabled=false}}
+$("btnInvent").onclick=inventFlow;
+$("btnAnotherIdea").onclick=async()=>{if(confirm("توليد قصة جديدة بفكرة أخرى؟ قصتك الحالية تبقى محفوظة."))await inventFlow()};
+$("ideaChips").innerHTML=IDEA_BANK.slice(0,8).map((x,i)=>'<button class="btn alt" style="display:block;width:100%;text-align:right" onclick="useIdea('+i+')">'+esc(x)+"</button>").join("");
+window.useIdea=async i=>{const idea=IDEA_BANK[i];const n=parseInt($("sceneCount").value,10);
+ $("createMsg").textContent="جارٍ كتابة القصة…";let story=null;
+ if(keys.agnes){try{story=await aiStory(idea,n,false)}catch(_){}}
+ if(!story){story=localStory(idea,n);story.idea=idea}
+ await saveStory(story,idea)};
+function splitPasted(text){const clean=text.replace(/\r/g,"").trim();
+ const sentences=clean.split(/(?<=[.!؟…])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>2);
+ const scenes=[];let cur="";
+ for(const s of sentences){if((cur+" "+s).split(/\s+/).length>55&&cur){scenes.push(cur);cur=s}else cur=cur?cur+" "+s:s}
+ if(cur)scenes.push(cur);
+ return scenes.slice(0,20).map(t=>({narration:t,tts:t,visual:"مشهد غموض عائلي واقعي مطابق للنص، بيت عربي قديم، إضاءة دافئة",
+  prompt:"Cinematic realistic Arab family mystery scene matching the narration, old Arab house, warm lamp light"}))}
+$("btnPaste").onclick=async()=>{const text=$("pasteStory").value.trim();
+ if(text.length<80){alert("الصق قصة أطول قليلاً ليقسمها الموقع مشاهد.");return}
+ const lines=text.split("\n").map(s=>s.trim()).filter(Boolean);
+ const title=lines[0].length<=60?lines[0]:"قصة ملصوقة";
+ const body=title===lines[0]?lines.slice(1).join("\n"):text;
+ await saveStory({title,idea:"قصة جاهزة لصقها حسن",consistency:"Arab family in an old stone house; mother in a deep navy hijab and modest abaya; daughter in a burgundy hijab",
+  scenes:splitPasted(body)},"قصة جاهزة ملصوقة")};
+$("btnBundle").onclick=()=>{if(!current)return;const pk=publishPack(current);const slug=current.id;
+ const bundle={app:"independent-studio-publish-bundle",version:1,storyId:slug,title:current.title,idea:current.idea,
+  youtube:{title:pk.title,description:pk.desc,hashtags:pk.tags,videoFile:slug+"/video-16x9.mp4",thumbnailFile:slug+"/thumbnail.png"},
+  shorts:{videoFile:slug+"/video-9x16.mp4",caption:pk.title+" "+pk.tags},
+  scenes:current.scenes.length,createdAt:new Date().toISOString()};
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:"application/json"}));
+ a.download=slug+"-publish-bundle.json";a.click()};
+/* ---------- init ---------- */
+(async()=>{try{await seedIfNeeded();await renderHome();
+ const waiting=projects.find(p=>p.waiting);
+ if(waiting)$("homeStatus").innerHTML+='<br><span class="warn">«'+esc(waiting.title)+'» بانتظار إكمال الإنتاج: افتحها واضغط أنتج ليكمل من الناقص.</span>';
+ }catch(e){$("homeStatus").textContent="تعذّر فتح قاعدة البيانات على هذا المتصفح."}})();
+</script>
+</body>
+</html>

@@ -61,6 +61,8 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
 
 <section id="screen-stories" class="hidden">
  <button class="btn alt" data-home>⬅ الرئيسية</button><h2>قصصي</h2><div id="storyList"></div>
+ <div class="card"><h3>الحلقة الأولى «مفتاح الغرفة المقفلة»</h3><p class="note">إذا ما لقيتها في قصصك، اضغط الزر وترجع بنصوصها الكاملة، بدون المساس ببقية قصصك أو مفاتيحك.</p>
+ <button class="btn" id="btnRestoreEp1">↩ استرجاع الحلقة الأولى</button><p class="note" id="restoreEp1Msg"></p></div>
 </section>
 
 <section id="screen-new" class="hidden">
@@ -410,10 +412,15 @@ function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)
 let projects=[],current=null,producing=false,playing=false,fxOn=true,exporting=false,exportCancel=false;
 function show(id){for(const s of["home","stories","new","story","settings"])$("screen-"+s).classList.toggle("hidden",s!==id);window.scrollTo(0,0)}
 document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{stopPlay();show("home");renderHome()});
-async function seedIfNeeded(){projects=await getAllProjects();
- if(!projects.length&&!localStorage.getItem("seeded")){for(let i=0;i<SEED.length;i++){const s=SEED[i];
-  await putProject({id:"seed"+(i+1),title:s.title,idea:s.idea,consistency:s.consistency,publish:s.publish,scenes:s.scenes,created:Date.now()+i,waiting:""})}
-  localStorage.setItem("seeded","1");projects=await getAllProjects()}}
+function deletedSeeds(){try{return JSON.parse(localStorage.getItem("deletedSeeds")||"[]")}catch(_){return[]}}
+async function ensureSeed(i,force){const s=SEED[i],id="seed"+(i+1);projects=await getAllProjects();
+ if(projects.some(p=>p.id===id||p.title===s.title))return false;
+ if(!force&&deletedSeeds().includes(id))return false;
+ await putProject({id,title:s.title,idea:s.idea,consistency:s.consistency,publish:s.publish,scenes:JSON.parse(JSON.stringify(s.scenes)),created:Date.now()+i,waiting:""});
+ localStorage.setItem("deletedSeeds",JSON.stringify(deletedSeeds().filter(x=>x!==id)));
+ projects=await getAllProjects();return true}
+async function seedIfNeeded(){for(let i=0;i<SEED.length;i++)await ensureSeed(i,false);
+ localStorage.setItem("seeded","1");projects=await getAllProjects()}
 async function mediaCounts(p){let img=0,aud=0;const totalImg=p.scenes.length*3;
  for(let i=0;i<p.scenes.length;i++){for(let sh=0;sh<3;sh++)if(await getMedia(p.id+":img:"+i+":"+sh))img++;
   if(await getMedia(p.id+":aud:"+i))aud++}return{img,totalImg,aud,totalAud:p.scenes.length}}
@@ -423,6 +430,8 @@ async function renderHome(){projects=(await getAllProjects()).sort((a,b)=>a.crea
  $("homeStatus").innerHTML="<b>حالة قصصك:</b><br>"+(lines.join("<br>")||"لا قصص بعد")+
   "<br><span class='note'>المفاتيح: Agnes "+(keys.agnesList.length?"✅ "+keys.agnesList.length+" محفوظ":"❌ غير مدخل")+"، Gemini "+(keys.geminiList.length?"✅ "+keys.geminiList.length+" محفوظ":"❌ غير مدخل")+"</span>"}
 $("btnStories").onclick=async()=>{await renderStories();show("stories")};
+$("btnRestoreEp1").onclick=async()=>{const added=await ensureSeed(0,true);await renderStories();await renderHome();
+ $("restoreEp1Msg").textContent=added?"رجعت الحلقة الأولى ✅ افتحها من القائمة فوق.":"الحلقة الأولى موجودة أصلاً في قصصك ✅"};
 $("btnNew").onclick=()=>show("new");
 $("btnSettings").onclick=()=>{renderKeyStates();renderNotifySettings();renderGhSettings();show("settings")};
 $("btnWatch").onclick=async()=>{projects=(await getAllProjects()).sort((a,b)=>a.created-b.created);
@@ -458,6 +467,7 @@ $("btnExtend").onclick=async()=>{const base=current.scenes.length;
  await putProject(current);renderScenes();await renderProd();alert("أُضيف فصل من 3 مشاهد في آخر القصة، عدّل نصوصه ثم اضغط أنتج.")};
 $("btnDeleteStory").onclick=async()=>{if(!confirm("حذف هذه القصة ووسائطها نهائياً؟"))return;
  for(const m of await getAllMedia())if(m.id.startsWith(current.id+":"))await delMedia(m.id);
+ if(String(current.id).startsWith("seed")){const d=deletedSeeds();if(!d.includes(current.id)){d.push(current.id);localStorage.setItem("deletedSeeds",JSON.stringify(d))}}
  await delProject(current.id);current=null;show("home");renderHome()};
 function publishPack(p){if(p.publish&&p.publish.title)return p.publish;
  return{title:p.title+" | قصة غموض عائلي",desc:p.idea+"\n\nقصة غموض عائلي واقعي: سرّ داخل بيت، ونهاية لم يتوقعها أحد.\nهل توقعت النهاية؟ اكتب في التعليقات.\nتنبيه: محتوى مُنتج بمساعدة الذكاء الاصطناعي.",
@@ -572,7 +582,7 @@ $("btnCreate").onclick=async()=>{const idea=$("idea").value.trim();const n=parse
    if(!story.scenes||!story.scenes.length)throw new Error("bad");
   }catch(e){$("createMsg").textContent="تعذّرت الكتابة بالذكاء الاصطناعي ("+(e.msg||"خطأ")+"). استُخدم القالب المحلي، عدّله بنفسك."}}
  if(!story)story=localStory(idea,n);
- const p={id:"p"+Date.now(),title:story.title||"قصة جديدة",idea,consistency:story.consistency||"",
+ const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:story.title||"قصة جديدة",idea,consistency:story.consistency||"",
   scenes:story.scenes.slice(0,20),publish:null,created:Date.now(),waiting:""};
  await putProject(p);$("btnCreate").disabled=false;openStory(p.id)};
 /* ---------- notifications ---------- */
@@ -677,7 +687,10 @@ async function makeBackup(){const media=[];
  for(const m of await getAllMedia())media.push({id:m.id,hash:m.hash,type:m.blob.type,data:await blobToB64(m.blob)});
  return{app:"independent-studio",version:1,exportedAt:new Date().toISOString(),projects:await getAllProjects(),media}}
 async function applyBackup(d){if(!d||d.app!=="independent-studio"||!Array.isArray(d.projects))throw new Error("bad");
- for(const p of d.projects)await putProject(p);
+ const existing=await getAllProjects();
+ for(const p of d.projects){const ex=existing.find(x=>x.id===p.id);
+  if(ex&&ex.title!==p.title){p.id=p.id+"-r"+Date.now()+"-"+Math.random().toString(36).slice(2,6);await putProject(p)}
+  else if(!ex)await putProject(p)}
  for(const m of (d.media||[]))await putMedia({id:m.id,hash:m.hash,blob:b64ToBlob(m.data,m.type)});
  localStorage.setItem("seeded","1");await renderHome()}
 function clearBackupReminder(){localStorage.removeItem("pendingBackupReminder");renderBackupReminder()}
@@ -922,7 +935,7 @@ async function aiStory(idea,n,invent){const avoid=usedIdeas().slice(-20).join("�
    '{"title":"العنوان","idea":"الفكرة في جملة","consistency":"وصف إنجليزي ثابت للشخصيات والمكان مع لون حجاب ثابت لكل امرأة","scenes":[{"narration":"نص راوٍ عربي 40-60 كلمة","tts":"النص نفسه مشكّلاً بالكامل لصحة النطق","visual":"وصف عربي قصير للصورة","prompt":"English cinematic image prompt"}]}'}]});
  const txt=d.choices[0].message.content;const story=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1));
  if(!story.scenes||!story.scenes.length)throw new Error("bad");return story}
-async function saveStory(story,idea){const p={id:"p"+Date.now(),title:story.title||"قصة جديدة",idea:story.idea||idea||"",
+async function saveStory(story,idea){const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:story.title||"قصة جديدة",idea:story.idea||idea||"",
  consistency:story.consistency||"",scenes:story.scenes.slice(0,20),publish:null,created:Date.now(),waiting:""};
  markIdea(p.idea);markIdea(p.title);await putProject(p);openStory(p.id);return p}
 async function inventFlow(){const n=parseInt($("sceneCount").value,10);

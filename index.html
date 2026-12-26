@@ -519,7 +519,9 @@ function prevShotPrompt(p,s,sh){const angles=["wide establishing shot of the sam
  " | Narration of this scene (depict precisely this moment): \u00ab"+String(s.narration||"").slice(0,300)+"\u00bb"+
  ". Character and house lock: "+cleanScenePrompt(p.consistency||"same Arab family, same old stone house")+". Shot: "+angles[sh]+
  ". Continuity: this sub-shot is the same moment in the same house as the other sub-shots of this scene. No text, no watermark, no cartoon, no illustration."}
-function shotPrompt(p,s,sh){return prevShotPrompt(p,s,sh)+elementLock(s)}
+function elementShotPrompt(p,s,sh){return prevShotPrompt(p,s,sh)+elementLock(s)}
+const CANDID_LOCK=" CANDID STORY LOCK (standing rule, never break it): a spontaneous storytelling moment as if captured from a film, never a posed photo. The characters are absorbed in the event and look at each other or at the important object in the scene (the door, the phone, the key), never at the viewer. Natural side or three-quarter camera angles, as if an unseen camera watches the moment unfold. Negative: no selfie, no selfie pose, no one looking at the camera, no eye contact with the camera, no smiling at the camera, no posing for the camera, no group photo, no portrait pose, no facing the camera.";
+function shotPrompt(p,s,sh){return elementShotPrompt(p,s,sh)+CANDID_LOCK}
 async function genImage(p,i,sh){const s=p.scenes[i];const prompt=shotPrompt(p,s,sh);
  const d=await agnes("/images/generations",{model:"agnes-image-2.5-flash",prompt,size:"1K",ratio:"16:9",return_base64:true,extra_body:{response_format:"b64_json"}});
  const item=(d.data||[])[0]||{};let blob;
@@ -562,7 +564,7 @@ async function produce(p){if(producing||!p)return;
  beat();const beatTimer=setInterval(beat,3000);
  try{for(let i=0;i<p.scenes.length;i++){
    for(let sh=0;sh<3;sh++){const id=p.id+":img:"+i+":"+sh;const ex=await getMedia(id);
-    if(ex&&(ex.hash===hash(shotPrompt(p,p.scenes[i],sh))||ex.hash===hash(prevShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(naturalShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(legacyShotPrompt(p,p.scenes[i],sh))))continue;
+    if(ex&&(ex.hash===hash(shotPrompt(p,p.scenes[i],sh))||ex.hash===hash(elementShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(prevShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(naturalShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(legacyShotPrompt(p,p.scenes[i],sh))))continue;
     $("prodStatus").textContent="جارٍ توليد صورة المشهد "+(i+1)+" لقطة "+(sh+1)+"…";
     await withBusyRetry(()=>genImage(p,i,sh));p.lastProgress="صور المشهد "+(i+1)+" لقطة "+(sh+1);await putProject(p);await renderProd()}
    const aid=p.id+":aud:"+i;const aex=await getMedia(aid);

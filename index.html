@@ -34,6 +34,9 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
 <header><h1>🎬 استوديو قصص الغموض العائلي</h1><p class="sub">قصص واقعية 3–5 دقائق بصوت راوٍ، مجاناً من متصفحك</p></header>
 <main>
 <section id="screen-home">
+ <div class="card" style="border-color:#f2c14e"><b>نسخة الموقع عندك: <span id="appVersion"></span></b>
+ <p class="note">إذا قال لك البطل إن تحديثاً جديداً ارتفع وما شفت تغييراً، اضغط الزر التالي لجلب أحدث نسخة. قصصك ومفاتيحك تبقى كما هي.</p>
+ <button class="btn" id="btnForceUpdate">🔄 جلب أحدث نسخة الآن</button></div>
  <div class="card" id="homeStatus">جارٍ فتح الاستوديو…</div>
  <button class="bigbtn" id="btnWatch">▶ شاهد الفيديو النهائي</button>
  <button class="bigbtn" id="btnNew">✍ اصنع قصة جديدة</button>
@@ -105,6 +108,7 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
    <button class="btn" id="btnPlay">▶ تشغيل</button>
    <button class="btn alt" id="btnStop">⏹ إيقاف</button>
    <button class="btn alt" id="btnFx">🔔 مؤثرات المشهد: تشغيل</button>
+   <button class="btn alt" id="btnFxTest">🔊 جرّب صوت المؤثرات</button>
   </div>
   <div class="row" style="margin-top:10px">
    <button class="btn" id="btnDlMainPreview" style="flex:1;font-size:18px;padding:16px">⬇ نزّل الفيديو أفقي 16:9</button>
@@ -416,7 +420,10 @@ const keys={get agnesList(){return keyList("agnes")},get geminiList(){return key
 let lastKeyNote="";const exhaustedKeys=new Set();
 function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
+const APP_VERSION="2026-12-26 — مؤثرات مسموعة وصور مرجعية ثابتة";
 let fxOn=true;try{fxOn=localStorage.getItem("fxOn")!=="0"}catch(_){}
+try{$("appVersion").textContent=APP_VERSION}catch(_){}
+try{$("btnForceUpdate").onclick=()=>{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}}catch(_){}
 function show(id){for(const s of["home","stories","new","story","settings"])$("screen-"+s).classList.toggle("hidden",s!==id);window.scrollTo(0,0)}
 document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{stopPlay();show("home");renderHome()});
 function deletedSeeds(){try{return JSON.parse(localStorage.getItem("deletedSeeds")||"[]")}catch(_){return[]}}
@@ -521,9 +528,34 @@ function prevShotPrompt(p,s,sh){const angles=["wide establishing shot of the sam
  ". Continuity: this sub-shot is the same moment in the same house as the other sub-shots of this scene. No text, no watermark, no cartoon, no illustration."}
 function elementShotPrompt(p,s,sh){return prevShotPrompt(p,s,sh)+elementLock(s)}
 const CANDID_LOCK=" CANDID STORY LOCK (standing rule, never break it): a spontaneous storytelling moment as if captured from a film, never a posed photo. The characters are absorbed in the event and look at each other or at the important object in the scene (the door, the phone, the key), never at the viewer. Natural side or three-quarter camera angles, as if an unseen camera watches the moment unfold. Negative: no selfie, no selfie pose, no one looking at the camera, no eye contact with the camera, no smiling at the camera, no posing for the camera, no group photo, no portrait pose, no facing the camera.";
-function shotPrompt(p,s,sh){return elementShotPrompt(p,s,sh)+CANDID_LOCK}
+function candidShotPrompt(p,s,sh){return elementShotPrompt(p,s,sh)+CANDID_LOCK}
+const HOUSE_BIBLE="HOUSE BIBLE (copy this exact house in every image, word for word the same place): one old Levantine Arab stone family house; thick warm-grey stone walls; a narrow hallway with cream plaster above stone wainscoting; dark walnut wooden doors with old brass handles; arched windows with dark wooden frames and sheer cream curtains; a modest living room with the same olive-green fabric sofa, the same low dark-wood coffee table, the same faded red patterned rug, the same brass floor lamp; a small kitchen with the same pale tiles and wooden cabinets; warm natural daylight or the same soft evening lamp glow; no modern luxury, no new rooms, no different furniture, no different wall color, no different windows or doors.";
+function phraseForShot(s,sh){const parts=String(s.narration||"").split(/(?<=[.!؟…])\s+/).filter(Boolean);
+ if(!parts.length)return String(s.narration||"").slice(0,220);
+ const per=Math.max(1,Math.ceil(parts.length/3));return parts.slice(sh*per,(sh+1)*per).join(" ")||parts[parts.length-1]}
+function shotPrompt(p,s,sh){return candidShotPrompt(p,s,sh)+
+ " "+HOUSE_BIBLE+
+ " PEOPLE BIBLE (the exact same people, faces, ages, clothes and hijab colors in every image, never redesign them): "+cleanScenePrompt(p.consistency||"the same Arab family")+"."+
+ " EXACT PHRASE FOR THIS SUB-SHOT (depict only this moment, in order): \u00ab"+phraseForShot(s,sh)+"\u00bb."+
+ " CONTINUITY RULES: same house, same room layout, same furniture positions, same characters, same wardrobe, same time-of-day lighting as the reference image when one is provided. Change ONLY the action and camera angle needed for this exact phrase. Do NOT add new people, new rooms, new furniture, new props, animals, text, signs, or any element not named in the phrase or the house/people bibles. If the phrase mentions an object, that object is the visual center."}
+async function blobDataUri(blob){try{const img=await loadImg(blob);const scale=Math.min(1,768/Math.max(img.width,img.height));
+ const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+ c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82)}catch(_){
+ return await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(blob)})}}
+async function referenceImages(p,i,sh){const refs=[];const seen=new Set();
+ const cand=[[0,0],[i,sh-1],[i-1,2],[i,0]];
+ for(const[a,b]of cand){if(a<0||b<0||(a===i&&b===sh))continue;const id=p.id+":img:"+a+":"+b;
+  if(seen.has(id))continue;seen.add(id);const m=await getMedia(id);
+  if(m&&m.blob){const uri=await blobDataUri(m.blob);if(uri)refs.push(uri)}
+  if(refs.length>=2)break}
+ return refs}
 async function genImage(p,i,sh){const s=p.scenes[i];const prompt=shotPrompt(p,s,sh);
- const d=await agnes("/images/generations",{model:"agnes-image-2.5-flash",prompt,size:"1K",ratio:"16:9",return_base64:true,extra_body:{response_format:"b64_json"}});
+ const refs=await referenceImages(p,i,sh);
+ const body={model:"agnes-image-2.5-flash",prompt:refs.length?("Use the reference image(s) as the exact same house and exact same people. Keep their faces, clothes, hijab colors, rooms, walls, doors, windows and furniture identical. Create the next storytelling moment only: "+prompt):prompt,size:"1K",ratio:"16:9",return_base64:true,extra_body:{response_format:"b64_json"}};
+ if(refs.length)body.extra_body.image=refs;
+ let d;try{d=await agnes("/images/generations",body)}catch(e){
+  if(!refs.length||e.kind!=="other")throw e;
+  delete body.extra_body.image;body.prompt=prompt;d=await agnes("/images/generations",body)}
  const item=(d.data||[])[0]||{};let blob;
  if(item.b64_json){const bin=atob(item.b64_json);const arr=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)arr[k]=bin.charCodeAt(k);blob=new Blob([arr],{type:"image/png"})}
  else if(item.url){blob=await(await fetch(item.url)).blob()}else throw{kind:"other",msg:"لم ترجع صورة من Agnes."};
@@ -537,8 +569,16 @@ function pcmToWav(b64,rate){const bin=atob(b64);const pcm=new Uint8Array(bin.len
  wstr(0,"RIFF");v.setUint32(4,36+pcm.length,true);wstr(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);
  v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
  wstr(36,"data");v.setUint32(40,pcm.length,true);new Uint8Array(buf,44).set(pcm);return new Blob([buf],{type:"audio/wav"})}
+function cleanTts(t){let x=String(t||"");
+ x=x.replace(/(^|[\n.!؟…]\s*)(?:المشهد|مشهد)\s+(?:الأول|الاول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر|الحادي عشر|الثاني عشر|الثالث عشر|الرابع عشر|الخامس عشر|\d+)\s*[:：\-–—.]?\s*/g,"$1");
+ x=x.replace(/(^|[\n.!؟…]\s*)(?:Scene|Chapter)\s+\d+\s*[:\-.]?\s*/gi,"$1");
+ x=x.replace(/^\s*\d+\s*[\-–—.)]\s*/,"");
+ x=x.replace(/\[(?:[^\]]*(?:صوت|مؤثر|تعليق|إرشاد|توجيه)[^\]]*)\]/g,"");
+ return x.replace(/\s{2,}/g," ").trim()}
+function audioHashOk(ex,scene){if(!ex)return false;const orig=(scene.tts||scene.narration),clean=cleanTts(orig);
+ return ex.hash===hash("tts-v3:"+clean)||(clean===String(orig).trim()&&ex.hash===hash("tts-v2:"+orig))}
 async function genAudio(p,i){const s=p.scenes[i];
- const text=(s.tts||s.narration).trim();
+ const text=cleanTts(s.tts||s.narration);
  const list=keys.geminiList;let d=null,lastErr=null;
  for(let k=0;k<list.length;k++){if(exhaustedKeys.has("gemini:"+k))continue;
   const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent",
@@ -554,7 +594,7 @@ async function genAudio(p,i){const s=p.scenes[i];
  const part=(((d.candidates||[])[0]||{}).content||{}).parts?.find(x=>x.inlineData);
  if(!part)throw{kind:"other",msg:"لم يرجع صوت من Gemini."};
  const rate=parseInt((part.inlineData.mimeType.match(/rate=(\d+)/)||[])[1]||"24000",10);
- await putMedia({id:p.id+":aud:"+i,blob:pcmToWav(part.inlineData.data,rate),hash:hash("tts-v2:"+(s.tts||s.narration))})}
+ await putMedia({id:p.id+":aud:"+i,blob:pcmToWav(part.inlineData.data,rate),hash:hash("tts-v3:"+text)})}
 /* ---------- production queue ---------- */
 $("btnProduce").onclick=()=>produce(current);
 async function produce(p){if(producing||!p)return;
@@ -564,11 +604,11 @@ async function produce(p){if(producing||!p)return;
  beat();const beatTimer=setInterval(beat,3000);
  try{for(let i=0;i<p.scenes.length;i++){
    for(let sh=0;sh<3;sh++){const id=p.id+":img:"+i+":"+sh;const ex=await getMedia(id);
-    if(ex&&(ex.hash===hash(shotPrompt(p,p.scenes[i],sh))||ex.hash===hash(elementShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(prevShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(naturalShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(legacyShotPrompt(p,p.scenes[i],sh))))continue;
+    if(ex&&(ex.hash===hash(shotPrompt(p,p.scenes[i],sh))||ex.hash===hash(candidShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(elementShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(prevShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(naturalShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(legacyShotPrompt(p,p.scenes[i],sh))))continue;
     $("prodStatus").textContent="جارٍ توليد صورة المشهد "+(i+1)+" لقطة "+(sh+1)+"…";
     await withBusyRetry(()=>genImage(p,i,sh));p.lastProgress="صور المشهد "+(i+1)+" لقطة "+(sh+1);await putProject(p);await renderProd()}
    const aid=p.id+":aud:"+i;const aex=await getMedia(aid);
-   if(!(aex&&aex.hash===hash("tts-v2:"+(p.scenes[i].tts||p.scenes[i].narration)))){
+   if(!audioHashOk(aex,p.scenes[i])){
     $("prodStatus").textContent="جارٍ توليد صوت المشهد "+(i+1)+"…";
     await withBusyRetry(()=>genAudio(p,i));p.lastProgress="صوت المشهد "+(i+1);await putProject(p);await renderProd()}}
   p.waiting="";p.producing=false;p.lastProgress="اكتمل";await putProject(p);renderScenes();await renderProd();
@@ -834,35 +874,39 @@ function subtitleAt(text,frac){const ph=phrases(text);
    لا نغمة دائمة ولا طنين ولا تشويش، مستوى منخفض تحت صوت الراوي،
    وكل مؤثر قصير ينتهي وحده. تعمل في المعاينة والتنزيل معاً. */
 const FX_DEFS=[
- {type:"phone", words:["رسالة","رساله","هاتف","جوال","تلفون","إشعار","اشعار","واتساب"],
+ {type:"phone", words:["هاتف","جوال","تلفون","إشعار","اشعار","تنبيه","تنبيهات","اهتز","يهتز","صورة تصل","تصل الى هاتف","وصلت الصورة","الصورة وصلت","واتساب"],
   visual:"a smartphone in her hand with a glowing message on its screen, her eyes fixed on the phone"},
  {type:"ring", words:["رنين","يرن","رنّ","اتصال","مكالمة","مكالمه","يتصل"],
   visual:"a smartphone ringing in her hand, screen lit with an incoming call"},
- {type:"knock", words:["قرع","طرق","يطرق","طرقات","دقّ الباب","دق الباب","يقرع"],
+ {type:"knock", words:["قرع","طرق","يطرق","طرقات","دق الباب","يقرع","صوت عند الباب"],
   visual:"the closed wooden front door of the same house, everyone frozen looking toward the door as if someone just knocked"},
- {type:"key", words:["مفتاح","قفل","يدور المفتاح"],
+ {type:"key", words:["مفتاح","قفل","مقفلة","مقفل","يدور","دار المفتاح","أغلقنا","اغلقنا","قفلنا"],
   visual:"a close view of an old brass key in the door lock of the same house"},
- {type:"steps", words:["خطوات","وقع أقدام","وقع اقدام"],
+ {type:"steps", words:["خطوات","وقع أقدام","وقع اقدام","يمشي","تمشي","مشي","خرجت","دخلت"],
   visual:"the dim hallway of the same house, everyone listening to approaching footsteps"},
  {type:"rain", words:["مطر","أمطر","امطر","ممطر"],
   visual:"rain streaking the window of the same house, grey natural light"},
- {type:"cry", words:["بكاء","يبكي","تبكي","دموع","بكت","يبكون"],
+ {type:"cry", words:["بكاء","يبكي","تبكي","دموع","بكت","يبكون","بكينا","تبكين"],
   visual:"tearful emotional faces, quiet grief in the same room"},
- {type:"creak", words:["صرير","يصرّ","انفتح الباب","فتح الباب","يفتح الباب","فتحت الباب"],
+ {type:"creak", words:["صرير","يصر","انفتح الباب","فتح الباب","يفتح الباب","فتحت الباب","فتح بابنا","فتح باب","بابنا الجانبي","يفتح شيئا"],
   visual:"the wooden door of the same house slowly opening a crack into darkness"}];
-function normAr(t){return String(t||"").replace(/[ً-ٰٟ]/g,"").replace(/إ|أ|آ/g,"ا").replace(/ى/g,"ي")}
+function normAr(t){return String(t||"").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[إأآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")}
 function sceneCues(scene){ /* [{type,frac}] بحد أقصى مؤثرين مختلفين، بتوقيت موضع الكلمة في النص */
- const text=normAr((scene&&scene.narration)||"");
+ const text=normAr(((scene&&scene.narration)||"")+" "+((scene&&scene.tts)||"")+" "+((scene&&scene.visual)||""));
  const words=text.split(/\s+/).filter(Boolean);const total=Math.max(1,words.length);
  const found=[];
+ const toks=words.map(w=>w.replace(/[^\u0621-\u064A]/g,""));
  for(const def of FX_DEFS){let best=-1;
-  for(const w of def.words){const nw=normAr(w);const idx=text.indexOf(nw);
-   if(idx>=0){const wi=text.slice(0,idx).split(/\s+/).filter(Boolean).length;
-    if(best<0||wi<best)best=wi}}
+  for(const w of def.words){const nw=normAr(w);
+   if(nw.includes(" ")){const idx=text.indexOf(nw);
+    if(idx>=0){const wi=text.slice(0,idx).split(/\s+/).filter(Boolean).length;
+     if(best<0||wi<best)best=wi}}
+   else for(let ti=0;ti<toks.length;ti++){const tk=toks[ti].replace(/^(وال|فال|بال|كال|ال|و|ف)/,"");
+    if(tk===nw||tk.startsWith(nw)){if(best<0||ti<best)best=ti;break}}}
   if(best>=0)found.push({type:def.type,frac:Math.min(.85,Math.max(.06,best/total))})}
  found.sort((a,b)=>a.frac-b.frac);
  const out=[];const seen=new Set();
- for(const c of found){if(seen.has(c.type))continue;seen.add(c.type);out.push(c);if(out.length>=2)break}
+ for(const c of found){if(seen.has(c.type))continue;seen.add(c.type);out.push(c);if(out.length>=3)break}
  return out}
 function elementLock(scene){ /* ربط صورة المشهد بالعنصر المذكور في النص */
  const cues=sceneCues(scene);if(!cues.length)return "";
@@ -887,29 +931,29 @@ function fxBurst(ctx,dest,when,dur,gain,freq,q,type){const src=ctx.createBufferS
 /* كل مؤثر قصير ومحدد البداية والنهاية، بمستوى منخفض تحت الراوي */
 function playCue(ctx,dest,type,when){
  if(type==="phone"){ /* تنبيه رسالة: نغمتان قصيرتان نظيفتان */
-  fxTone(ctx,dest,when,1046,1046,.16,.10);fxTone(ctx,dest,when+.17,1318,1318,.22,.10)}
+  fxTone(ctx,dest,when,1046,1046,.16,.22);fxTone(ctx,dest,when+.17,1318,1318,.22,.22)}
  else if(type==="ring"){ /* رنين هاتف خفيف */
-  for(let k=0;k<3;k++){fxTone(ctx,dest,when+k*.42,880,880,.18,.055);fxTone(ctx,dest,when+k*.42,1108,1108,.18,.045)}}
+  for(let k=0;k<3;k++){fxTone(ctx,dest,when+k*.42,880,880,.18,.14);fxTone(ctx,dest,when+k*.42,1108,1108,.18,.11)}}
  else if(type==="knock"){ /* ثلاث قرعات خشبية على الباب */
   for(let k=0;k<3;k++){const t=when+k*.38;
-   fxBurst(ctx,dest,t,.09,.30,420,1.2);fxTone(ctx,dest,t,120,65,.13,.22)}}
+   fxBurst(ctx,dest,t,.09,.55,420,1.2);fxTone(ctx,dest,t,120,65,.13,.40)}}
  else if(type==="key"){ /* صليل مفتاح معدني خفيف */
-  fxBurst(ctx,dest,when,.06,.10,5200,6);fxTone(ctx,dest,when+.05,3400,2900,.12,.045);
-  fxTone(ctx,dest,when+.16,4100,3500,.10,.04);fxBurst(ctx,dest,when+.24,.05,.08,4600,6)}
+  fxBurst(ctx,dest,when,.06,.22,5200,6);fxTone(ctx,dest,when+.05,3400,2900,.12,.11);
+  fxTone(ctx,dest,when+.16,4100,3500,.10,.10);fxBurst(ctx,dest,when+.24,.05,.18,4600,6)}
  else if(type==="steps"){ /* خطوات تقترب */
   for(let k=0;k<4;k++){const t=when+k*.45;
-   fxBurst(ctx,dest,t,.07,.05+k*.02,300,1);fxTone(ctx,dest,t,95,60,.09,.05+k*.018)}}
+   fxBurst(ctx,dest,t,.07,.13+k*.04,300,1);fxTone(ctx,dest,t,95,60,.09,.12+k*.035)}}
  else if(type==="rain"){ /* مطر خفيف يتلاشى، لا يستمر */
   const src=ctx.createBufferSource();src.buffer=fxNoiseBuf(ctx,3.2);src.loop=true;
   const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=1400;
   const g=ctx.createGain();g.gain.setValueAtTime(0,when);
-  g.gain.linearRampToValueAtTime(.035,when+.5);g.gain.setValueAtTime(.035,when+2.2);
+  g.gain.linearRampToValueAtTime(.045,when+.5);g.gain.setValueAtTime(.045,when+2.2);
   g.gain.linearRampToValueAtTime(0,when+3.1);
   src.connect(f);f.connect(g);g.connect(dest);src.start(when);src.stop(when+3.2)}
  else if(type==="cry"){ /* نشيج خفيف جداً تحت الراوي */
-  fxTone(ctx,dest,when,520,390,.5,.022,"triangle");fxTone(ctx,dest,when+.62,500,370,.55,.02,"triangle")}
+  fxTone(ctx,dest,when,520,390,.5,.06,"triangle");fxTone(ctx,dest,when+.62,500,370,.55,.055,"triangle")}
  else if(type==="creak"){ /* صرير باب خشبي */
-  fxTone(ctx,dest,when,180,320,.7,.028,"sawtooth");fxBurst(ctx,dest,when,.7,.012,900,4)}}
+  fxTone(ctx,dest,when,180,320,.7,.05,"triangle");fxBurst(ctx,dest,when,.7,.015,700,4)}}
 function scheduleSceneFxPreview(scene,dur,token){ /* المعاينة: بتوقيت موضع الكلمة */
  if(!fxOn)return;const cues=sceneCues(scene);if(!cues.length)return;
  for(const c of cues){const t=setTimeout(()=>{if(token!==playToken||!playing||!fxOn)return;
@@ -922,35 +966,51 @@ function renderFxBtn(){$("btnFx").textContent="🔔 مؤثرات المشهد: "
 $("btnFx").onclick=()=>{fxOn=!fxOn;try{localStorage.setItem("fxOn",fxOn?"1":"0")}catch(_){}
  if(!fxOn)clearFxTimers();renderFxBtn()};renderFxBtn();
 let playToken=0;
-$("btnPlay").onclick=()=>playStory();
+$("btnPlay").onclick=()=>{try{fxAudioCtx()}catch(_){}playStory()};
+$("btnFxTest").onclick=()=>{fxOn=true;try{localStorage.setItem("fxOn","1")}catch(_){}renderFxBtn();
+ try{const ctx=fxAudioCtx();playCue(ctx,ctx.destination,"knock",ctx.currentTime+.05);
+ playCue(ctx,ctx.destination,"phone",ctx.currentTime+1.5)}catch(_){}};
 $("btnStop").onclick=()=>stopPlay();
-function stopPlay(){playing=false;playToken++;clearFxTimers();const a=$("narration");a.volume=0;a.pause();$("subtitle").textContent="توقف"}
+function stopPlay(){playing=false;playToken++;clearFxTimers();try{stopPlaySources()}catch(_){}const a=$("narration");a.volume=0;a.pause();$("subtitle").textContent="توقف"}
 async function sceneMedia(p,i){const imgs=[];for(let sh=0;sh<3;sh++){const m=await getMedia(p.id+":img:"+i+":"+sh);if(m)imgs.push(m.blob)}
  const aud=await getMedia(p.id+":aud:"+i);return{imgs,aud:aud?aud.blob:null}}
+let playSources=[];
+function stopPlaySources(){playSources.forEach(x=>{try{x.stop()}catch(_){}});playSources=[]}
 async function playStory(){if(!current||playing)return;const p=current;playing=true;const tok=++playToken;
  let front=$("imgA"),back=$("imgB");
+ const ctx=fxAudioCtx();try{await ctx.resume()}catch(_){}
+ const assets=[];
+ for(let i=0;i<p.scenes.length;i++){const m=await sceneMedia(p,i);
+  if(!m.aud){$("subtitle").textContent="صوت المشهد "+(i+1)+" غير جاهز بعد — اضغط أنتج الفيديو كاملاً";playing=false;return}
+  assets.push({i,imgs:m.imgs,buf:await ctx.decodeAudioData(await blobArrayBuffer(m.aud))})}
  $("titleCardText").textContent=p.title;$("titleCard").style.display="flex";
- const first=await sceneMedia(p,0);if(first.imgs[0]){front.src=URL.createObjectURL(first.imgs[0]);front.classList.add("show")}
- await sleep(3000);if(tok!==playToken)return;$("titleCard").style.display="none";
- for(let i=0;i<p.scenes.length&&tok===playToken;i++){const{imgs,aud}=await sceneMedia(p,i);
-  if(!aud){$("subtitle").textContent="صوت المشهد "+(i+1)+" غير جاهز بعد — اضغط أنتج الفيديو كاملاً";break}
-  const audio=$("narration");audio.volume=0;audio.src=URL.createObjectURL(aud);
-  const dur=await new Promise(res=>{audio.onloadedmetadata=()=>res(audio.duration||20);audio.onerror=()=>res(20)});
-  let shotShown=-1;const t0=performance.now();
-  const tick=()=>{if(tok!==playToken)return;const t=audio.currentTime;const frac=Math.min(1,t/dur);
-   audio.volume=Math.max(0,Math.min(1,t/0.3,(dur-t)/0.35));
-   const sub=subtitleAt(p.scenes[i].narration,frac);
+ if(assets[0].imgs[0]){front.src=URL.createObjectURL(assets[0].imgs[0]);front.classList.add("show")}
+ await sleep(3000);if(tok!==playToken){playing=false;return}$("titleCard").style.display="none";
+ /* جدولة كل المشاهد متصلة على ساعة صوت واحدة: لا فراغ ولا إعادة فتح ملف بين المقاطع */
+ const t0=ctx.currentTime+.15;let at=t0;const spans=[];
+ for(const a of assets){const src=ctx.createBufferSource();src.buffer=a.buf;
+  const g=ctx.createGain();g.gain.setValueAtTime(0,at);
+  g.gain.linearRampToValueAtTime(1,at+.25);
+  g.gain.setValueAtTime(1,Math.max(at+.25,at+a.buf.duration-.3));
+  g.gain.linearRampToValueAtTime(0,at+a.buf.duration);
+  src.connect(g);g.connect(ctx.destination);src.start(at);src.stop(at+a.buf.duration+.05);
+  playSources.push(src);
+  if(fxOn)for(const c of sceneCues(p.scenes[a.i]))playCue(ctx,ctx.destination,c.type,at+a.buf.duration*c.frac);
+  spans.push({a,start:at-t0,dur:a.buf.duration});at+=a.buf.duration}
+ const total=at-t0;let shotKey="";
+ await new Promise(res=>{const tick=()=>{if(tok!==playToken){res();return}
+   const el=ctx.currentTime-t0;
+   if(el>=total){res();return}
+   const sp=spans.find(x=>el>=x.start&&el<x.start+x.dur)||spans[spans.length-1];
+   const frac=Math.min(1,Math.max(0,(el-sp.start)/sp.dur));
+   const sub=subtitleAt(cleanTts(p.scenes[sp.a.i].narration),frac);
    $("subtitle").innerHTML=sub.words.map((x,k)=>k===sub.wordIdx?'<span class="gold">'+esc(x)+"</span>":esc(x)).join(" ");
-   const shot=Math.min(imgs.length-1,Math.floor(frac*imgs.length));
-   if(imgs.length&&shot!==shotShown){shotShown=shot;back.src=URL.createObjectURL(imgs[shot]);
+   const shot=sp.a.imgs.length?Math.min(sp.a.imgs.length-1,Math.floor(frac*sp.a.imgs.length)):0;
+   const key=sp.a.i+":"+shot;
+   if(sp.a.imgs.length&&key!==shotKey){shotKey=key;back.src=URL.createObjectURL(sp.a.imgs[shot]);
     back.classList.add("show");front.classList.remove("show");const tmp=front;front=back;back=tmp}
-   if(!audio.ended)requestAnimationFrame(tick)};
-  try{await audio.play()}catch(_){$("subtitle").textContent="اضغط تشغيل مرة أخرى";break}
-  scheduleSceneFxPreview(p.scenes[i],dur,tok);
-  tick();
-  await new Promise(res=>{audio.onended=res;const iv=setInterval(()=>{if(tok!==playToken){clearInterval(iv);res()}},300)});
- }
- if(tok===playToken){playing=false;clearFxTimers();$("subtitle").textContent="انتهت القصة 🌙"}}
+   requestAnimationFrame(tick)};tick()});
+ if(tok===playToken){playing=false;clearFxTimers();stopPlaySources();$("subtitle").textContent="انتهت القصة 🌙"}}
 /* ---------- export / download ---------- */
 function setDlMsg(t){$("dlMsg").textContent=t;const e=$("dlMsgPreview");if(e)e.textContent=t}
 function drawCover(ctx,img,w,h,zoom){const s=Math.max(w/img.width,h/img.height)*zoom;const dw=img.width*s,dh=img.height*s;
@@ -969,7 +1029,7 @@ async function exportVideo(vertical){if(!current||exporting)return;const p=curre
  exporting=true;exportCancel=false;$("btnCancelDl").disabled=false;$("btnCancelDlPreview").disabled=false;
  const W=vertical?720:1280,H=vertical?1280:720;
  const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const ctx=canvas.getContext("2d");ctx.filter="none";
- const actx=new(window.AudioContext||window.webkitAudioContext)();
+ const actx=new(window.AudioContext||window.webkitAudioContext)();try{await actx.resume()}catch(_){}
  const dest=actx.createMediaStreamDestination();
  for(const asset of assets)asset.buf=await actx.decodeAudioData(await blobArrayBuffer(asset.aud));
  const stream=new MediaStream([...canvas.captureStream(24).getVideoTracks(),...dest.stream.getAudioTracks()]);
@@ -1002,19 +1062,23 @@ async function exportVideo(vertical){if(!current||exporting)return;const p=curre
   ctx.font="900 "+(vertical?58:64)+"px system-ui,Tahoma";ctx.fillStyle="#f2c14e";
   wrapText(ctx,p.title,W/2,H/2,W-100,vertical?76:82);
   await sleep(3000);
-  for(const asset of assets){if(exportCancel)break;
-   const buf=asset.buf;
+  /* جدولة الصوت والمؤثرات كلها متصلة مقدماً على ساعة واحدة: لا فراغات بين المشاهد */
+  const spans=[];let at=actx.currentTime+.1;const t0=at;
+  for(const asset of assets){const buf=asset.buf;
    const src=actx.createBufferSource();src.buffer=buf;
-   const vg=actx.createGain();const startAt=actx.currentTime;
-   vg.gain.setValueAtTime(0,startAt);vg.gain.linearRampToValueAtTime(1,startAt+0.3);
-   vg.gain.setValueAtTime(1,Math.max(startAt+0.3,startAt+buf.duration-0.35));
-   vg.gain.linearRampToValueAtTime(0,startAt+buf.duration);
-   src.connect(vg);vg.connect(dest);src.start();
-   scheduleSceneFxExport(actx,dest,p.scenes[asset.i],startAt,buf.duration);
-   await new Promise(res=>{const iv=setInterval(()=>{const t=actx.currentTime-startAt;const frac=Math.min(1,t/buf.duration);
-     drawScene(asset,frac);
-     setDlMsg("جارٍ تركيب الفيديو… المشهد "+(asset.i+1)+" من "+p.scenes.length+" — لا تغلق الصفحة");
-     if(frac>=1||exportCancel){clearInterval(iv);try{src.stop()}catch(_){}res()}},100)})}
+   const vg=actx.createGain();
+   vg.gain.setValueAtTime(0,at);vg.gain.linearRampToValueAtTime(1,at+.25);
+   vg.gain.setValueAtTime(1,Math.max(at+.25,at+buf.duration-.3));
+   vg.gain.linearRampToValueAtTime(0,at+buf.duration);
+   src.connect(vg);vg.connect(dest);src.start(at);src.stop(at+buf.duration+.05);
+   scheduleSceneFxExport(actx,dest,p.scenes[asset.i],at,buf.duration);
+   spans.push({asset,start:at-t0,dur:buf.duration});at+=buf.duration}
+  const totalDur=at-t0;
+  await new Promise(res=>{const iv=setInterval(()=>{const el=actx.currentTime-t0;
+    if(el>=totalDur||exportCancel){clearInterval(iv);res();return}
+    const sp=spans.find(x=>el>=x.start&&el<x.start+x.dur)||spans[spans.length-1];
+    drawScene(sp.asset,Math.min(1,Math.max(0,(el-sp.start)/sp.dur)));
+    setDlMsg("جارٍ تركيب الفيديو… المشهد "+(sp.asset.i+1)+" من "+p.scenes.length+" — لا تغلق الصفحة")},100)});
  }finally{rec.stop();await done;exporting=false;$("btnCancelDl").disabled=true;$("btnCancelDlPreview").disabled=true;actx.close().catch(()=>{})}
  if(exportCancel){setDlMsg("أُلغي التنزيل.");return}
  const blob=new Blob(chunks,{type:mime.split(";")[0]||"video/webm"});

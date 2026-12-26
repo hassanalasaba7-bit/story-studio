@@ -426,7 +426,7 @@ async function mediaCounts(p){let img=0,aud=0;const totalImg=p.scenes.length*3;
   if(await getMedia(p.id+":aud:"+i))aud++}return{img,totalImg,aud,totalAud:p.scenes.length}}
 async function renderHome(){projects=(await getAllProjects()).sort((a,b)=>a.created-b.created);
  const lines=[];for(const p of projects){const c=await mediaCounts(p);
-  lines.push("«"+esc(p.title)+"»: صور "+c.img+"/"+c.totalImg+"، صوت "+c.aud+"/"+c.totalAud+(p.waiting?" — "+esc(p.waiting):""))}
+  lines.push("«"+esc(p.title)+"»: صور "+c.img+"/"+c.totalImg+"، صوت "+c.aud+"/"+c.totalAud+(p.producing?" — قيد الإنتاج، يكمل من الناقص عند فتح الموقع":"")+(p.waiting?" — "+esc(p.waiting):""))}
  $("homeStatus").innerHTML="<b>حالة قصصك:</b><br>"+(lines.join("<br>")||"لا قصص بعد")+
   "<br><span class='note'>المفاتيح: Agnes "+(keys.agnesList.length?"✅ "+keys.agnesList.length+" محفوظ":"❌ غير مدخل")+"، Gemini "+(keys.geminiList.length?"✅ "+keys.geminiList.length+" محفوظ":"❌ غير مدخل")+"</span>"}
 $("btnStories").onclick=async()=>{await renderStories();show("stories")};
@@ -529,24 +529,27 @@ async function genAudio(p,i){const s=p.scenes[i];
 $("btnProduce").onclick=()=>produce(current);
 async function produce(p){if(producing||!p)return;
  if(!keys.agnes||!keys.gemini){alert("أدخل مفتاحي Agnes وGemini أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return}
- producing=true;exhaustedKeys.clear();$("btnProduce").disabled=true;p.waiting="";await putProject(p);
+ producing=true;exhaustedKeys.clear();$("btnProduce").disabled=true;p.waiting="";p.producing=true;await putProject(p);
+ const beat=()=>{try{localStorage.setItem("producingLock",JSON.stringify({id:p.id,at:Date.now()}))}catch(_){}};
+ beat();const beatTimer=setInterval(beat,3000);
  try{for(let i=0;i<p.scenes.length;i++){
    for(let sh=0;sh<3;sh++){const id=p.id+":img:"+i+":"+sh;const ex=await getMedia(id);
     if(ex&&ex.hash===hash(shotPrompt(p,p.scenes[i],sh)))continue;
     $("prodStatus").textContent="جارٍ توليد صورة المشهد "+(i+1)+" لقطة "+(sh+1)+"…";
-    await withBusyRetry(()=>genImage(p,i,sh));await renderProd()}
+    await withBusyRetry(()=>genImage(p,i,sh));p.lastProgress="صور المشهد "+(i+1)+" لقطة "+(sh+1);await putProject(p);await renderProd()}
    const aid=p.id+":aud:"+i;const aex=await getMedia(aid);
    if(!(aex&&aex.hash===hash("tts-v2:"+(p.scenes[i].tts||p.scenes[i].narration)))){
     $("prodStatus").textContent="جارٍ توليد صوت المشهد "+(i+1)+"…";
-    await withBusyRetry(()=>genAudio(p,i));await renderProd()}}
-  p.waiting="";await putProject(p);renderScenes();await renderProd();
+    await withBusyRetry(()=>genAudio(p,i));p.lastProgress="صوت المشهد "+(i+1);await putProject(p);await renderProd()}}
+  p.waiting="";p.producing=false;p.lastProgress="اكتمل";await putProject(p);renderScenes();await renderProd();
   localStorage.setItem("pendingBackupReminder",JSON.stringify({title:p.title,at:Date.now()}));renderBackupReminder();
   notifyEvent("اكتملت حلقتك ✅","«"+p.title+"» اكتمل إنتاجها 100%، والفيديو جاهز للمشاهدة والتنزيل. لا تنسَ تنزيل نسخة احتياطية أو رفعها لحسابك.");
   alert("اكتمل الإنتاج ✅ الفيديو جاهز للمشاهدة والتنزيل.\n⏰ تذكير: نزّل نسخة احتياطية من الشاشة الأولى أو ارفعها لحسابك في GitHub، حتى لا تضيع قصصك إذا تغيّر الرابط أو المتصفح.");
- }catch(e){p.waiting=e.msg||"توقف الإنتاج، افتح الموقع لاحقاً واضغط أنتج ليكمل من الناقص.";
-  await putProject(p);await renderProd();
+ }catch(e){p.waiting=e.msg||"توقف الإنتاج، وسيكمل من الناقص فقط عند رجوعك للموقع.";
+  p.producing=e.kind!=="key";await putProject(p);await renderProd();
   if(e.kind==="quota")notifyEvent("توقف الإنتاج بانتظار الحصة ⏳","«"+p.title+"»: "+p.waiting);
   alert(p.waiting)}
+ clearInterval(beatTimer);try{localStorage.removeItem("producingLock")}catch(_){}
  producing=false;$("btnProduce").disabled=false}
 async function withBusyRetry(fn){for(let a=0;;a++){try{return await fn()}catch(e){
  if(e.kind==="busy"&&a<3){$("prodStatus").textContent=e.msg+" (محاولة "+(a+2)+")";await sleep(30000);continue}throw e}}}
@@ -976,8 +979,22 @@ $("btnBundle").onclick=()=>{if(!current)return;const pk=publishPack(current);con
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:"application/json"}));
  a.download=slug+"-publish-bundle.json";a.click()};
 /* ---------- init ---------- */
-(async()=>{try{await seedIfNeeded();await renderHome();renderBackupReminder();
- const waiting=projects.find(p=>p.waiting);
+(async()=>{try{try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(_){}
+ await seedIfNeeded();await renderHome();renderBackupReminder();
+ let lock=null;try{lock=JSON.parse(localStorage.getItem("producingLock")||"null")}catch(_){}
+ const lockFresh=lock&&(Date.now()-lock.at<8000);
+ const pending=projects.find(p=>p.producing);
+ if(pending&&lockFresh&&!producing)setTimeout(async()=>{projects=await getAllProjects();await renderHome();
+  const again=projects.find(x=>x.producing);let l2=null;try{l2=JSON.parse(localStorage.getItem("producingLock")||"null")}catch(_){}
+  if(again&&!(l2&&Date.now()-l2.at<8000)&&keys.agnes&&keys.gemini&&!producing){await openStory(again.id);produce(again)}},9000);
+ if(pending&&!lockFresh){
+  const c=await mediaCounts(pending);
+  if(c.img>=c.totalImg&&c.aud>=c.totalAud){pending.producing=false;await putProject(pending);await renderHome()}
+  else if(keys.agnes&&keys.gemini){
+   $("homeStatus").innerHTML+='<br><span class="ok">رجعت ✅ «'+esc(pending.title)+'» تكمل إنتاجها الآن من الناقص فقط، والجاهز لا يُعاد.</span>';
+   await openStory(pending.id);produce(pending);return}
+  else $("homeStatus").innerHTML+='<br><span class="warn">«'+esc(pending.title)+'» قيد الإنتاج وناقصها يكمل بعد إدخال المفاتيح من الإعدادات.</span>'}
+ const waiting=projects.find(p=>p.waiting&&!p.producing);
  if(waiting)$("homeStatus").innerHTML+='<br><span class="warn">«'+esc(waiting.title)+'» بانتظار إكمال الإنتاج: افتحها واضغط أنتج ليكمل من الناقص.</span>';
  }catch(e){$("homeStatus").textContent="تعذّر فتح قاعدة البيانات على هذا المتصفح."}})();
 </script>

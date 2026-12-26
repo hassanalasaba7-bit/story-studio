@@ -39,6 +39,23 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
  <button class="bigbtn" id="btnNew">✍ اصنع قصة جديدة</button>
  <button class="bigbtn alt" id="btnStories">📚 قصصي السابقة</button>
  <button class="bigbtn alt" id="btnSettings">🔑 الإعدادات والمفاتيح</button>
+ <div class="card" id="backupReminder" style="display:none;border-color:#f2c14e">
+  <h3>⏰ تذكير نسخة احتياطية</h3><p class="note" id="backupReminderText"></p>
+  <div class="row"><button class="btn" id="btnReminderBackup">⬇ نزّل نسخة احتياطية الآن</button>
+  <button class="btn alt" id="btnReminderCloud">☁ ارفع نسخة لحسابي</button>
+  <button class="btn alt" id="btnReminderLater">لاحقاً</button></div>
+ </div>
+ <div class="card">
+  <h3>💾 احفظ قصصك من الضياع</h3>
+  <p class="note"><b>رابطك الرسمي الوحيد</b> — افتح الموقع دائماً من هذا الرابط نفسه وفي المتصفح نفسه، وأضفه للشاشة الرئيسية:</p>
+  <div class="copybox" id="officialLink" style="direction:ltr;text-align:left">https://raw.githack.com/hassanalasaba7-bit/story-studio/main/index.html</div>
+  <div class="row"><button class="btn alt" id="btnCopyOfficial">نسخ الرابط الرسمي</button></div>
+  <p class="warn">⚠ قصصك ومفاتيحك محفوظة داخل هذا المتصفح على هذا الرابط بالذات. إذا فتحت رابطاً مختلفاً أو متصفحاً مختلفاً أو مسحت بيانات المتصفح، ستظهر بيانات مختلفة وقد لا تجد قصصك السابقة. الحل: نسخة احتياطية بملف، أو رفعها لحسابك في GitHub من الإعدادات.</p>
+  <div class="row"><button class="btn" id="btnBackupHome">⬇ تنزيل نسخة احتياطية</button>
+  <label class="btn alt" style="cursor:pointer">⬆ استيراد نسخة احتياطية<input id="restoreFileHome" type="file" accept="application/json" class="hidden"></label>
+  <button class="btn alt" id="btnCloudHome">☁ النسخ لحسابي في GitHub</button></div>
+  <p class="note" id="homeBackupMsg"></p>
+ </div>
  <p class="note">كل بياناتك ومفاتيحك تبقى على جهازك فقط. الإنتاج يكمل أثناء فتح الموقع؛ إذا أغلقته يتوقف ويكمل من الناقص عند فتحه من جديد.</p>
 </section>
 
@@ -163,11 +180,27 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
   <div class="row"><button class="btn alt" id="btnMailReady">افتح بريدي برسالة جاهزة (يدوي)</button></div>
   <p class="note" id="notifyMsg"></p>
  </div>
- <div class="card">
-  <h3>النسخة الاحتياطية</h3>
-  <p class="note">ملف واحد فيه قصصك وصورك وأصواتك (بدون المفاتيح). احفظه عندك، واستعده في أي متصفح.</p>
+ <div class="card" id="cloudCard">
+  <h3>💾 النسخة الاحتياطية والمزامنة لحسابك</h3>
+  <p class="note">قصصك محفوظة داخل هذا المتصفح على هذا الرابط بالذات؛ رابط أو متصفح مختلف يظهر بيانات مختلفة. رابطك الرسمي الوحيد:</p>
+  <div class="copybox" style="direction:ltr;text-align:left">https://raw.githack.com/hassanalasaba7-bit/story-studio/main/index.html</div>
+  <p class="note">ملف النسخة الاحتياطية فيه قصصك وصورك وأصواتك (بدون مفاتيح Agnes وGemini وبدون مفتاح GitHub). نزّله واحفظه عندك، أو ارفعه لحسابك أنت في GitHub واسترجعه في أي متصفح.</p>
   <div class="row"><button class="btn" id="btnBackup">⬇ تنزيل نسخة احتياطية</button>
   <label class="btn alt" style="cursor:pointer">⬆ استعادة من ملف<input id="restoreFile" type="file" accept="application/json" class="hidden"></label></div>
+  <h4>☁ مزامنة مجانية على حسابك في GitHub (اختياري)</h4>
+  <p class="note">مرة واحدة فقط:<br>
+  1) في GitHub أنشئ مستودعاً <b>خاصاً (Private)</b> جديداً اسمه مثلاً <b>story-studio-backup</b> (لا تجعله عاماً، فيه قصصك وصورك).<br>
+  2) من GitHub: صورتك ← Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate new token.<br>
+  3) اختر Repository access: <b>Only select repositories</b> واختر مستودع النسخ وحده، وفي Permissions أعطِ <b>Contents: Read and write</b> فقط، واختر مدة انتهاء تناسبك.<br>
+  4) انسخ المفتاح والصقه هنا. يُحفظ على جهازك فقط، ولا يُرسل إلا إلى GitHub عند ضغطك الرفع/الاسترجاع، ولا يدخل في النسخة الاحتياطية. لا تشاركه مع أحد، وتقدر تحذفه من GitHub أي وقت.</p>
+  <label>اسم حساب GitHub</label><input id="ghOwner" type="text" autocomplete="off" value="hassanalasaba7-bit">
+  <label>اسم مستودع النسخ الخاص</label><input id="ghRepo" type="text" autocomplete="off" value="story-studio-backup">
+  <label>مفتاح الوصول (Fine-grained، صلاحية Contents فقط)</label>
+  <input id="ghToken" type="password" autocomplete="off" placeholder="الصق مفتاح GitHub هنا">
+  <div class="row"><button class="btn" id="saveGh">حفظ إعدادات GitHub</button>
+  <button class="btn danger" id="delGh">حذف المفتاح من جهازي</button><span id="ghState"></span></div>
+  <div class="row"><button class="btn" id="btnCloudUp">☁ ارفع نسخة لحسابي</button>
+  <button class="btn alt" id="btnCloudDown">⬇ استرجع من حسابي</button></div>
   <p class="note" id="backupMsg"></p>
  </div>
  <p class="note">قفل مجاني: هذا الموقع يستخدم النماذج المجانية فقط ولا يحتوي أي مسار دفع أو فوترة.</p>
@@ -391,7 +424,7 @@ async function renderHome(){projects=(await getAllProjects()).sort((a,b)=>a.crea
   "<br><span class='note'>المفاتيح: Agnes "+(keys.agnesList.length?"✅ "+keys.agnesList.length+" محفوظ":"❌ غير مدخل")+"، Gemini "+(keys.geminiList.length?"✅ "+keys.geminiList.length+" محفوظ":"❌ غير مدخل")+"</span>"}
 $("btnStories").onclick=async()=>{await renderStories();show("stories")};
 $("btnNew").onclick=()=>show("new");
-$("btnSettings").onclick=()=>{renderKeyStates();renderNotifySettings();show("settings")};
+$("btnSettings").onclick=()=>{renderKeyStates();renderNotifySettings();renderGhSettings();show("settings")};
 $("btnWatch").onclick=async()=>{projects=(await getAllProjects()).sort((a,b)=>a.created-b.created);
  if(projects.length)openStory(projects[projects.length-1].id);else show("new")};
 async function renderStories(){projects=(await getAllProjects()).sort((a,b)=>a.created-b.created);
@@ -497,8 +530,9 @@ async function produce(p){if(producing||!p)return;
     $("prodStatus").textContent="جارٍ توليد صوت المشهد "+(i+1)+"…";
     await withBusyRetry(()=>genAudio(p,i));await renderProd()}}
   p.waiting="";await putProject(p);renderScenes();await renderProd();
-  notifyEvent("اكتملت حلقتك ✅","«"+p.title+"» اكتمل إنتاجها 100%، والفيديو جاهز للمشاهدة والتنزيل.");
-  alert("اكتمل الإنتاج ✅ الفيديو جاهز للمشاهدة والتنزيل.");
+  localStorage.setItem("pendingBackupReminder",JSON.stringify({title:p.title,at:Date.now()}));renderBackupReminder();
+  notifyEvent("اكتملت حلقتك ✅","«"+p.title+"» اكتمل إنتاجها 100%، والفيديو جاهز للمشاهدة والتنزيل. لا تنسَ تنزيل نسخة احتياطية أو رفعها لحسابك.");
+  alert("اكتمل الإنتاج ✅ الفيديو جاهز للمشاهدة والتنزيل.\n⏰ تذكير: نزّل نسخة احتياطية من الشاشة الأولى أو ارفعها لحسابك في GitHub، حتى لا تضيع قصصك إذا تغيّر الرابط أو المتصفح.");
  }catch(e){p.waiting=e.msg||"توقف الإنتاج، افتح الموقع لاحقاً واضغط أنتج ليكمل من الناقص.";
   await putProject(p);await renderProd();
   if(e.kind==="quota")notifyEvent("توقف الإنتاج بانتظار الحصة ⏳","«"+p.title+"»: "+p.waiting);
@@ -629,22 +663,107 @@ $("btnVoiceTest").onclick=async()=>{if(!keys.gemini){alert("أدخل مفتاح 
   const m=await getMedia("voicetest:aud:0");const a=new Audio(URL.createObjectURL(m.blob));await a.play();
   $("voiceTestMsg").textContent="هذا صوت الراوي الثابت لكل الحلقات."}
  catch(e){$("voiceTestMsg").textContent=e.msg||"تعذّر توليد العيّنة."}};
-/* ---------- backup / restore ---------- */
+/* ---------- backup / restore / GitHub sync ---------- */
+const OFFICIAL_LINK="https://raw.githack.com/hassanalasaba7-bit/story-studio/main/index.html";
 function blobArrayBuffer(blob){if(blob.arrayBuffer)return blob.arrayBuffer();
  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsArrayBuffer(blob)})}
 function blobToB64(blob){return new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.readAsDataURL(blob)})}
 function b64ToBlob(b64,type){const bin=atob(b64);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type})}
-$("btnBackup").onclick=async()=>{$("backupMsg").textContent="جارٍ تجهيز النسخة الاحتياطية…";
- const media=[];for(const m of await getAllMedia())media.push({id:m.id,hash:m.hash,type:m.blob.type,data:await blobToB64(m.blob)});
- const out={app:"independent-studio",version:1,projects:await getAllProjects(),media};
+function textToB64(t){const bytes=new TextEncoder().encode(t);let bin="";const CH=32768;
+ for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));return btoa(bin)}
+function b64ToText(b64){const bin=atob(String(b64).replace(/\s/g,""));const bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes)}
+async function makeBackup(){const media=[];
+ for(const m of await getAllMedia())media.push({id:m.id,hash:m.hash,type:m.blob.type,data:await blobToB64(m.blob)});
+ return{app:"independent-studio",version:1,exportedAt:new Date().toISOString(),projects:await getAllProjects(),media}}
+async function applyBackup(d){if(!d||d.app!=="independent-studio"||!Array.isArray(d.projects))throw new Error("bad");
+ for(const p of d.projects)await putProject(p);
+ for(const m of (d.media||[]))await putMedia({id:m.id,hash:m.hash,blob:b64ToBlob(m.data,m.type)});
+ localStorage.setItem("seeded","1");await renderHome()}
+function clearBackupReminder(){localStorage.removeItem("pendingBackupReminder");renderBackupReminder()}
+function renderBackupReminder(){const el=$("backupReminder");if(!el)return;let r=null;
+ try{r=JSON.parse(localStorage.getItem("pendingBackupReminder")||"null")}catch(_){}
+ if(r&&r.title){el.style.display="block";
+  $("backupReminderText").textContent="اكتمل إنتاج «"+r.title+"». نزّل نسخة احتياطية أو ارفعها لحسابك الآن حتى لا تضيع إذا تغيّر الرابط أو المتصفح."}
+ else el.style.display="none"}
+async function downloadBackup(msgEl){msgEl.textContent="جارٍ تجهيز النسخة الاحتياطية…";
+ const out=await makeBackup();
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));
- a.download="نسخة-استوديو-القصص.json";a.click();$("backupMsg").textContent="نزلت النسخة الاحتياطية ✅ (بدون المفاتيح)"};
-$("restoreFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
- try{const d=JSON.parse(await f.text());if(d.app!=="independent-studio")throw new Error("bad");
-  for(const p of d.projects)await putProject(p);
-  for(const m of d.media)await putMedia({id:m.id,hash:m.hash,blob:b64ToBlob(m.data,m.type)});
-  localStorage.setItem("seeded","1");$("backupMsg").textContent="استُعيدت النسخة ✅";renderHome()}
- catch(_){$("backupMsg").textContent="هذا الملف ليس نسخة احتياطية صالحة."}};
+ a.download="نسخة-استوديو-القصص.json";a.click();clearBackupReminder();
+ msgEl.textContent="نزلت النسخة الاحتياطية ✅ (بدون المفاتيح). احفظ الملف عندك."}
+async function restoreFromFile(file,msgEl){if(!file)return;
+ try{const d=JSON.parse(await file.text());await applyBackup(d);
+  msgEl.textContent="استُعيدت النسخة ✅ افتح «قصصي السابقة» وستجد قصصك."}
+ catch(_){msgEl.textContent="هذا الملف ليس نسخة احتياطية صالحة."}}
+$("btnBackup").onclick=()=>downloadBackup($("backupMsg"));
+$("btnBackupHome").onclick=()=>downloadBackup($("homeBackupMsg"));
+$("btnReminderBackup").onclick=()=>downloadBackup($("homeBackupMsg"));
+$("btnReminderLater").onclick=()=>{$("backupReminder").style.display="none"};
+$("restoreFile").onchange=e=>restoreFromFile(e.target.files[0],$("backupMsg"));
+$("restoreFileHome").onchange=e=>restoreFromFile(e.target.files[0],$("homeBackupMsg"));
+$("btnCopyOfficial").onclick=async()=>{try{await navigator.clipboard.writeText(OFFICIAL_LINK);
+ $("homeBackupMsg").textContent="نُسخ رابطك الرسمي ✅ احفظه وأضفه للشاشة الرئيسية."}
+ catch(_){$("homeBackupMsg").textContent="انسخ الرابط الظاهر أعلاه يدوياً واحفظه."}};
+function openCloudSettings(){renderKeyStates();renderNotifySettings();renderGhSettings();show("settings");
+ setTimeout(()=>{const c=$("cloudCard");if(c)c.scrollIntoView({behavior:"smooth"})},50)}
+$("btnCloudHome").onclick=openCloudSettings;
+$("btnReminderCloud").onclick=openCloudSettings;
+/* GitHub sync: token stays on this device, sent only to api.github.com */
+function ghSettings(){return{owner:(localStorage.getItem("ghOwner")||"hassanalasaba7-bit").trim(),
+ repo:(localStorage.getItem("ghRepo")||"story-studio-backup").trim(),
+ token:localStorage.getItem("ghToken")||"",branch:"main",path:"story-studio-backup.json"}}
+function renderGhSettings(){const g=ghSettings();$("ghOwner").value=g.owner;$("ghRepo").value=g.repo;$("ghToken").value="";
+ const last=localStorage.getItem("ghLastSync");
+ $("ghState").textContent=g.token?"✅ مفتاح GitHub محفوظ على جهازك"+(last?" — آخر مزامنة: "+last:""):"غير مدخل"}
+$("saveGh").onclick=()=>{const owner=$("ghOwner").value.trim(),repo=$("ghRepo").value.trim(),tok=$("ghToken").value.trim();
+ if(!owner||!repo){alert("اكتب اسم الحساب واسم مستودع النسخ.");return}
+ localStorage.setItem("ghOwner",owner);localStorage.setItem("ghRepo",repo);
+ if(tok)localStorage.setItem("ghToken",tok);
+ renderGhSettings();alert(tok?"حُفظت إعدادات GitHub والمفتاح على جهازك فقط.":"حُفظ الحساب والمستودع. الصق المفتاح ثم اضغط حفظ.")};
+$("delGh").onclick=()=>{localStorage.removeItem("ghToken");renderGhSettings();
+ $("backupMsg").textContent="حُذف مفتاح GitHub من هذا الجهاز. نسختك في حسابك كما هي."};
+async function ghApi(path,opts){const g=ghSettings();
+ const r=await fetch("https://api.github.com/repos/"+encodeURIComponent(g.owner)+"/"+encodeURIComponent(g.repo)+path,
+  Object.assign({headers:{"Authorization":"Bearer "+g.token,"Accept":"application/vnd.github+json",
+   "X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"}},opts||{}));
+ if(r.status===404)return null;
+ if(!r.ok){let detail="";try{detail=(await r.json()).message||""}catch(_){}
+  if(r.status===401||r.status===403)throw new Error("مفتاح GitHub غير مقبول أو صلاحيته ناقصة. تأكد أنه Fine-grained ومختار فيه مستودع النسخ وحده وصلاحية Contents: Read and write.");
+  throw new Error("خطأ من GitHub (رمز "+r.status+")"+(detail?": "+detail:""))}
+ return r.json()}
+function requireGh(){const g=ghSettings();
+ if(!g.owner||!g.repo||!g.token)throw new Error("أدخل حساب GitHub ومستودع النسخ الخاص والمفتاح أولاً، ثم اضغط حفظ إعدادات GitHub.");
+ return g}
+async function cloudUpload(){const g=requireGh();$("backupMsg").textContent="جارٍ تجهيز النسخة ورفعها لحسابك…";
+ const out=await makeBackup();const content=textToB64(JSON.stringify(out));
+ const ref=await ghApi("/git/ref/heads/"+g.branch);
+ if(!ref){await ghApi("/contents/"+g.path,{method:"PUT",body:JSON.stringify(
+   {message:"نسخة احتياطية استوديو القصص",content,branch:g.branch})})}
+ else{const headSha=ref.object.sha;
+  const head=await ghApi("/git/commits/"+headSha);
+  const blob=await ghApi("/git/blobs",{method:"POST",body:JSON.stringify({content,encoding:"base64"})});
+  const tree=await ghApi("/git/trees",{method:"POST",body:JSON.stringify({base_tree:head.tree.sha,
+   tree:[{path:g.path,mode:"100644",type:"blob",sha:blob.sha}]})});
+  const commit=await ghApi("/git/commits",{method:"POST",body:JSON.stringify(
+   {message:"نسخة احتياطية استوديو القصص "+new Date().toISOString(),tree:tree.sha,parents:[headSha]})});
+  await ghApi("/git/refs/heads/"+g.branch,{method:"PATCH",body:JSON.stringify({sha:commit.sha})})}
+ localStorage.setItem("ghLastSync",new Date().toLocaleString("ar"));clearBackupReminder();renderGhSettings();
+ $("backupMsg").textContent="رُفعت نسختك لحسابك في GitHub ✅ ("+out.projects.length+" قصة). تقدر تسترجعها من أي متصفح بنفس الإعدادات."}
+async function cloudDownload(){const g=requireGh();
+ if(!confirm("استرجاع النسخة من حسابك؟ ستُضاف/تُحدّث القصص الموجودة في النسخة على هذا المتصفح."))return;
+ $("backupMsg").textContent="جارٍ الاسترجاع من حسابك…";
+ const ref=await ghApi("/git/ref/heads/"+g.branch);
+ if(!ref)throw new Error("لا توجد نسخة في المستودع بعد. ارفع نسخة أولاً بزر «ارفع نسخة لحسابي».");
+ const head=await ghApi("/git/commits/"+ref.object.sha);
+ const tree=await ghApi("/git/trees/"+head.tree.sha+"?recursive=1");
+ const entry=(tree.tree||[]).find(x=>x.path===g.path);
+ if(!entry)throw new Error("لا توجد نسخة احتياطية في المستودع بعد. ارفع نسخة أولاً.");
+ const blob=await ghApi("/git/blobs/"+entry.sha);
+ const d=JSON.parse(b64ToText(blob.content));await applyBackup(d);
+ localStorage.setItem("ghLastSync",new Date().toLocaleString("ar"));renderGhSettings();
+ $("backupMsg").textContent="استُرجعت نسختك من حسابك ✅ افتح «قصصي السابقة» وستجد قصصك."}
+$("btnCloudUp").onclick=async()=>{try{await cloudUpload()}catch(e){$("backupMsg").textContent=e.message||"تعذّر الرفع، جرّب لاحقاً."}};
+$("btnCloudDown").onclick=async()=>{try{await cloudDownload()}catch(e){$("backupMsg").textContent=e.message||"تعذّر الاسترجاع، جرّب لاحقاً."}};
 /* ---------- player ---------- */
 function phrases(text){const out=[];
  for(const part of text.split(/(?<=[.!؟…،])\s+/).map(x=>x.trim()).filter(Boolean)){
@@ -844,7 +963,7 @@ $("btnBundle").onclick=()=>{if(!current)return;const pk=publishPack(current);con
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:"application/json"}));
  a.download=slug+"-publish-bundle.json";a.click()};
 /* ---------- init ---------- */
-(async()=>{try{await seedIfNeeded();await renderHome();
+(async()=>{try{await seedIfNeeded();await renderHome();renderBackupReminder();
  const waiting=projects.find(p=>p.waiting);
  if(waiting)$("homeStatus").innerHTML+='<br><span class="warn">«'+esc(waiting.title)+'» بانتظار إكمال الإنتاج: افتحها واضغط أنتج ليكمل من الناقص.</span>';
  }catch(e){$("homeStatus").textContent="تعذّر فتح قاعدة البيانات على هذا المتصفح."}})();

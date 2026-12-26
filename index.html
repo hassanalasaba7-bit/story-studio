@@ -18,13 +18,13 @@ input,textarea,select{width:100%;padding:13px;margin:6px 0 12px;font-size:16px;b
 label{font-weight:700}.note{color:#c9c4b4;font-size:14px}.ok{color:#7ee2a0}.warn{color:#ffd166}.err{color:#ff8f9d}
 .progress{height:16px;background:#0d1020;border-radius:99px;overflow:hidden;margin:8px 0}.progress>div{height:100%;background:#f2c14e;width:0;transition:width .4s}
 #playerWrap{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:16/9}
-#playerWrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+#playerWrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s;filter:none}
 #playerWrap img.show{opacity:1}
 #subtitle{position:absolute;left:4%;right:4%;bottom:5%;text-align:center;font-size:clamp(17px,4.6vw,30px);font-weight:800;text-shadow:0 2px 8px #000;background:rgba(0,0,0,.45);border-radius:14px;padding:8px 12px}
 #subtitle .gold{color:#f2c14e}
 #titleCard{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:rgba(5,6,14,.55);padding:20px}
 #titleCard div{font-size:clamp(28px,8vw,54px);font-weight:900;color:#f2c14e;text-shadow:0 3px 14px #000}
-.scene{border-top:1px solid #2d3354;padding:12px 0}.scene img{max-width:100%;border-radius:12px}
+.scene{border-top:1px solid #2d3354;padding:12px 0}.scene img{max-width:100%;border-radius:12px;filter:none}
 .copybox{white-space:pre-wrap;background:#0d1020;border:1px solid #3a4066;border-radius:12px;padding:12px;word-break:break-word}
 .hidden{display:none!important}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direction:ltr;display:inline-block}
@@ -104,8 +104,14 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
   <div class="row">
    <button class="btn" id="btnPlay">▶ تشغيل</button>
    <button class="btn alt" id="btnStop">⏹ إيقاف</button>
-   <button class="btn alt" id="btnFx">المؤثرات: تشغيل</button>
+   <button class="btn alt" id="btnFx">المؤثرات: إيقاف</button>
   </div>
+  <div class="row" style="margin-top:10px">
+   <button class="btn" id="btnDlMainPreview" style="flex:1;font-size:18px;padding:16px">⬇ نزّل الفيديو أفقي 16:9</button>
+   <button class="btn alt" id="btnDlTeaserPreview" style="flex:1;font-size:18px;padding:16px">⬇ نزّل مقطعاً عمودياً 9:16</button>
+   <button class="btn alt" id="btnCancelDlPreview" disabled>إلغاء التنزيل</button>
+  </div>
+  <p class="note" id="dlMsgPreview">بعد المعاينة نزّل مباشرة من هنا، بدون الرجوع لأي شاشة ثانية.</p>
   <audio id="narration" preload="auto"></audio>
  </div>
  <div class="card">
@@ -409,7 +415,7 @@ const keys={get agnesList(){return keyList("agnes")},get geminiList(){return key
  get agnes(){return this.agnesList[0]||""},get gemini(){return this.geminiList[0]||""}};
 let lastKeyNote="";const exhaustedKeys=new Set();
 function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
-let projects=[],current=null,producing=false,playing=false,fxOn=true,exporting=false,exportCancel=false;
+let projects=[],current=null,producing=false,playing=false,fxOn=false,exporting=false,exportCancel=false;
 function show(id){for(const s of["home","stories","new","story","settings"])$("screen-"+s).classList.toggle("hidden",s!==id);window.scrollTo(0,0)}
 document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{stopPlay();show("home");renderHome()});
 function deletedSeeds(){try{return JSON.parse(localStorage.getItem("deletedSeeds")||"[]")}catch(_){return[]}}
@@ -453,10 +459,14 @@ async function renderProd(){if(!current)return;const c=await mediaCounts(current
 function renderScenes(){$("sceneList").innerHTML=current.scenes.map((s,i)=>
  '<div class="scene"><b>المشهد '+(i+1)+'</b><label>نص الراوي</label><textarea rows="3" id="nar'+i+'">'+esc(s.narration)+'</textarea>'+
  '<label>وصف الصورة</label><textarea rows="2" id="vis'+i+'">'+esc(s.visual)+'</textarea>'+
- '<span class="note" id="sceneState'+i+'"></span></div>').join("");
+ '<span class="note" id="sceneState'+i+'"></span><br><button class="btn alt" onclick="regenSceneImages('+i+')">🔄 إعادة توليد صور هذا المشهد فقط</button></div>').join("");
  current.scenes.forEach(async(s,i)=>{let img=0;for(let sh=0;sh<3;sh++)if(await getMedia(current.id+":img:"+i+":"+sh))img++;
   const aud=await getMedia(current.id+":aud:"+i);const el=$("sceneState"+i);
   if(el)el.textContent="الصور: "+img+"/3 — الصوت: "+(aud?"جاهز ✅":"غير جاهز")})}
+window.regenSceneImages=async i=>{if(!current||producing)return;
+ if(!confirm("إعادة توليد صور المشهد "+(i+1)+" فقط؟ الصوت وبقية المشاهد لا تُمس."))return;
+ for(let sh=0;sh<3;sh++)await delMedia(current.id+":img:"+i+":"+sh);
+ renderScenes();await renderProd();produce(current)};
 $("btnSaveScenes").onclick=async()=>{current.scenes.forEach((s,i)=>{s.narration=$("nar"+i).value.trim();s.visual=$("vis"+i).value.trim();
   if(!s.tts||hash(s.tts)!==hash(s.narration))s.tts=s.narration;s.prompt="Cinematic realistic scene: "+s.visual});
  await putProject(current);await renderProd();alert("حُفظت التعديلات. القطع التي تغيّر نصها فقط ستُعاد عند الإنتاج.")};
@@ -491,10 +501,23 @@ async function agnes(path,body){const list=keys.agnesList;let lastErr=null;
   if(lastErr.kind!=="quota")throw lastErr;exhaustedKeys.add("agnes:"+k);
   if(k<list.length-1)keyNote("انتهت حصة مفتاح Agnes رقم "+(k+1)+"، انتقلت تلقائياً للمفتاح رقم "+(k+2)+" وأكمل من نفس النقطة…")}
  throw lastErr||apiError(429,"Agnes")}
-function shotPrompt(p,s,sh){const angles=["wide establishing shot","closer medium shot, different angle","close-up detail shot of the key object or hands"];
+function legacyShotPrompt(p,s,sh){const angles=["wide establishing shot","closer medium shot, different angle","close-up detail shot of the key object or hands"];
  return HIJAB+"Photorealistic cinematic 16:9 film still, warm lamp light, realistic Arab family home. "+(s.prompt||s.visual)+
  ". Character and location lock: "+(p.consistency||"same Arab family, same old stone house")+". "+angles[sh]+
  ". No text, no watermark, no cartoon, no illustration."}
+function naturalShotPrompt(p,s,sh){const angles=["wide establishing shot","closer medium shot, different angle","close-up detail shot of the key object or hands"];
+ return HIJAB+"Photorealistic 16:9 film still with natural true-to-life colors, neutral balanced white balance, realistic skin tones, soft natural light, no color grading, no orange or teal tint, no oversaturation, no heavy contrast, colors exactly as the eye sees them in a real Arab family home. "+(s.prompt||s.visual)+
+ ". Character and location lock: "+(p.consistency||"same Arab family, same old stone house")+". "+angles[sh]+
+ ". No text, no watermark, no cartoon, no illustration."}
+function cleanScenePrompt(t){return String(t||"").replace(/warm (\w+ )?lamp(light|s)?|dramatic (lamplight|cold night light|light)|deep shadows|golden hour|cinematic color grading|teal and orange|oversaturated|moody grading/gi,"soft natural light")}
+function shotPrompt(p,s,sh){const angles=["wide establishing shot of the same room","closer medium shot of the same moment, different angle, same room and same people","close-up detail shot of the key object or hands in the same moment, same room"];
+ return HIJAB+"Photorealistic 16:9 storytelling film still, one clear narrative moment that tells this exact part of the story, natural true-to-life colors, neutral balanced white balance, realistic skin tones, soft natural light, no color grading, no orange or teal tint, no oversaturation, no heavy contrast, colors exactly as the eye sees them. "+
+ "SAME HOUSE LOCK: the exact same house and the exact same rooms in every image of this story — identical architecture, stone walls, arched windows, wooden doors, furniture and layout; never invent a different house, different room or different furniture. "+
+ "SAME PEOPLE LOCK: the exact same characters with the same faces, same clothes and same hijab colors in every image. "+
+ "THIS SCENE, match the narration exactly, nothing random and no unrelated elements: "+cleanScenePrompt(s.prompt||s.visual)+
+ " | Narration of this scene (depict precisely this moment): \u00ab"+String(s.narration||"").slice(0,300)+"\u00bb"+
+ ". Character and house lock: "+cleanScenePrompt(p.consistency||"same Arab family, same old stone house")+". Shot: "+angles[sh]+
+ ". Continuity: this sub-shot is the same moment in the same house as the other sub-shots of this scene. No text, no watermark, no cartoon, no illustration."}
 async function genImage(p,i,sh){const s=p.scenes[i];const prompt=shotPrompt(p,s,sh);
  const d=await agnes("/images/generations",{model:"agnes-image-2.5-flash",prompt,size:"1K",ratio:"16:9",return_base64:true,extra_body:{response_format:"b64_json"}});
  const item=(d.data||[])[0]||{};let blob;
@@ -503,6 +526,9 @@ async function genImage(p,i,sh){const s=p.scenes[i];const prompt=shotPrompt(p,s,
  await putMedia({id:p.id+":img:"+i+":"+sh,blob,hash:hash(prompt)})}
 /* ---------- Gemini TTS ---------- */
 function pcmToWav(b64,rate){const bin=atob(b64);const pcm=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)pcm[i]=bin.charCodeAt(i);
+ try{const dv=new DataView(pcm.buffer);const n=Math.floor(pcm.length/2);const fade=Math.min(n,Math.round(rate*0.012));
+  for(let i=0;i<fade;i++){const g=i/fade;dv.setInt16(i*2,Math.round(dv.getInt16(i*2,true)*g),true);
+   const j=n-1-i;dv.setInt16(j*2,Math.round(dv.getInt16(j*2,true)*g),true)}}catch(_){}
  const buf=new ArrayBuffer(44+pcm.length);const v=new DataView(buf);const wstr=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
  wstr(0,"RIFF");v.setUint32(4,36+pcm.length,true);wstr(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);
  v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
@@ -534,7 +560,7 @@ async function produce(p){if(producing||!p)return;
  beat();const beatTimer=setInterval(beat,3000);
  try{for(let i=0;i<p.scenes.length;i++){
    for(let sh=0;sh<3;sh++){const id=p.id+":img:"+i+":"+sh;const ex=await getMedia(id);
-    if(ex&&ex.hash===hash(shotPrompt(p,p.scenes[i],sh)))continue;
+    if(ex&&(ex.hash===hash(shotPrompt(p,p.scenes[i],sh))||ex.hash===hash(naturalShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(legacyShotPrompt(p,p.scenes[i],sh))))continue;
     $("prodStatus").textContent="جارٍ توليد صورة المشهد "+(i+1)+" لقطة "+(sh+1)+"…";
     await withBusyRetry(()=>genImage(p,i,sh));p.lastProgress="صور المشهد "+(i+1)+" لقطة "+(sh+1);await putProject(p);await renderProd()}
    const aid=p.id+":aud:"+i;const aex=await getMedia(aid);
@@ -800,16 +826,14 @@ function subtitleAt(text,frac){const ph=phrases(text);
   if(local<a2+w||k===words.length-1){wi=k;break}a2+=w}
  return{phrase:ph[idx],words,wordIdx:wi}}
 let fxCtx=null,fxGain=null;
-function startFx(){if(!fxOn)return;try{fxCtx=fxCtx||new(window.AudioContext||window.webkitAudioContext)();
- fxGain=fxCtx.createGain();fxGain.gain.value=.018;fxGain.connect(fxCtx.destination);
- [110,164.8,220].forEach(f=>{const o=fxCtx.createOscillator();o.type="sine";o.frequency.value=f;o.connect(fxGain);o.start();
-  setTimeout(()=>{try{o.stop()}catch(_){}} ,600000)});}catch(_){}}
-function stopFx(){if(fxGain)fxGain.gain.value=0}
-$("btnFx").onclick=()=>{fxOn=!fxOn;$("btnFx").textContent="المؤثرات: "+(fxOn?"تشغيل":"إيقاف");if(!fxOn)stopFx();else if(playing&&fxGain)fxGain.gain.value=.018};
+/* لا نغمة مولّدة ولا ضوضاء: صوت الراوي وحده نظيف، والانتقال بتلاشٍ ناعم */
+function startFx(){}
+function stopFx(){}
+$("btnFx").onclick=()=>{fxOn=!fxOn;$("btnFx").textContent="المؤثرات: "+(fxOn?"تشغيل":"إيقاف")};
 let playToken=0;
 $("btnPlay").onclick=()=>playStory();
 $("btnStop").onclick=()=>stopPlay();
-function stopPlay(){playing=false;playToken++;const a=$("narration");a.pause();stopFx();$("subtitle").textContent="توقف"}
+function stopPlay(){playing=false;playToken++;const a=$("narration");a.volume=0;a.pause();stopFx();$("subtitle").textContent="توقف"}
 async function sceneMedia(p,i){const imgs=[];for(let sh=0;sh<3;sh++){const m=await getMedia(p.id+":img:"+i+":"+sh);if(m)imgs.push(m.blob)}
  const aud=await getMedia(p.id+":aud:"+i);return{imgs,aud:aud?aud.blob:null}}
 async function playStory(){if(!current||playing)return;const p=current;playing=true;const tok=++playToken;
@@ -819,10 +843,11 @@ async function playStory(){if(!current||playing)return;const p=current;playing=t
  await sleep(3000);if(tok!==playToken)return;$("titleCard").style.display="none";
  for(let i=0;i<p.scenes.length&&tok===playToken;i++){const{imgs,aud}=await sceneMedia(p,i);
   if(!aud){$("subtitle").textContent="صوت المشهد "+(i+1)+" غير جاهز بعد — اضغط أنتج الفيديو كاملاً";break}
-  const audio=$("narration");audio.src=URL.createObjectURL(aud);
+  const audio=$("narration");audio.volume=0;audio.src=URL.createObjectURL(aud);
   const dur=await new Promise(res=>{audio.onloadedmetadata=()=>res(audio.duration||20);audio.onerror=()=>res(20)});
   let shotShown=-1;const t0=performance.now();
   const tick=()=>{if(tok!==playToken)return;const t=audio.currentTime;const frac=Math.min(1,t/dur);
+   audio.volume=Math.max(0,Math.min(1,t/0.3,(dur-t)/0.35));
    const sub=subtitleAt(p.scenes[i].narration,frac);
    $("subtitle").innerHTML=sub.words.map((x,k)=>k===sub.wordIdx?'<span class="gold">'+esc(x)+"</span>":esc(x)).join(" ");
    const shot=Math.min(imgs.length-1,Math.floor(frac*imgs.length));
@@ -835,6 +860,7 @@ async function playStory(){if(!current||playing)return;const p=current;playing=t
  }
  if(tok===playToken){playing=false;stopFx();$("subtitle").textContent="انتهت القصة 🌙"}}
 /* ---------- export / download ---------- */
+function setDlMsg(t){$("dlMsg").textContent=t;const e=$("dlMsgPreview");if(e)e.textContent=t}
 function drawCover(ctx,img,w,h,zoom){const s=Math.max(w/img.width,h/img.height)*zoom;const dw=img.width*s,dh=img.height*s;
  ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh)}
 function wrapText(ctx,text,x,y,maxW,lh){const words=text.split(/\s+/);let line="",yy=y;
@@ -842,18 +868,18 @@ function wrapText(ctx,text,x,y,maxW,lh){const words=text.split(/\s+/);let line="
  if(line)ctx.fillText(line,x,yy);return yy}
 async function loadImg(blob){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(blob)})}
 $("btnCancelDl").onclick=()=>{exportCancel=true};
+$("btnCancelDlPreview").onclick=()=>{exportCancel=true};
 async function exportVideo(vertical){if(!current||exporting)return;const p=current;
  const sceneIdx=vertical?p.scenes.map((_,i)=>i).slice(0,6):p.scenes.map((_,i)=>i);
  const assets=[];for(const i of sceneIdx){const m=await sceneMedia(p,i);
   if(!m.aud||!m.imgs.length){alert("المشهد "+(i+1)+" غير جاهز بعد. اضغط أنتج الفيديو كاملاً أولاً.");return}
   assets.push({i,imgs:await Promise.all(m.imgs.map(loadImg)),aud:m.aud})}
- exporting=true;exportCancel=false;$("btnCancelDl").disabled=false;
+ exporting=true;exportCancel=false;$("btnCancelDl").disabled=false;$("btnCancelDlPreview").disabled=false;
  const W=vertical?720:1280,H=vertical?1280:720;
- const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const ctx=canvas.getContext("2d");
+ const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const ctx=canvas.getContext("2d");ctx.filter="none";
  const actx=new(window.AudioContext||window.webkitAudioContext)();
  const dest=actx.createMediaStreamDestination();
- if(fxOn){const g=actx.createGain();g.gain.value=.015;g.connect(dest);
-  [110,164.8].forEach(f=>{const o=actx.createOscillator();o.frequency.value=f;o.connect(g);o.start()})}
+ for(const asset of assets)asset.buf=await actx.decodeAudioData(await blobArrayBuffer(asset.aud));
  const stream=new MediaStream([...canvas.captureStream(24).getVideoTracks(),...dest.stream.getAudioTracks()]);
  const mime=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||"";
  const rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:320000,audioBitsPerSecond:48000});
@@ -885,22 +911,28 @@ async function exportVideo(vertical){if(!current||exporting)return;const p=curre
   wrapText(ctx,p.title,W/2,H/2,W-100,vertical?76:82);
   await sleep(3000);
   for(const asset of assets){if(exportCancel)break;
-   const buf=await actx.decodeAudioData(await blobArrayBuffer(asset.aud));
-   const src=actx.createBufferSource();src.buffer=buf;src.connect(dest);
-   const startAt=actx.currentTime;src.start();
+   const buf=asset.buf;
+   const src=actx.createBufferSource();src.buffer=buf;
+   const vg=actx.createGain();const startAt=actx.currentTime;
+   vg.gain.setValueAtTime(0,startAt);vg.gain.linearRampToValueAtTime(1,startAt+0.3);
+   vg.gain.setValueAtTime(1,Math.max(startAt+0.3,startAt+buf.duration-0.35));
+   vg.gain.linearRampToValueAtTime(0,startAt+buf.duration);
+   src.connect(vg);vg.connect(dest);src.start();
    await new Promise(res=>{const iv=setInterval(()=>{const t=actx.currentTime-startAt;const frac=Math.min(1,t/buf.duration);
      drawScene(asset,frac);
-     $("dlMsg").textContent="جارٍ تركيب الفيديو… المشهد "+(asset.i+1)+" من "+p.scenes.length+" — لا تغلق الصفحة";
+     setDlMsg("جارٍ تركيب الفيديو… المشهد "+(asset.i+1)+" من "+p.scenes.length+" — لا تغلق الصفحة");
      if(frac>=1||exportCancel){clearInterval(iv);try{src.stop()}catch(_){}res()}},100)})}
- }finally{rec.stop();await done;exporting=false;$("btnCancelDl").disabled=true;actx.close().catch(()=>{})}
- if(exportCancel){$("dlMsg").textContent="أُلغي التنزيل.";return}
+ }finally{rec.stop();await done;exporting=false;$("btnCancelDl").disabled=true;$("btnCancelDlPreview").disabled=true;actx.close().catch(()=>{})}
+ if(exportCancel){setDlMsg("أُلغي التنزيل.");return}
  const blob=new Blob(chunks,{type:mime.split(";")[0]||"video/webm"});
  const ext=blob.type.includes("mp4")?"mp4":"webm";
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download=p.title+(vertical?"-عمودي":"")+"."+ext;a.click();
- $("dlMsg").textContent="نزل الفيديو ✅ حجمه "+(blob.size/1048576).toFixed(1)+" ميجابايت"}
+ setDlMsg("نزل الفيديو ✅ حجمه "+(blob.size/1048576).toFixed(1)+" ميجابايت")}
 $("btnDlMain").onclick=()=>exportVideo(false);
 $("btnDlTeaser").onclick=()=>exportVideo(true);
+$("btnDlMainPreview").onclick=()=>exportVideo(false);
+$("btnDlTeaserPreview").onclick=()=>exportVideo(true);
 $("btnThumb").onclick=async()=>{if(!current)return;const m=await sceneMedia(current,0);
  const canvas=document.createElement("canvas");canvas.width=1280;canvas.height=720;const ctx=canvas.getContext("2d");
  ctx.fillStyle="#10131f";ctx.fillRect(0,0,1280,720);

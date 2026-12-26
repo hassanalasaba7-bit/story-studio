@@ -113,16 +113,18 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
 <section id="screen-settings" class="hidden">
  <button class="btn alt" data-home>⬅ الرئيسية</button><h2>الإعدادات والمفاتيح</h2>
  <div class="card">
-  <h3>مفتاح Agnes (الصور وكتابة القصة)</h3>
-  <p class="note">مجاني من <a href="https://platform.agnes-ai.com" target="_blank" rel="noopener">platform.agnes-ai.com</a>: سجّل، ثم API Keys، ثم أنشئ مفتاحاً والصقه هنا. لا تشترك في أي خطة مدفوعة.</p>
-  <input id="agnesKey" type="password" autocomplete="off" placeholder="الصق مفتاح Agnes هنا">
-  <div class="row"><button class="btn" id="saveAgnes">حفظ</button><button class="btn danger" id="delAgnes">حذف</button><span id="agnesState"></span></div>
+  <h3>مفاتيح Agnes (الصور وكتابة القصة)</h3>
+  <p class="note">مجاني من <a href="https://platform.agnes-ai.com" target="_blank" rel="noopener">platform.agnes-ai.com</a>: سجّل، ثم API Keys، ثم أنشئ مفتاحاً والصقه هنا. لا تشترك في أي خطة مدفوعة. تقدر تضيف أكثر من مفتاح من حساباتك، والموقع يجرّبها بالترتيب وينتقل تلقائياً للتالي إذا انتهت حصة واحد منها. المفاتيح تُحفظ على جهازك فقط ولا تظهر قيمها.</p>
+  <div id="agnesKeyList"></div>
+  <input id="agnesKey" type="password" autocomplete="off" placeholder="الصق مفتاح Agnes جديداً هنا">
+  <div class="row"><button class="btn" id="saveAgnes">➕ إضافة المفتاح</button><span id="agnesState"></span></div>
  </div>
  <div class="card">
-  <h3>مفتاح Gemini (صوت الراوي)</h3>
-  <p class="note">مجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> بحسابك: أنشئ مفتاحاً في مشروع مجاني، بدون تفعيل فوترة وبدون بطاقة، والصقه هنا.</p>
-  <input id="geminiKey" type="password" autocomplete="off" placeholder="الصق مفتاح Gemini هنا">
-  <div class="row"><button class="btn" id="saveGemini">حفظ</button><button class="btn danger" id="delGemini">حذف</button><span id="geminiState"></span></div>
+  <h3>مفاتيح Gemini (صوت الراوي)</h3>
+  <p class="note">مجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> بحسابك: أنشئ مفتاحاً في مشروع مجاني، بدون تفعيل فوترة وبدون بطاقة، والصقه هنا. تقدر تضيف أكثر من مفتاح من حساباتك، والموقع يجرّبها بالترتيب وينتقل تلقائياً للتالي إذا انتهت حصة واحد منها ويكمل من نفس المشهد. المفاتيح تُحفظ على جهازك فقط ولا تظهر قيمها.</p>
+  <div id="geminiKeyList"></div>
+  <input id="geminiKey" type="password" autocomplete="off" placeholder="الصق مفتاح Gemini جديداً هنا">
+  <div class="row"><button class="btn" id="saveGemini">➕ إضافة المفتاح</button><span id="geminiState"></span></div>
   <button class="btn alt" id="btnVoiceTest">🔊 جرّب صوت الراوي</button><span id="voiceTestMsg"></span>
  </div>
  <div class="card">
@@ -363,7 +365,15 @@ const putMedia=m=>store("media","readwrite",s=>s.put(m));
 const getAllMedia=()=>store("media","readonly",s=>s.getAll());
 const delMedia=id=>store("media","readwrite",s=>s.delete(id));
 /* ---------- keys ---------- */
-const keys={get agnes(){return localStorage.getItem("agnesKey")||""},get gemini(){return localStorage.getItem("geminiKey")||""}};
+function keyList(name){try{const a=JSON.parse(localStorage.getItem(name+"Keys")||"[]");
+  if(Array.isArray(a)&&a.length)return a.filter(x=>typeof x==="string"&&x)}catch(_){}
+ const legacy=localStorage.getItem(name+"Key");return legacy?[legacy]:[]}
+function saveKeyList(name,list){localStorage.setItem(name+"Keys",JSON.stringify(list));
+ if(list.length)localStorage.setItem(name+"Key",list[0]);else localStorage.removeItem(name+"Key")}
+const keys={get agnesList(){return keyList("agnes")},get geminiList(){return keyList("gemini")},
+ get agnes(){return this.agnesList[0]||""},get gemini(){return this.geminiList[0]||""}};
+let lastKeyNote="";const exhaustedKeys=new Set();
+function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
 let projects=[],current=null,producing=false,playing=false,fxOn=true,exporting=false,exportCancel=false;
 function show(id){for(const s of["home","stories","new","story","settings"])$("screen-"+s).classList.toggle("hidden",s!==id);window.scrollTo(0,0)}
 document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{stopPlay();show("home");renderHome()});
@@ -378,7 +388,7 @@ async function renderHome(){projects=(await getAllProjects()).sort((a,b)=>a.crea
  const lines=[];for(const p of projects){const c=await mediaCounts(p);
   lines.push("«"+esc(p.title)+"»: صور "+c.img+"/"+c.totalImg+"، صوت "+c.aud+"/"+c.totalAud+(p.waiting?" — "+esc(p.waiting):""))}
  $("homeStatus").innerHTML="<b>حالة قصصك:</b><br>"+(lines.join("<br>")||"لا قصص بعد")+
-  "<br><span class='note'>المفاتيح: Agnes "+(keys.agnes?"✅ محفوظ":"❌ غير مدخل")+"، Gemini "+(keys.gemini?"✅ محفوظ":"❌ غير مدخل")+"</span>"}
+  "<br><span class='note'>المفاتيح: Agnes "+(keys.agnesList.length?"✅ "+keys.agnesList.length+" محفوظ":"❌ غير مدخل")+"، Gemini "+(keys.geminiList.length?"✅ "+keys.geminiList.length+" محفوظ":"❌ غير مدخل")+"</span>"}
 $("btnStories").onclick=async()=>{await renderStories();show("stories")};
 $("btnNew").onclick=()=>show("new");
 $("btnSettings").onclick=()=>{renderKeyStates();renderNotifySettings();show("settings")};
@@ -395,7 +405,8 @@ async function renderProd(){if(!current)return;const c=await mediaCounts(current
  $("prodBar").style.width=pct+"%";
  $("prodStatus").innerHTML="<b>الجاهزية:</b> صور ولقطات "+c.img+"/"+c.totalImg+"، صوت الراوي "+c.aud+"/"+c.totalAud+" ("+pct+"%)"+
   (current.waiting?'<br><span class="warn">'+esc(current.waiting)+'</span>':"")+
-  (pct===100?'<br><span class="ok">الفيديو جاهز للمشاهدة والتنزيل ✅</span>':"");
+  (pct===100?'<br><span class="ok">الفيديو جاهز للمشاهدة والتنزيل ✅</span>':"")+
+  (lastKeyNote?'<br><span class="note">'+esc(lastKeyNote)+'</span>':"");
  const mins=current.scenes.length*23/60;$("sizeNote").textContent="الحجم التقريبي للفيديو الأفقي: نحو "+Math.max(1,Math.round(368000*current.scenes.length*23/8/1048576))+" ميجابايت (جودة قوية وحجم صغير)."}
 function renderScenes(){$("sceneList").innerHTML=current.scenes.map((s,i)=>
  '<div class="scene"><b>المشهد '+(i+1)+'</b><label>نص الراوي</label><textarea rows="3" id="nar'+i+'">'+esc(s.narration)+'</textarea>'+
@@ -428,9 +439,15 @@ function apiError(status,what){if(status===429)return{kind:"quota",msg:"انته
  if(status===503||status===502)return{kind:"busy",msg:"خدمة "+what+" مزدحمة الآن، سيعيد المحاولة بعد قليل."};
  return{kind:"other",msg:"خطأ من "+what+" (رمز "+status+"). لم يُخصم شيء، جرّب لاحقاً."}}
 /* ---------- Agnes ---------- */
-async function agnes(path,body){const r=await fetch("https://apihub.agnes-ai.com/v1"+path,{method:"POST",
- headers:{"Content-Type":"application/json","Authorization":"Bearer "+keys.agnes},body:JSON.stringify(body)});
- if(!r.ok)throw apiError(r.status,"Agnes");return r.json()}
+async function agnes(path,body){const list=keys.agnesList;let lastErr=null;
+ for(let k=0;k<list.length;k++){if(exhaustedKeys.has("agnes:"+k))continue;
+  const r=await fetch("https://apihub.agnes-ai.com/v1"+path,{method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+list[k]},body:JSON.stringify(body)});
+  if(r.ok){if(k>0)keyNote("استُخدم مفتاح Agnes رقم "+(k+1)+" بعد انتهاء حصة ما قبله، والإنتاج يكمل بدون إعادة الجاهز.");return r.json()}
+  lastErr=apiError(r.status,"Agnes");
+  if(lastErr.kind!=="quota")throw lastErr;exhaustedKeys.add("agnes:"+k);
+  if(k<list.length-1)keyNote("انتهت حصة مفتاح Agnes رقم "+(k+1)+"، انتقلت تلقائياً للمفتاح رقم "+(k+2)+" وأكمل من نفس النقطة…")}
+ throw lastErr||apiError(429,"Agnes")}
 function shotPrompt(p,s,sh){const angles=["wide establishing shot","closer medium shot, different angle","close-up detail shot of the key object or hands"];
  return HIJAB+"Photorealistic cinematic 16:9 film still, warm lamp light, realistic Arab family home. "+(s.prompt||s.visual)+
  ". Character and location lock: "+(p.consistency||"same Arab family, same old stone house")+". "+angles[sh]+
@@ -448,28 +465,35 @@ function pcmToWav(b64,rate){const bin=atob(b64);const pcm=new Uint8Array(bin.len
  v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
  wstr(36,"data");v.setUint32(40,pcm.length,true);new Uint8Array(buf,44).set(pcm);return new Blob([buf],{type:"audio/wav"})}
 async function genAudio(p,i){const s=p.scenes[i];
- const text="اقرأ بصوت راوٍ عربي عميق وهادئ ومشوّق، ببطء ووضوح، مع وقفات طبيعية عند النقط: "+(s.tts||s.narration);
- const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent",
-  {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":keys.gemini},
-   body:JSON.stringify({contents:[{parts:[{text}]}],generationConfig:{responseModalities:["AUDIO"],
-    speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Charon"}}}}})});
- if(!r.ok)throw apiError(r.status,"Gemini");
- const d=await r.json();const part=(((d.candidates||[])[0]||{}).content||{}).parts?.find(x=>x.inlineData);
+ const text=(s.tts||s.narration).trim();
+ const list=keys.geminiList;let d=null,lastErr=null;
+ for(let k=0;k<list.length;k++){if(exhaustedKeys.has("gemini:"+k))continue;
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent",
+   {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":list[k]},
+    body:JSON.stringify({contents:[{parts:[{text,speechMetadata:{style:"Deep, calm, suspenseful Arabic story narrator. Slow, clear delivery with natural pauses at punctuation."}}]}],generationConfig:{responseModalities:["AUDIO"],
+     speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Charon"}}}}})});
+  if(r.ok){d=await r.json();
+   keyNote("استُخدم مفتاح Gemini رقم "+(k+1)+" لصوت المشهد "+(i+1)+".");break}
+  lastErr=apiError(r.status,"Gemini");
+  if(lastErr.kind!=="quota")throw lastErr;exhaustedKeys.add("gemini:"+k);
+  if(k<list.length-1)keyNote("انتهت حصة مفتاح Gemini رقم "+(k+1)+"، انتقلت تلقائياً للمفتاح رقم "+(k+2)+" وأكمل صوت المشهد "+(i+1)+" نفسه…")}
+ if(!d)throw lastErr||apiError(429,"Gemini");
+ const part=(((d.candidates||[])[0]||{}).content||{}).parts?.find(x=>x.inlineData);
  if(!part)throw{kind:"other",msg:"لم يرجع صوت من Gemini."};
  const rate=parseInt((part.inlineData.mimeType.match(/rate=(\d+)/)||[])[1]||"24000",10);
- await putMedia({id:p.id+":aud:"+i,blob:pcmToWav(part.inlineData.data,rate),hash:hash(s.tts||s.narration)})}
+ await putMedia({id:p.id+":aud:"+i,blob:pcmToWav(part.inlineData.data,rate),hash:hash("tts-v2:"+(s.tts||s.narration))})}
 /* ---------- production queue ---------- */
 $("btnProduce").onclick=()=>produce(current);
 async function produce(p){if(producing||!p)return;
  if(!keys.agnes||!keys.gemini){alert("أدخل مفتاحي Agnes وGemini أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return}
- producing=true;$("btnProduce").disabled=true;p.waiting="";await putProject(p);
+ producing=true;exhaustedKeys.clear();$("btnProduce").disabled=true;p.waiting="";await putProject(p);
  try{for(let i=0;i<p.scenes.length;i++){
    for(let sh=0;sh<3;sh++){const id=p.id+":img:"+i+":"+sh;const ex=await getMedia(id);
     if(ex&&ex.hash===hash(shotPrompt(p,p.scenes[i],sh)))continue;
     $("prodStatus").textContent="جارٍ توليد صورة المشهد "+(i+1)+" لقطة "+(sh+1)+"…";
     await withBusyRetry(()=>genImage(p,i,sh));await renderProd()}
    const aid=p.id+":aud:"+i;const aex=await getMedia(aid);
-   if(!(aex&&aex.hash===hash(p.scenes[i].tts||p.scenes[i].narration))){
+   if(!(aex&&aex.hash===hash("tts-v2:"+(p.scenes[i].tts||p.scenes[i].narration)))){
     $("prodStatus").textContent="جارٍ توليد صوت المشهد "+(i+1)+"…";
     await withBusyRetry(()=>genAudio(p,i));await renderProd()}}
   p.waiting="";await putProject(p);renderScenes();await renderProd();
@@ -582,13 +606,21 @@ $("btnMailReady").onclick=()=>{const n=collectNotifySettings();saveNotifySetting
  location.href="mailto:"+encodeURIComponent(n.email)+"?subject="+subject+"&body="+body;
  $("notifyMsg").textContent="فُتح بريدك برسالة جاهزة؛ اضغط إرسال بنفسك. هذا يدوي وليس تنبيهاً تلقائياً."};
 /* ---------- settings / keys ---------- */
-function renderKeyStates(){$("agnesState").textContent=keys.agnes?"✅ محفوظ على جهازك":"غير مدخل";
- $("geminiState").textContent=keys.gemini?"✅ محفوظ على جهازك":"غير مدخل";
+function renderKeyList(name,label){const list=keyList(name);
+ $(name+"KeyList").innerHTML=list.length?list.map((_,i)=>
+  '<div class="row"><span>🔑 مفتاح '+label+' رقم '+(i+1)+' ✅ محفوظ على جهازك</span>'+
+  '<button class="btn danger" onclick="delKey(\''+name+'\','+i+')">حذف</button></div>').join("")
+  :'<p class="note">لا مفاتيح بعد.</p>';
+ $(name+"State").textContent=list.length?list.length+" مفتاح محفوظ":"غير مدخل"}
+window.delKey=(name,i)=>{const list=keyList(name);list.splice(i,1);saveKeyList(name,list);renderKeyStates()};
+function renderKeyStates(){renderKeyList("agnes","Agnes");renderKeyList("gemini","Gemini");
  $("agnesKey").value="";$("geminiKey").value=""}
-$("saveAgnes").onclick=()=>{const v=$("agnesKey").value.trim();if(v)localStorage.setItem("agnesKey",v);renderKeyStates();alert("حُفظ مفتاح Agnes على جهازك فقط.")};
-$("delAgnes").onclick=()=>{localStorage.removeItem("agnesKey");renderKeyStates()};
-$("saveGemini").onclick=()=>{const v=$("geminiKey").value.trim();if(v)localStorage.setItem("geminiKey",v);renderKeyStates();alert("حُفظ مفتاح Gemini على جهازك فقط.")};
-$("delGemini").onclick=()=>{localStorage.removeItem("geminiKey");renderKeyStates()};
+function addKey(name,label){const v=$(name+"Key").value.trim();if(!v){alert("الصق المفتاح أولاً.");return}
+ const list=keyList(name);if(list.includes(v)){alert("هذا المفتاح مضاف أصلاً.");return}
+ list.push(v);saveKeyList(name,list);exhaustedKeys.clear();renderKeyStates();
+ alert("أُضيف مفتاح "+label+" رقم "+list.length+" وحُفظ على جهازك فقط.")}
+$("saveAgnes").onclick=()=>addKey("agnes","Agnes");
+$("saveGemini").onclick=()=>addKey("gemini","Gemini");
 $("btnVoiceTest").onclick=async()=>{if(!keys.gemini){alert("أدخل مفتاح Gemini أولاً.");return}
  $("voiceTestMsg").textContent="جارٍ توليد العيّنة…";
  try{const tmp={id:"voicetest",scenes:[{narration:"في تلك الليلة، لم يكن في البيت أحد، سوى صوت المفتاح وهو يدور ببطء في القفل.",
@@ -598,6 +630,8 @@ $("btnVoiceTest").onclick=async()=>{if(!keys.gemini){alert("أدخل مفتاح 
   $("voiceTestMsg").textContent="هذا صوت الراوي الثابت لكل الحلقات."}
  catch(e){$("voiceTestMsg").textContent=e.msg||"تعذّر توليد العيّنة."}};
 /* ---------- backup / restore ---------- */
+function blobArrayBuffer(blob){if(blob.arrayBuffer)return blob.arrayBuffer();
+ return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsArrayBuffer(blob)})}
 function blobToB64(blob){return new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.readAsDataURL(blob)})}
 function b64ToBlob(b64,type){const bin=atob(b64);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type})}
 $("btnBackup").onclick=async()=>{$("backupMsg").textContent="جارٍ تجهيز النسخة الاحتياطية…";
@@ -612,7 +646,24 @@ $("restoreFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
   localStorage.setItem("seeded","1");$("backupMsg").textContent="استُعيدت النسخة ✅";renderHome()}
  catch(_){$("backupMsg").textContent="هذا الملف ليس نسخة احتياطية صالحة."}};
 /* ---------- player ---------- */
-function phrases(text){return text.split(/(?<=[.!؟…،])\s+/).map(s=>s.trim()).filter(Boolean)}
+function phrases(text){const out=[];
+ for(const part of text.split(/(?<=[.!؟…،])\s+/).map(x=>x.trim()).filter(Boolean)){
+  const w=part.split(/\s+/);
+  if(w.length<=8)out.push(part);
+  else for(let k=0;k<w.length;k+=6)out.push(w.slice(k,k+6).join(" "))}
+ return out.length?out:[text]}
+function subtitleAt(text,frac){const ph=phrases(text);
+ const weights=ph.map(x=>x.length+2);const tw=weights.reduce((a,b)=>a+b,0)||1;
+ let acc=0,idx=ph.length-1,start=0;
+ for(let k=0;k<ph.length;k++){const w=weights[k]/tw;
+  if(frac<acc+w||k===ph.length-1){idx=k;start=acc;break}acc+=w}
+ const words=ph[idx].split(/\s+/).filter(Boolean);
+ const ww=words.map(x=>x.length+1);const tww=ww.reduce((a,b)=>a+b,0)||1;
+ const local=Math.min(.999,Math.max(0,(frac-start)/(weights[idx]/tw)));
+ let a2=0,wi=words.length-1;
+ for(let k=0;k<words.length;k++){const w=ww[k]/tww;
+  if(local<a2+w||k===words.length-1){wi=k;break}a2+=w}
+ return{phrase:ph[idx],words,wordIdx:wi}}
 let fxCtx=null,fxGain=null;
 function startFx(){if(!fxOn)return;try{fxCtx=fxCtx||new(window.AudioContext||window.webkitAudioContext)();
  fxGain=fxCtx.createGain();fxGain.gain.value=.018;fxGain.connect(fxCtx.destination);
@@ -633,13 +684,12 @@ async function playStory(){if(!current||playing)return;const p=current;playing=t
  await sleep(3000);if(tok!==playToken)return;$("titleCard").style.display="none";
  for(let i=0;i<p.scenes.length&&tok===playToken;i++){const{imgs,aud}=await sceneMedia(p,i);
   if(!aud){$("subtitle").textContent="صوت المشهد "+(i+1)+" غير جاهز بعد — اضغط أنتج الفيديو كاملاً";break}
-  const ph=phrases(p.scenes[i].narration);const weights=ph.map(x=>x.length);const totalW=weights.reduce((a,b)=>a+b,0)||1;
   const audio=$("narration");audio.src=URL.createObjectURL(aud);
   const dur=await new Promise(res=>{audio.onloadedmetadata=()=>res(audio.duration||20);audio.onerror=()=>res(20)});
   let shotShown=-1;const t0=performance.now();
   const tick=()=>{if(tok!==playToken)return;const t=audio.currentTime;const frac=Math.min(1,t/dur);
-   let acc=0,idx=0;for(let k=0;k<ph.length;k++){acc+=weights[k]/totalW;if(frac<=acc){idx=k;break}idx=k}
-   $("subtitle").innerHTML=ph.map((x,k)=>k===idx?'<span class="gold">'+esc(x)+"</span>":esc(x)).join(" ");
+   const sub=subtitleAt(p.scenes[i].narration,frac);
+   $("subtitle").innerHTML=sub.words.map((x,k)=>k===sub.wordIdx?'<span class="gold">'+esc(x)+"</span>":esc(x)).join(" ");
    const shot=Math.min(imgs.length-1,Math.floor(frac*imgs.length));
    if(imgs.length&&shot!==shotShown){shotShown=shot;back.src=URL.createObjectURL(imgs[shot]);
     back.classList.add("show");front.classList.remove("show");const tmp=front;front=back;back=tmp}
@@ -678,11 +728,21 @@ async function exportVideo(vertical){if(!current||exporting)return;const p=curre
  const drawScene=(asset,frac)=>{ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
   const shot=Math.min(asset.imgs.length-1,Math.floor(frac*asset.imgs.length));
   drawCover(ctx,asset.imgs[shot],W,H,1+frac*.06);
-  const ph=phrases(p.scenes[asset.i].narration);const weights=ph.map(x=>x.length);const tw=weights.reduce((a,b)=>a+b,0)||1;
-  let acc=0,idx=0;for(let k=0;k<ph.length;k++){acc+=weights[k]/tw;if(frac<=acc){idx=k;break}idx=k}
+  const sub=subtitleAt(p.scenes[asset.i].narration,frac);
   ctx.fillStyle="rgba(0,0,0,.5)";const bh=vertical?190:120;ctx.fillRect(30,H-bh-30,W-60,bh);
-  ctx.textAlign="center";ctx.font="bold "+(vertical?34:32)+"px system-ui,Tahoma";ctx.fillStyle="#f2c14e";
-  wrapText(ctx,ph[idx]||"",W/2,H-bh+22,W-110,vertical?46:42)};
+  ctx.font="bold "+(vertical?34:32)+"px system-ui,Tahoma";
+  const maxW=W-110,lh=vertical?46:42,spaceW=ctx.measureText(" ").width;
+  const lines=[];let line=[],lineW=0;
+  sub.words.forEach((wd,k)=>{const w=ctx.measureText(wd).width;
+   if(line.length&&lineW+spaceW+w>maxW){lines.push(line);line=[];lineW=0}
+   line.push({wd,k,w});lineW+=(line.length>1?spaceW:0)+w});
+  if(line.length)lines.push(line);
+  let yy=H-bh+22+(lines.length<2?lh/2:0);
+  for(const ln of lines){const total=ln.reduce((a,x)=>a+x.w,0)+spaceW*(ln.length-1);
+   let cx=W/2+total/2;ctx.textAlign="right";
+   for(const x of ln){ctx.fillStyle=x.k===sub.wordIdx?"#f2c14e":"#ffffff";
+    ctx.fillText(x.wd,cx,yy);cx-=x.w+spaceW}
+   yy+=lh}};
  try{ // title card 3s
   ctx.fillStyle="#10131f";ctx.fillRect(0,0,W,H);if(assets[0].imgs[0])drawCover(ctx,assets[0].imgs[0],W,H,1);
   ctx.fillStyle="rgba(5,6,14,.55)";ctx.fillRect(0,0,W,H);ctx.textAlign="center";
@@ -690,7 +750,7 @@ async function exportVideo(vertical){if(!current||exporting)return;const p=curre
   wrapText(ctx,p.title,W/2,H/2,W-100,vertical?76:82);
   await sleep(3000);
   for(const asset of assets){if(exportCancel)break;
-   const buf=await actx.decodeAudioData(await asset.aud.arrayBuffer());
+   const buf=await actx.decodeAudioData(await blobArrayBuffer(asset.aud));
    const src=actx.createBufferSource();src.buffer=buf;src.connect(dest);
    const startAt=actx.currentTime;src.start();
    await new Promise(res=>{const iv=setInterval(()=>{const t=actx.currentTime-startAt;const frac=Math.min(1,t/buf.duration);

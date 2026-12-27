@@ -83,7 +83,7 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
   <button class="bigbtn" id="btnInvent">✨ اخترع لي قصة كاملة الآن</button>
   <p class="note">ما تحتاج فكرة: الموقع يخترع فكرة غموض عائلي جديدة ويكتب القصة والمشاهد، ثم يدققها مدقق منطقي مستقل ويحررها محرر أدبي مستقل ويشكّل نص الراوي، وأنت تراجع وتعدّل قبل الإنتاج. تقرير ما وُجد وصُلّح يظهر في صفحة القصة. إذا ما عجبتك اضغط «فكرة أخرى».</p>
   <label>طول القصة</label>
-  <select id="sceneCount"><option value="10">قصيرة — 10 مشاهد (نحو 3 دقائق)</option><option value="12" selected>متوسطة — 12 مشهداً (نحو 4 دقائق)</option><option value="15">طويلة — 15 مشهداً (نحو 5 دقائق)</option></select>
+  <select id="sceneCount"><option value="12" selected>12 مشهداً بالضبط (نحو 4 دقائق) — طول ثابت مضمون بالفحص المحلي</option></select>
   <p class="note" id="createMsg"></p>
   <button class="btn alt hidden" id="btnSkipGemini">أكمل بالاحتياط الآن بدون انتظار</button>
   <button class="btn hidden" id="btnCancelWrite" style="background:#8a2b2b;color:#fff">⏹ إلغاء الكتابة</button>
@@ -247,7 +247,7 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
  </div>
  <div class="card">
   <h3>🛡️ حماية: سقف الطلبات وعدم تسرب المفاتيح</h3>
-  <p class="note">عدّاد واحد يجمع كل طلبات المحركات (كتابة وصور ومراجع وتقييم وصوت وتنبيهات) في كل إنتاج وفي كل يوم، حتى لا تنفجر الطلبات أو تتكرر وتحرق حصصك المجانية. قصة عادية من 12 مشهداً تحتاج نحو 95 طلباً (كتابة 5، مراجع 5، صور 36، تقييم 36، صوت 12، تنبيه 1)، والسقوف أعلى من ذلك بمسافة حتى لا تخنق إنتاجاً عادياً كاملاً. عند بلوغ أي سقف يتوقف العمل بأمان، وكل الجاهز يبقى محفوظاً ولا يُعاد، وتكمل من الناقص فقط. التقييم أو الإصلاح اليدوي الواحد باختيارك الصريح لا يُمنع بالسقوف العادية، ولا يوقفه إلا سقف صلب أعلى في اليوم يمنع الانفجار فعلاً. مفاتيحك تبقى على جهازك فقط: لا تدخل النسخة الاحتياطية ولا حزمة النشر ولا رسائل الأخطاء ولا التنبيهات، وأي مفتاح يظهر داخل رسالة خطأ من خدمة يُخفى تلقائياً قبل عرضه أو حفظه.</p>
+  <p class="note">عدّاد واحد يجمع كل طلبات المحركات (كتابة وصور ومراجع وتقييم وصوت وتنبيهات) في كل إنتاج وفي كل يوم، حتى لا تنفجر الطلبات أو تتكرر وتحرق حصصك المجانية. قصة عادية من 12 مشهداً تحتاج نحو 95 طلباً (كتابة 5–6، مراجع 5، صور 36، تقييم 36، صوت 12، تنبيه 1)، والسقوف أعلى من ذلك بمسافة حتى لا تخنق إنتاجاً عادياً كاملاً. عند بلوغ أي سقف يتوقف العمل بأمان، وكل الجاهز يبقى محفوظاً ولا يُعاد، وتكمل من الناقص فقط. التقييم أو الإصلاح اليدوي الواحد باختيارك الصريح لا يُمنع بالسقوف العادية، ولا يوقفه إلا سقف صلب أعلى في اليوم يمنع الانفجار فعلاً. مفاتيحك تبقى على جهازك فقط: لا تدخل النسخة الاحتياطية ولا حزمة النشر ولا رسائل الأخطاء ولا التنبيهات، وأي مفتاح يظهر داخل رسالة خطأ من خدمة يُخفى تلقائياً قبل عرضه أو حفظه.</p>
   <p class="note" id="reqCountState"></p>
  </div>
  <div class="card">
@@ -642,7 +642,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="2026-12-27 — حماية: سقف طلبات وبصمة نسخ ورجوع لنسخة سابقة";
+const APP_VERSION="2026-12-27 — فحص محلي صارم للقصة وAgnes أخيراً في التدقيق والتحرير";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -654,8 +654,8 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    هو آخر commit معروف وقت تحرير هذه النسخة، وBUILD_DATE وقت تحريرها؛
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
-const BUILD_COMMIT="d195f4bca2110d0d88f3a44c81657d774c1756d9";
-const BUILD_DATE="2026-12-27T14:48:45Z";
+const BUILD_COMMIT="9f82b1aca79683c3874a416f8698535f439becb5";
+const BUILD_DATE="2026-12-27T15:01:09Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 function refFromPath(path){const p=String(path||"").split("/").filter(Boolean);return p.length>=3?p[2]:""}
@@ -1932,7 +1932,7 @@ function saveWritePartial(p){try{localStorage.setItem("pendingWrite",
 function clearWritePartial(){try{localStorage.removeItem("pendingWrite")}catch(_){}}
 function writePartialStageLabel(p){
  if(!p)return"";
- if(p.stage==="edited"||p.stage==="reviewed")return"المراحل 1–4 جاهزة (المخطط والنص والتدقيق المنطقي والتحرير الأدبي)، والإكمال من التشكيل فقط";
+ if(p.stage==="edited"||p.stage==="reviewed")return"المراحل 1–4 جاهزة (المخطط والنص والتدقيق المنطقي والتحرير الأدبي)، والإكمال من الفحص المحلي الصارم ثم التشكيل";
  if(p.stage==="audited")return"المراحل 1–3 جاهزة (المخطط والنص والتدقيق المنطقي)، والإكمال من التحرير الأدبي";
  if(p.stage==="draft")return"المرحلتان 1–2 جاهزتان (المخطط ونص المشاهد)، والإكمال من التدقيق المنطقي";
  return"المرحلة 1 جاهزة (المخطط)، والإكمال من كتابة نص المشاهد"}
@@ -1948,6 +1948,7 @@ function renderRetryWrite(){try{const b=$("btnRetryWrite");if(!b)return;
   b.textContent="🔁 أكمل كتابة القصة المتوقفة من حيث وصلت (بدون إعادة الجاهز)"}
  else b.classList.add("hidden")}catch(_){}}
 async function runWriteFlow(req,resume){
+ req.n=REQUIRED_SCENES; /* طول ثابت: 12 مشهداً بالضبط دائماً */
  const session=beginWriting();if(!session)return;
  let snapshot=null;try{snapshot=localStorage.getItem("pendingWrite")}catch(_){}
  const effectiveResume=partialMatches(resume,req)?resume:null;
@@ -2873,6 +2874,91 @@ const FX_DEFS=[
  {type:"creak", words:["صرير","يصر","انفتح الباب","فتح الباب","يفتح الباب","فتحت الباب","فتح بابنا","فتح باب","بابنا الجانبي","يفتح شيئا"],
   visual:"the wooden door of the same house slowly opening a crack into darkness"}];
 function normAr(t){return String(t||"").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[إأآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")}
+/* ===== فحص محلي صارم لنص القصة (بعد تجربة «سر الخزانة القديمة») =====
+   المدقق/المحرر بالذكاء الاصطناعي قد يدّعيان الإصلاح ويتركان عيوباً
+   ظاهرة، فقبل حفظ أي قصة مولّدة يفحص الموقع محلياً بلا حصة: عدد
+   المشاهد 12 بالضبط، لا مشهد ينتهي بجملة ناقصة/عبارة بلا جملة تامة،
+   المشهد الأخير لا ينتهي بسؤال مفتوح، ولا موضوع حساس يفضح أو يجرح
+   (ابنة/ابن قبل الزواج، حمل خارج الزواج، تبنٍّ لإخفاء وصمة وما شابه)
+   ولا رعب/عظام/دماء. الفشل = جولة إصلاح واحدة موجهة بالأخطاء المحددة،
+   ثم إن بقي الفشل إيقاف مع حفظ جزئي وأسباب، لا حفظ قصة معيبة كسليمة.
+   بوابة الجودة تستعمل الفحص نفسه فلا «سليم ✅» لقصة معيبة. */
+const REQUIRED_SCENES=12;
+const SENSITIVE_PATTERNS=[
+ {re:/(ابنه|ابن|طفل|طفله|حمل|حامل)[^.!؟]{0,40}قبل الزواج/,label:"ابنة/ابن أو حمل قبل الزواج"},
+ {re:/قبل الزواج[^.!؟]{0,40}(ابنه|ابن|طفل|حمل)/,label:"ابنة/ابن أو حمل قبل الزواج"},
+ {re:/خارج (اطار )?الزواج/,label:"حمل/علاقة خارج الزواج"},
+ {re:/(ابن|ابنه|طفل) غير شرعي/,label:"ابن/ابنة غير شرعي"},
+ {re:/ولد الزنا|ابن الزنا|ابنه الزنا/,label:"ولد الزنا"},
+ {re:/\bزنا\b|الزنا/,label:"زنا"},
+ {re:/التبني|بالتبني|تبنت|تبنته|تبنتها|متبني|متبناه|متبناة/,label:"تبنٍّ لإخفاء وصمة/سر حساس"},
+ {re:/وصمه|الوصمه/,label:"وصمة اجتماعية"},
+ {re:/حملت منه|حامل منه|حملت قبل/,label:"حمل حساس"}];
+const HORROR_WORDS=["عظام","عظم","جثه","جثث","رفات","دماء","اشباح","شبح","شيطان","مسكون","رعب","مرعب","انتحار","قتل","قتلت","قتلوا","يقتل","مقتول","جن","الجن","لعنه","ملعون"];
+function bannedInText(text){
+ const norm=normAr(text).replace(/[^\u0621-\u064A0-9 ؟.!،]/g," ");
+ const hits=[];
+ for(const sp of SENSITIVE_PATTERNS)if(sp.re.test(norm))hits.push(sp.label);
+ const toks=norm.split(/\s+/).filter(Boolean).map(w=>w.replace(/^(وال|فال|بال|كال|ال|و|ف|ب|ل)/,""));
+ for(const hw of HORROR_WORDS){const nw=normAr(hw);
+  if(toks.some(tk=>tk===nw||tk.startsWith(nw+"ا")||tk.startsWith(nw+"ه")))hits.push("رعب/محظور: "+hw)}
+ return [...new Set(hits)]}
+const FRAGMENT_STARTERS=["الذي","التي","الذين","اللاتي","اللواتي","حيث","في","على","الي","إلى","من","عن","بين","تحت","فوق","عند","لدي","نحو","دون","بلا","مع","بعد","قبل","اثناء","خلال","حول","ضد","رغم","بسبب","لاجل","منذ","حتي","حتى","كي","لكي","لان","لأن","بينما","كلما","لو","لولا"];
+function sceneEndingProblem(text,isLast){
+ const t=String(text||"").trim();
+ if(!t)return"نص المشهد فارغ";
+ const words=t.split(/\s+/).filter(Boolean);
+ if(words.length<8)return"نص المشهد قصير جداً ("+words.length+" كلمات)";
+ const lastWord=normAr(words[words.length-1]).replace(/[^\u0621-\u064A]/g,"");
+ if(["و","ثم","لكن","او","أو","حتي","حتى","كي","لان","لأن","بينما","عندما","حينما"].includes(lastWord))
+  return"ينتهي المشهد بكلمة ربط معلّقة («"+words[words.length-1]+"») بلا إتمام";
+ const parts=t.split(/([.!؟…]+)/);
+ /* parts: [seg, punct, seg, punct, ..., tail] */
+ const tail=String(parts[parts.length-1]||"").trim();
+ const hasTerminal=parts.length>=3;
+ if(isLast&&/[؟?]\s*$/.test(t))return"المشهد الأخير ينتهي بسؤال مفتوح، والنهاية يجب أن تكون محسومة مجيبة عن كل شيء";
+ if(!hasTerminal)return"لا ينتهي المشهد بجملة تامة منقّطة";
+ if(tail){
+  const tw=tail.split(/\s+/).filter(Boolean);
+  const first=normAr(tw[0]||"").replace(/[^\u0621-\u064A]/g,"");
+  const rel=["الذي","التي","الذين","اللاتي","اللواتي"].includes(first);
+  const prep=FRAGMENT_STARTERS.includes(first)&&!tail.includes("،")&&!tail.includes(",");
+  if(rel||prep||tw.length<4)
+   return"ينتهي المشهد بعبارة ناقصة بلا جملة تامة: «"+tail.slice(0,60)+"»";
+  return"ينتهي المشهد بنص بعد آخر جملة بلا تنقيط تام: «"+tail.slice(0,60)+"»"}
+ /* last complete sentence itself may be a fragment, e.g. starts with a
+    relative pronoun or a bare prepositional phrase with no main clause */
+ const segs=[];
+ for(let i=0;i+1<parts.length;i+=2)segs.push(String(parts[i]||"").trim());
+ const lastSeg=segs.filter(Boolean).pop()||"";
+ const lw=lastSeg.split(/\s+/).filter(Boolean);
+ const lf=normAr(lw[0]||"").replace(/[^\u0621-\u064A]/g,"");
+ if(["الذي","التي","الذين","اللاتي","اللواتي"].includes(lf))
+  return"آخر جملة في المشهد عبارة ناقصة تبدأ بـ«"+lw[0]+"» بلا جملة رئيسية";
+ if(FRAGMENT_STARTERS.includes(lf)&&!lastSeg.includes("،")&&!lastSeg.includes(",")&&lw.length<=9)
+  return"آخر جملة في المشهد عبارة ناقصة بلا جملة تامة: «"+lastSeg.slice(0,60)+"»";
+ return null}
+function localStoryCheck(scenes,extraText){
+ const list=Array.isArray(scenes)?scenes:[];
+ const issues=[];
+ if(list.length!==REQUIRED_SCENES)issues.push({scene:0,type:"عدد المشاهد",
+  problem:"عدد المشاهد "+list.length+" وليس "+REQUIRED_SCENES+" بالضبط",
+  fix:"أعد النص "+REQUIRED_SCENES+" مشهداً بالضبط: أكمل المشاهد الناقصة بأحداث حقيقية من الحبكة إن نقصت، أو ادمج الزائدة إن زادت، دون حشو أو تكرار"});
+ list.forEach((sc,i)=>{
+  const t=String((sc&&sc.narration)||"").trim();
+  const end=sceneEndingProblem(t,i===list.length-1);
+  if(end)issues.push({scene:i+1,type:"جملة ناقصة",problem:end,
+   fix:"أعد كتابة نهاية المشهد "+(i+1)+" جملةً عربية تامة منقّطة، واحذف أي عبارة معلّقة بعد السؤال أو في آخر المشهد"+(i===list.length-1?"، واختم بنهاية محسومة وعبرة لا بسؤال":"")});
+  for(const hit of bannedInText(t))issues.push({scene:i+1,type:"موضوع حساس/محظور",
+   problem:"في المشهد "+(i+1)+" موضوع حساس أو محظور: "+hit,
+   fix:"احذف هذا العنصر نهائياً من القصة كلها واستبدل السر بسر عائلي آمن لا يفضح ولا يجرح (خلاف قديم، رسائل لم تصل، أخت انفصلت عن العائلة بسبب خلاف، وصية أو أمانة مخفية)، وعدّل كل ما يترتب عليه باتساق"})});
+ if(extraText)for(const hit of bannedInText(extraText))
+  if(!issues.some(x=>x.problem.includes(hit)))
+   issues.push({scene:0,type:"موضوع حساس/محظور",
+    problem:"في عنوان القصة أو فكرتها موضوع حساس أو محظور: "+hit,
+    fix:"غيّر العنوان والفكرة والسر إلى سر عائلي آمن لا يفضح ولا يجرح"});
+ return issues}
+
 function sceneCues(scene){ /* [{type,frac}] بحد أقصى مؤثرين مختلفين، بتوقيت موضع الكلمة في النص */
  const text=normAr(((scene&&scene.narration)||"")+" "+((scene&&scene.tts)||"")+" "+((scene&&scene.visual)||""));
  const words=text.split(/\s+/).filter(Boolean);const total=Math.max(1,words.length);
@@ -3506,13 +3592,17 @@ async function computeQualityGate(p,opts){
   if(short.length){if(status==="ok")status="warn";
    detail+="؛ نص قصير جداً في المشهد "+short.join("، ")}
   if(!String(p.title||"").trim()){if(status==="ok")status="warn";detail+="؛ بلا عنوان"}
-  if(scenes.length<6&&scenes.length>=3){if(status==="ok")status="warn";
-   detail+="؛ قصة قصيرة ("+scenes.length+" مشاهد فقط)"}
-  if(empty.length){status="problem";
-   detail="نص فارغ في المشهد "+empty.join("، ")+" من "+scenes.length+" مشاهد"}
-  if(scenes.length<3){status="problem";
-   detail="عدد المشاهد "+scenes.length+" فقط، لا يكفي قصة كاملة"}
-  if(status!=="ok")fixes.push({action:"scrollScenes",arg:empty.length?empty[0]-1:0,
+  /* فحص محلي صارم: لا «سليم» إن لم تكن 12 مشهداً بالضبط أو وُجدت
+     جمل مكسورة أو موضوع حساس/محظور، مهما قال تقرير المدقق */
+  const localIssues=localStoryCheck(scenes,String(p.title||"")+" "+String(p.idea||""));
+  if(localIssues.length){status="problem";
+   detail="فحص محلي صارم وجد "+localIssues.length+" مشكلة: "+
+    localIssues.slice(0,6).map(x=>(x.scene?"المشهد "+x.scene+": ":"")+x.problem).join("؛ ")+
+    (localIssues.length>6?"؛ وغيرها":"")}
+  else detail+="؛ واجتازت الفحص المحلي الصارم ("+REQUIRED_SCENES+
+   " مشهداً بالضبط، لا جمل مكسورة، لا موضوع حساس)";
+  if(status!=="ok")fixes.push({action:"scrollScenes",
+   arg:localIssues.length&&localIssues[0].scene?localIssues[0].scene-1:(empty.length?empty[0]-1:0),
    label:"✏️ حرّر نص المشاهد ثم أعد الفحص"});
   items.push(gateItem("story","القصة وتدقيقها",status,detail,fixes));
  }
@@ -4386,19 +4476,25 @@ function waitGeminiRetry(ms,attempt,onProgress,session,nextName){
 /* Engine order for one writing stage. preferNot lists engines to avoid in
    priority order (auditor/editor prefer an engine different from the writer,
    editor also different from the auditor when a third keyed engine exists).
-   Reordering happens only when a different engine actually has a key;
-   otherwise the same engine runs as a fully independent request. All four
-   engines are still tried before giving up, avoided ones last. */
+   Agnes is ALWAYS last in audit/edit: it never jumps ahead of the writer
+   or auditor just because they are avoided (that is how Agnes audited a
+   Groq-written story while a Groq key existed). All four engines are
+   still tried before giving up. */
 const WRITE_ENGINES=["Gemini","Groq","OpenRouter","Agnes"];
 function writeEngineHasKey(engine){
  return engine==="Gemini"?keys.geminiList.length>0:engine==="Groq"?keys.groqList.length>0:
   engine==="OpenRouter"?keys.openrouterList.length>0:keys.agnesList.length>0}
-function writeEngineOrder(preferNot){const avoid=(preferNot||[]).filter(Boolean);
- for(let k=avoid.length;k>=1;k--){const subset=avoid.slice(0,k);
-  const others=WRITE_ENGINES.filter(e=>!subset.includes(e));
-  if(others.some(writeEngineHasKey))
-   return others.concat(WRITE_ENGINES.filter(e=>subset.includes(e)))}
- return WRITE_ENGINES.slice()}
+function writeEngineOrder(preferNot){
+ /* Agnes آخر خيار دائماً في التدقيق والتحرير: لا يتقدم على الكاتب أو
+    المدقق لمجرد تجنّبهما (هذا ما جعل Agnes يدقق قصة كتبها Groq رغم
+    وجود مفتاح Groq). الترتيب: غير المتجنَّب من Gemini/Groq/OpenRouter،
+    ثم المتجنَّب منها (الكاتب/المدقق)، ثم Agnes أخيراً — ولا يُستعمل
+    Agnes للتدقيق/التحرير إلا إذا فشل أو غاب كل من قبله. */
+ const avoid=(preferNot||[]).filter(Boolean);
+ const strong=WRITE_ENGINES.filter(e=>e!=="Agnes");
+ return strong.filter(e=>!avoid.includes(e))
+  .concat(strong.filter(e=>avoid.includes(e)))
+  .concat(["Agnes"])}
 async function tryWriteEngine(engine,prompt,temperature,onProgress,session,next,record){
  if(engine==="Gemini"){
   for(let attempt=0;;attempt++){
@@ -4513,17 +4609,17 @@ async function checkWriteKeys(){
   return lines}
  finally{if(btn)btn.disabled=false}}
 try{$("btnCheckWriteKeys").onclick=checkWriteKeys}catch(_){}
-const STORY_RULES="قواعد ثابتة لا تُكسر أبداً: غموض عائلي واقعي داخل بيت عائلة عربية، سرّ إنساني مؤثر لا خارق. ممنوع منعاً باتاً: الرعب، العظام، الجثث، الرفات، الدماء، الأشباح، الجن، القتل، الانتحار، العنف. كل النساء محجبات بحجاب ساتر وملابس محتشمة. أسماء الشخصيات ثابتة لا تتغير ولا تتبدل العلاقات (أبي يبقى أبي، لا يصير والدها). كل عنصر أو سؤال يُذكر في القصة يجب أن يُحسم ويُجاب عنه قبل النهاية، لا دفتر مقفل يبقى مقفلاً ولا عنصر بلا دور. النهاية واضحة مفهومة تجيب عن السر كاملاً وفيها عبرة إنسانية، لا نهاية شعرية غامضة. أول جملة في القصة خطّاف يطرح السر والسؤال فوراً بلا مقدمات ولا وصف أثاث.";
+const STORY_RULES="قواعد ثابتة لا تُكسر أبداً: غموض عائلي واقعي داخل بيت عائلة عربية، سرّ إنساني مؤثر لا خارق. ممنوع منعاً باتاً: الرعب، العظام، الجثث، الرفات، الدماء، الأشباح، الجن، القتل، الانتحار، العنف. كل النساء محجبات بحجاب ساتر وملابس محتشمة. أسماء الشخصيات ثابتة لا تتغير ولا تتبدل العلاقات (أبي يبقى أبي، لا يصير والدها). كل عنصر أو سؤال يُذكر في القصة يجب أن يُحسم ويُجاب عنه قبل النهاية، لا دفتر مقفل يبقى مقفلاً ولا عنصر بلا دور. النهاية واضحة مفهومة تجيب عن السر كاملاً وفيها عبرة إنسانية، لا نهاية شعرية غامضة. أول جملة في القصة خطّاف يطرح السر والسؤال فوراً بلا مقدمات ولا وصف أثاث. السر عائلي آمن لا يفضح ولا يجرح أحداً: ممنوع منعاً باتاً ابنة أو ابن قبل الزواج، والحمل خارج الزواج، والتبنّي لإخفاء وصمة أو فضيحة، وأي سر يمسّ شرف شخصية أو يعيّرها؛ السر الآمن مثل خلاف قديم، رسائل لم تصل، أخت انفصلت عن العائلة بسبب خلاف، وصية أو أمانة أو دين قديم مخفي. العنصر الافتتاحي (مفتاح أو رسالة أو صورة أو صندوق) يجب أن يُستعمل فعلياً في الأحداث ويُفتح أو يُحلّ قبل النهاية، لا عنصر يظهر ثم يضيع دوره. كل شخصية مؤثرة تُقدَّم باسمها وعلاقتها قبل أن تؤدي دورها، لا جدّة أو قريب يظهر فجأة ويحل السر. لا حل بلا عقبة: قبل الكشف أو اللقاء عقبة حقيقية (رفض أو خوف أو محاولة فاشلة أو دليل ناقص) تتغلب عليها العائلة بفعل منها، لا عثور فوري سهل على كل شيء.";
 function stripTashkeel(t){return String(t||"").replace(/[ً-ٰٟ]/g,"").replace(/\s+/g," ").trim()}
-async function aiStory(idea,n,invent,onProgress,session,resume){const avoid=usedIdeas().slice(-20).map(x=>sanitizeSecrets(x)).join("؛ ");
+async function aiStory(idea,n,invent,onProgress,session,resume){n=REQUIRED_SCENES;const avoid=usedIdeas().slice(-20).map(x=>sanitizeSecrets(x)).join("؛ ");
  const say=m=>{throwIfCancelled(session);if(onProgress)onProgress(m,"stage")};
  const mode=invent?"invent":"idea";
  const partial=(resume&&resume.mode===mode&&String(resume.idea||"")===String(idea||"")&&resume.n===n)?resume:null;
  let outline=(partial&&partial.outline&&Array.isArray(partial.outline.scenes)&&partial.outline.scenes.length)?partial.outline:null;
- let draft=(partial&&partial.draft&&Array.isArray(partial.draft.scenes)&&partial.draft.scenes.length===n)?partial.draft:null;
+ let draft=(partial&&partial.draft&&Array.isArray(partial.draft.scenes)&&partial.draft.scenes.length>=6)?partial.draft:null;
  let audit=(partial&&draft&&partial.audit&&Array.isArray(partial.audit.issues))?partial.audit:null;
- let finalScenes=(partial&&Array.isArray(partial.finalScenes)&&partial.finalScenes.length===n&&
-  partial.finalScenes.every(x=>x&&String(x.narration||"").trim().length>20))?partial.finalScenes:null;
+ let finalScenes=(partial&&Array.isArray(partial.finalScenes)&&partial.finalScenes.length>=6&&
+  partial.finalScenes.every(x=>x&&String(x.narration||"").trim()))?partial.finalScenes:null;
  let editorFixes=(partial&&Array.isArray(partial.editorFixes))?partial.editorFixes:null;
  let outlineEngine=(partial&&partial.outlineEngine)||null;
  let writerEngine=(partial&&partial.writerEngine)||null;
@@ -4543,7 +4639,7 @@ async function aiStory(idea,n,invent,onProgress,session,resume){const avoid=used
   (invent?"اخترع فكرة غموض عائلي واقعي جديدة تماماً (سرّ داخل بيت عائلة عربية) وابنِ مخططها":"ابنِ مخطط قصة غموض عائلي واقعي حول هذه الفكرة: "+idea)+
   " من "+n+" مشهداً. "+STORY_RULES+
   (invent?" لا تكرر هذه الأفكار السابقة: "+avoid+".":"")+
-  " فكّر في الحبكة كاملة قبل الكتابة: ما السر؟ من يخفيه ولماذا؟ ما الكشف الكبير في الثلث الأخير؟ كيف تنتهي القصة بحيث يُجاب عن كل سؤال؟ قدّم كل الشخصيات من المشهد الأول أو الثاني، لا شخصية تظهر فجأة في النهاية. أعد JSON بهذا الشكل فقط: "+
+  " فكّر في الحبكة كاملة قبل الكتابة: ما السر؟ من يخفيه ولماذا؟ ما الكشف الكبير في الثلث الأخير؟ كيف تنتهي القصة بحيث يُجاب عن كل سؤال؟ قدّم كل الشخصيات المؤثرة باسمها وعلاقتها في المشهد الأول أو الثاني، لا شخصية تظهر فجأة وتحل السر. حدّد العنصر الافتتاحي (مفتاح أو رسالة أو صورة) وكيف سيُستعمل فعلياً ويفتح أو يحل شيئاً محدداً قبل النهاية، لا عنصر بلا دور. ضع عقبة حقيقية قبل الحل (رفض أو خوف أو محاولة فاشلة أو دليل ناقص) تتغلب عليها العائلة بفعل منها، لا عثور فوري سهل. السر آمن لا يفضح ولا يجرح كما في القواعد. أعد JSON بهذا الشكل فقط: "+
   '{"title":"عنوان فضولي لا يكشف النهاية","idea":"الفكرة في جملة واحدة","hook":"جملة الخطاف الأولى كما ستُقال حرفياً","thumbText":"نص مصغرة 3-5 كلمات لا يكرر العنوان","nextTeaser":"تشويق سطر واحد لحلقة قادمة مختلفة","characters":[{"name":"الاسم","age":40,"relation":"علاقته بالراوي","look":"وصف شكلي ثابت مفصل: الوجه والعمر والملابس، وللمرأة لون حجابها الثابت وحجاب ساتر وملابس محتشمة"}],"narrator":"من الراوي وضميره ثابت طوال القصة","secret":"السر الحقيقي كاملاً","reveal":"الكشف الكبير وكيف يعرفه الجميع","ending":"النهاية المنطقية المجيبة عن كل سؤال","moral":"العبرة","consistency":"ENGLISH fixed description of the same people and same house for images, with a fixed hijab color for every woman and modest clothing","scenes":[{"beat":"ما يحدث في هذا المشهد بجملة أو جملتين","question":"السؤال المفتوح أو الكشف الصغير الذي ينتهي به المشهد"}]}'+
   " عدد عناصر scenes يجب أن يكون "+n+" بالضبط.",.7,onProgress,session);
  outline=outlineRes.data;outlineEngine=outlineRes.engine;
@@ -4560,7 +4656,7 @@ async function aiStory(idea,n,invent,onProgress,session,resume){const avoid=used
   '{"scenes":[{"narration":"نص المشهد 40-60 كلمة"}]}'+
   " عدد المشاهد "+n+" بالضبط.",.55,onProgress,session);
  draft=draftRes.data;writerEngine=draftRes.engine;
- if(!draft||!Array.isArray(draft.scenes)||draft.scenes.length!==n)throw{kind:"invalid",msg:"رجع نص قصة غير صالح (عدد المشاهد لا يطابق المطلوب)."};
+ if(!draft||!Array.isArray(draft.scenes)||draft.scenes.length<6)throw{kind:"invalid",msg:"رجع نص قصة غير صالح (مشاهد ناقصة جداً)."};
  keepPartial("draft")}
  /* stage 3: independent logic audit. The auditor did not write this text
     and does not rewrite it: it only lists concrete contradictions with
@@ -4570,7 +4666,7 @@ async function aiStory(idea,n,invent,onProgress,session,resume){const avoid=used
  else if(legacyReviewed)say("النص والمراجعة القديمة جاهزان من المحاولة السابقة، أكمل من التشكيل بدون إعادة ما نجح…");
  else{say("المرحلة 3 من 5: مدقق منطقي مستقل يفحص التناقضات والأسماء والعلاقات وحل كل سؤال…");
  const auditRes=await llmJsonMeta(
-  "أنت مدقق منطقي مستقل لقصص غموض عائلي واقعي، ولم تكتب هذه القصة. مهمتك الفحص فقط: لا تعيد كتابة النص، ولا تصلح اللغة أو الصياغة، ولا تغيّر الحبكة. قارن نص المشاهد بالمخطط المعتمد مشهداً مشهداً وافحص كل ما يلي: (1) التناقضات بين المشاهد في الأحداث والأشياء. (2) أسماء الشخصيات وعلاقاتها وضمير الراوي والضمائر: ثابتة كما في المخطط من أول مشهد لآخره بلا تبدّل. (3) تسلسل الأحداث والزمن والمكان: لا حدث قبل سببه ولا انتقال مستحيل. (4) كل عنصر أو سؤال أو سرّ ذُكر في أي مشهد له حل وجواب صريح قبل النهاية، لا عنصر بلا دور ولا سؤال معلّق. (5) الكشف والنهاية يجيبان عن جملة الخطاف وعن السر كاملاً وفيهما عبرة واضحة. (6) لا رعب ولا عظام ولا دماء ولا أشباح ولا خارق، وإن ذُكر لباس النساء فهو حجاب ساتر وملابس محتشمة. (7) الشخصيات وعلاقاتها مطابقة للمخطط، لا شخصية تظهر فجأة في النهاية. المخطط المعتمد: "+
+  "أنت مدقق منطقي مستقل لقصص غموض عائلي واقعي، ولم تكتب هذه القصة. مهمتك الفحص فقط: لا تعيد كتابة النص، ولا تصلح اللغة أو الصياغة، ولا تغيّر الحبكة. قارن نص المشاهد بالمخطط المعتمد مشهداً مشهداً وافحص كل ما يلي: (1) التناقضات بين المشاهد في الأحداث والأشياء. (2) أسماء الشخصيات وعلاقاتها وضمير الراوي والضمائر: ثابتة كما في المخطط من أول مشهد لآخره بلا تبدّل. (3) تسلسل الأحداث والزمن والمكان: لا حدث قبل سببه ولا انتقال مستحيل. (4) كل عنصر أو سؤال أو سرّ ذُكر في أي مشهد له حل وجواب صريح قبل النهاية، لا عنصر بلا دور ولا سؤال معلّق. (5) الكشف والنهاية يجيبان عن جملة الخطاف وعن السر كاملاً وفيهما عبرة واضحة. (6) لا رعب ولا عظام ولا دماء ولا أشباح ولا خارق، وإن ذُكر لباس النساء فهو حجاب ساتر وملابس محتشمة. (7) الشخصيات وعلاقاتها مطابقة للمخطط، لا شخصية مؤثرة تظهر فجأة دون تقديم قبل دورها. (8) العنصر الافتتاحي (مفتاح/رسالة/صورة/صندوق) استُعمل فعلياً وفتح أو حلّ شيئاً محدداً، لا عنصر ضاع دوره أو صندوق بقاعدة زائفة لا علاقة له بالمفتاح. (9) قبل الحل أو اللقاء عقبة حقيقية (رفض/خوف/محاولة فاشلة/دليل ناقص) لا عثور فوري سهل. (10) السر آمن لا يفضح ولا يجرح: لا ابنة/ابن قبل الزواج ولا حمل خارج الزواج ولا تبنٍّ لإخفاء وصمة ولا ما يمس الشرف. (11) لا مشهد ينتهي بجملة ناقصة أو عبارة معلّقة بلا جملة تامة، والمشهد الأخير لا ينتهي بسؤال مفتوح. المخطط المعتمد: "+
   JSON.stringify(outline)+
   " نص المشاهد مرقّماً: "+
   draft.scenes.map((x,i)=>"المشهد "+(i+1)+": "+String(x.narration||"")).join("\n")+
@@ -4596,7 +4692,7 @@ async function aiStory(idea,n,invent,onProgress,session,resume){const avoid=used
  if(finalScenes)say("النص والتدقيق والتحرير جاهزة من المحاولة السابقة، أكمل من التشكيل بدون إعادة ما نجح…");
  else{say("المرحلة 4 من 5: محرر أدبي مستقل يطبّق تصحيحات المدقق ويصلح اللغة والإيقاع…");
  const editRes=await llmJsonMeta(
-  "أنت محرر أدبي مستقل لقصص غموض عائلي واقعي. طبّق كل تصحيحات المدقق المنطقي التالية حرفياً كما هي، وأصلح أيضاً أخطاء اللغة والنحو والإملاء والجمل الملخبطة أو الغريبة وإيقاع السرد والحوار، بعربية فصحى سليمة بسيطة قريبة من القلب وجمل قصيرة واضحة. ممنوع تغيير الحبكة أو السر أو الكشف أو النهاية أو جملة الخطاف أو أسماء الشخصيات وعلاقاتها أو عدد المشاهد. المخطط المعتمد: "+
+  "أنت محرر أدبي مستقل لقصص غموض عائلي واقعي. طبّق كل تصحيحات المدقق المنطقي التالية حرفياً كما هي، وأصلح أيضاً أخطاء اللغة والنحو والإملاء والجمل الملخبطة أو الغريبة وإيقاع السرد والحوار، بعربية فصحى سليمة بسيطة قريبة من القلب وجمل قصيرة واضحة. ممنوع تغيير الحبكة أو السر أو الكشف أو النهاية أو جملة الخطاف أو أسماء الشخصيات وعلاقاتها، إلا إذا كان السر نفسه حساساً يفضح أو يجرح فاستبدله بسر آمن وعدّل ما يترتب عليه. عدد المشاهد النهائي 12 بالضبط: إن نقص أكمل مشاهد حقيقية من الحبكة وإن زاد ادمج، ولا مشهد ينتهي بجملة ناقصة أو عبارة معلّقة، والمشهد الأخير ينتهي بنهاية محسومة وعبرة لا بسؤال. المخطط المعتمد: "+
   JSON.stringify(outline)+
   " تقرير المدقق المنطقي: "+JSON.stringify(audit)+
   " النص الحالي: "+JSON.stringify(draft)+
@@ -4605,9 +4701,9 @@ async function aiStory(idea,n,invent,onProgress,session,resume){const avoid=used
   '{"scenes":[{"narration":"النص النهائي 40-60 كلمة"}],"fixes":["ما صلّحته باختصار"]}',
   .2,onProgress,session,{preferNot:[writerEngine,auditorEngine]});
  const edited=editRes.data;
- if(!edited||!Array.isArray(edited.scenes)||edited.scenes.length!==n||
-   !edited.scenes.every(x=>x&&String(x.narration||"").trim().length>20))
-  throw{kind:"invalid",msg:"رجع نص المحرر الأدبي غير صالح (عدد المشاهد لا يطابق المطلوب أو نص ناقص). توقّف الإنشاء وحُفظ المخطط والنص وتقرير المدقق، وأعد المحاولة فيكمل من التحرير بدون إعادة الجاهز."};
+ if(!edited||!Array.isArray(edited.scenes)||edited.scenes.length<6||
+   !edited.scenes.every(x=>x&&String(x.narration||"").trim()))
+  throw{kind:"invalid",msg:"رجع نص المحرر الأدبي غير صالح (مشاهد ناقصة جداً أو نص فارغ). توقّف الإنشاء وحُفظ المخطط والنص وتقرير المدقق، وأعد المحاولة فيكمل من التحرير بدون إعادة الجاهز."};
  finalScenes=edited.scenes;editorEngine=editRes.engine;
  editorFixes=(Array.isArray(edited.fixes)?edited.fixes:[])
   .map(x=>String(x||"").trim()).filter(Boolean).slice(0,20);
@@ -4615,6 +4711,45 @@ async function aiStory(idea,n,invent,onProgress,session,resume){const avoid=used
   audit.issues.map(x=>"طُبّق تصحيح المدقق: "+(x.fix||x.problem)):
   ["حرّر اللغة والصياغة والإيقاع دون تغيير الحبكة أو النهاية"];
  keepPartial("edited")}
+ /* فحص محلي صارم بعد التحرير وقبل الحفظ: 12 مشهداً بالضبط، لا جمل
+    مكسورة، لا موضوع حساس/محظور. الفشل = جولة إصلاح واحدة موجهة
+    بالأخطاء المحددة، ثم إن بقي الفشل إيقاف مع حفظ جزئي وأسباب —
+    لا تُحفظ قصة معيبة كأنها سليمة مهما ادعى المدقق/المحرر. */
+ let localIssues=localStoryCheck(finalScenes,
+  String(outline.title||"")+" "+String(outline.idea||""));
+ let localRepaired=false;
+ if(localIssues.length){
+  say("الفحص المحلي الصارم وجد "+localIssues.length+
+   " مشكلة في النص المحرر، أطلب جولة إصلاح واحدة موجهة بها…");
+  const repairRes=await llmJsonMeta(
+   "أنت محرر إصلاح أخير لقصة غموض عائلي واقعي. الفحص المحلي الصارم وجد الأخطاء المحددة التالية في النص الحالي، وأنت ملزم بإصلاحها كلها فعلاً لا ادعاءً: "+
+   JSON.stringify(localIssues)+
+   " المخطط المعتمد: "+JSON.stringify(outline)+
+   " النص الحالي: "+JSON.stringify({scenes:finalScenes})+
+   " "+STORY_RULES+
+   " أعد النص كاملاً "+n+" مشهداً بالضبط (أكمل الناقص بأحداث حقيقية من الحبكة أو ادمج الزائد)، كل مشهد بين 40 و60 كلمة وينتهي بجملة عربية تامة منقّطة، لا عبارة معلّقة بعد سؤال ولا في آخر أي مشهد، والمشهد الأخير ينتهي بنهاية محسومة تجيب عن كل سؤال وبعبرة، لا بسؤال مفتوح. إن كان السر حساساً يفضح أو يجرح فاستبدله بسر عائلي آمن (خلاف قديم أو رسائل لم تصل أو أخت انفصلت بسبب خلاف أو أمانة مخفية) وعدّل العنوان والفكرة وكل المشاهد باتساق تام. العنصر الافتتاحي يجب أن يُستعمل فعلياً ويحل شيئاً محدداً، وكل شخصية مؤثرة مقدَّمة قبل دورها، وقبل الحل عقبة حقيقية. أعد JSON بهذا الشكل فقط: "+
+   '{"title":"العنوان النهائي","idea":"الفكرة في جملة","scenes":[{"narration":"النص النهائي 40-60 كلمة"}],"fixes":["ما صلّحته فعلاً باختصار"]}',
+   .2,onProgress,session,{preferNot:[writerEngine,auditorEngine]});
+  const repaired=repairRes.data;
+  if(repaired&&Array.isArray(repaired.scenes)&&repaired.scenes.length>=6&&
+     repaired.scenes.every(x=>x&&String(x.narration||"").trim())){
+   finalScenes=repaired.scenes;editorEngine=repairRes.engine;localRepaired=true;
+   if(String(repaired.title||"").trim())outline.title=String(repaired.title).trim();
+   if(String(repaired.idea||"").trim())outline.idea=String(repaired.idea).trim();
+   editorFixes=(editorFixes||[]).concat(
+    (Array.isArray(repaired.fixes)?repaired.fixes:[])
+     .map(x=>"إصلاح فحص محلي: "+String(x||"").trim()).filter(x=>x.length>14));
+   if(!editorFixes.length||editorFixes.every(x=>!x.startsWith("إصلاح فحص محلي")))
+    editorFixes=(editorFixes||[]).concat(["إصلاح فحص محلي صارم: عولجت الأخطاء المحددة في جولة إصلاح واحدة"])}
+  localIssues=localStoryCheck(finalScenes,
+   String(outline.title||"")+" "+String(outline.idea||""));
+  keepPartial("edited");
+  if(localIssues.length)
+   throw{kind:"invalid",msg:"الفحص المحلي الصارم ما زال يجد "+localIssues.length+
+    " مشكلة بعد جولة الإصلاح، فتوقّف الإنشاء ولم تُحفظ قصة معيبة كسليمة. المشاكل: "+
+    localIssues.slice(0,6).map(x=>(x.scene?"المشهد "+x.scene+": ":"")+x.problem).join("؛ ")+
+    ". حُفظ المخطط والنص والتدقيق والتحرير، وأعد المحاولة فيكمل من الإصلاح بدون إعادة الجاهز."};
+  say("اجتاز النص الفحص المحلي الصارم بعد جولة الإصلاح ✅")}
  /* stage 5: diacritics for narration only; failure keeps plain text */
  say("المرحلة 5 من 5: أشكّل النص لنطق الراوي الصحيح…");
  let ttsList=finalScenes.map(x=>String(x.narration).trim());
@@ -4633,7 +4768,8 @@ async function aiStory(idea,n,invent,onProgress,session,resume){const avoid=used
   reviewReport:{writerEngine:writerEngine||null,outlineEngine:outlineEngine||null,
    auditorEngine:auditorEngine||null,editorEngine:editorEngine||null,
    verdict:audit?audit.verdict:null,issues:audit?audit.issues:[],
-   editorFixes:editorFixes||[],legacy:legacyReviewed,at:Date.now()},
+   editorFixes:editorFixes||[],legacy:legacyReviewed,
+   localCheck:{passed:true,repaired:localRepaired,scenes:REQUIRED_SCENES},at:Date.now()},
   scenes:finalScenes.map((x,i)=>({narration:String(x.narration).trim(),tts:ttsList[i],visual:"",prompt:""}))}}
 async function saveStory(story,idea){const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:story.title||"قصة جديدة",idea:story.idea||idea||"",
  consistency:story.consistency||"",characters:normalizeCharacters(story.characters),scenes:story.scenes.slice(0,20),hook:story.hook||"",thumbText:story.thumbText||"",nextTeaser:story.nextTeaser||"",reviewReport:story.reviewReport||null,publish:null,created:Date.now(),waiting:""};

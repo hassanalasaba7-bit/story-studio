@@ -445,6 +445,23 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
   </div>
   <button class="bigbtn" id="btnInvent">✨ اخترع لي قصة كاملة الآن</button>
   <p class="note">الموقع يخترع فكرة جديدة ويكتبها ثم يدققها مدقق منطقي مستقل ويحررها محرر أدبي مستقل ويشكّل نص الراوي، وأنت تراجع قبل الإنتاج.</p>
+  <label style="cursor:pointer;display:block;margin:8px 0"><input type="checkbox" id="blueprintReview" style="width:auto"> 🧠 راجع المخطط وشجرة العائلة والسر قبل كتابة المشاهد (اختياري)</label>
+  <div class="card hidden" id="blueprintCard" style="margin:10px 0">
+   <h3>📋 المخطط التفاعلي — راجعه وعدّله قبل كتابة المشاهد</h3>
+   <label>العنوان</label><input id="bpTitle" type="text">
+   <label>الفكرة</label><textarea id="bpIdea" rows="2"></textarea>
+   <label>السر الحقيقي</label><textarea id="bpSecret" rows="2"></textarea>
+   <label>كيف ينكشف</label><textarea id="bpReveal" rows="2"></textarea>
+   <label>النهاية</label><textarea id="bpEnding" rows="2"></textarea>
+   <label>الشخصيات وشجرة العائلة (سطر لكل شخصية: الاسم | العمر | صلته بالراوي | وصفه ولون حجابها)</label>
+   <textarea id="bpCharacters" rows="4"></textarea>
+   <label>أحداث المشاهد (سطر لكل مشهد)</label>
+   <textarea id="bpBeats" rows="8"></textarea>
+   <div class="row">
+    <button class="btn" id="btnBpApprove" style="flex:2">✅ اعتمد المخطط واكتب المشاهد</button>
+    <button class="btn danger" id="btnBpCancel">⏹ إلغاء</button>
+   </div>
+  </div>
   <p class="note" id="createMsg"></p>
   <button class="btn alt hidden" id="btnSkipGemini">أكمل بالاحتياط الآن بدون انتظار</button>
   <button class="btn danger hidden" id="btnCancelWrite">⏹ إلغاء الكتابة</button>
@@ -464,8 +481,10 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
 
  <details class="drawer">
   <summary><span>📋 أو الصق قصة جاهزة كاملة</span><span class="note">اضغط للفتح ▾</span></summary>
-  <textarea id="pasteStory" rows="6" placeholder="الصق قصتك هنا، وسيقسمها الموقع مشاهد تلقائياً…"></textarea>
-  <button class="btn" id="btnPaste" style="width:100%">✂️ قسّمها مشاهد وافتحها</button>
+  <p class="note">🌉 <b>جسر الكتابة الاحترافية:</b> انسخ البرومبت الجاهز، الصقه في محادثة Gemini أو ChatGPT أو DeepSeek عندك، ثم الصق ردّهم هنا (JSON أو نص عادي) فيستورده الموقع قصة كاملة بمشاهدها وأوصاف صورها.</p>
+  <button class="btn alt" id="btnCopyMasterPrompt" style="width:100%">📋 انسخ برومبت الكتابة الاحترافية</button>
+  <textarea id="pasteStory" rows="6" placeholder="الصق هنا ردّ المحادثة (JSON) أو أي قصة جاهزة، وسيقسمها الموقع مشاهد تلقائياً…"></textarea>
+  <button class="btn" id="btnPaste" style="width:100%">✂️ استوردها مشاهد وافتحها</button>
  </details>
 </section>
 
@@ -599,6 +618,11 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
      <button class="btn danger sm hidden" id="btnDelCustomMusic">🗑️ حذف المقطع</button>
     </div>
     <p class="note" id="customMusicState">لا يوجد مقطع مرفوع حالياً؛ يُستخدم المولّد السينمائي الذكي.</p>
+    <div class="row">
+     <label class="btn alt sm" style="cursor:pointer">⬆ ارفع مؤثراً حقيقياً للمؤثر المختار في مختبر الأصوات تحت<input id="customSfxFile" type="file" accept="audio/*" class="hidden"></label>
+     <button class="btn danger sm hidden" id="btnDelCustomSfx">🗑️ حذف مؤثره الحقيقي</button>
+    </div>
+    <p class="note" id="customSfxState">تقدر ترفع صوتاً حقيقياً (طرق باب، رنين هاتف…) لأي مؤثر، فيُستخدم بدل الصوت المولّد في المعاينة والتنزيل. حقوق الملف مسؤوليتك.</p>
    </div>
 
    <div style="border-top:1px solid var(--border);margin-top:12px;padding-top:10px">
@@ -702,6 +726,7 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
    </div>
    <div class="row" style="margin-top:6px">
     <button class="btn alt sm" id="btnExportSrt">💬 تنزيل ملف الترجمة (SRT)</button>
+    <button class="btn alt sm" id="btnExportZip">📦 حزمة المونتاج (ZIP)</button>
    </div>
    <p class="note" id="dlMsg">يُركّب الفيديو داخل متصفحك مع منع إطفاء الشاشة تلقائياً (Wake Lock).</p>
   </div>
@@ -1274,7 +1299,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v2.2 Story & Visuals Pro — 2026-12-27";
+const APP_VERSION="v2.3 — مخطط تفاعلي وجسر كتابة وحزمة مونتاج — 2026-12-27";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -1286,8 +1311,8 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    هو آخر commit معروف وقت تحرير هذه النسخة، وBUILD_DATE وقت تحريرها؛
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
-const BUILD_COMMIT="6a374327db9fc3fc888caeabd232014d9629ebce";
-const BUILD_DATE="2026-12-27T16:36:00Z";
+const BUILD_COMMIT="e3b984231162b6a89f22e8c34cc94031b326696b";
+const BUILD_DATE="2026-12-27T17:27:01Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 function refFromPath(path){const p=String(path||"").split("/").filter(Boolean);return p.length>=3?p[2]:""}
@@ -4228,7 +4253,11 @@ function scheduleSceneAudio(chain,scene,idx,total,at,dur,buf,reg,customMusicBuf,
  const m=sceneMood(scene,idx,total),ambType=sceneAmbience(scene,m.mood);
  const seed=1000+idx*131+m.mood.length*17;
  let music=null,amb=null;const cues=sceneCues(scene);
- if(audioMix.fx.on)for(const c of cues)playCue(ctx,chain.fx,c.type,at+dur*c.frac,reg);
+ if(audioMix.fx.on)for(const c of cues){const cb=customSfxBuffers[c.type];
+  if(cb){try{const src=ctx.createBufferSource();src.buffer=cb;
+   const g=ctx.createGain();g.gain.value=.9;src.connect(g);g.connect(chain.fx);
+   src.start(at+dur*c.frac);if(reg)reg.push(src)}catch(_){playCue(ctx,chain.fx,c.type,at+dur*c.frac,reg)}}
+  else playCue(ctx,chain.fx,c.type,at+dur*c.frac,reg)}
  if(audioMix.music.on){
   if(customMusicBuf)music=scheduleCustomMusic(ctx,chain.music,customMusicBuf,at,dur,last,reg,musicOffset||0);
   else music=scheduleMusic(ctx,chain.music,m.mood,m.intensity,at,dur,last,reg,seed)}
@@ -6042,7 +6071,9 @@ async function aiStory(idea,n,invent,onProgress,session,resume){n=[3,5,12].inclu
   " عدد عناصر scenes يجب أن يكون "+n+" بالضبط.",.72,onProgress,session);
  outline=outlineRes.data;outlineEngine=outlineRes.engine;
  if(!outline||!Array.isArray(outline.scenes)||!outline.scenes.length)throw{kind:"invalid",msg:"رجع مخطط قصة غير صالح (لا مشاهد فيه)."};
- keepPartial("outline")}
+ keepPartial("outline");
+ if(blueprintReviewEnabled()){say("المخطط جاهز 📋 راجعه وعدّله تحت ثم اضغط «اعتمد المخطط واكتب المشاهد»…");
+  outline=await reviewBlueprint(outline,session);keepPartial("outline")}}
  /* stage 2: cinematic narration text */
  if(draft)say("المخطط ونص المشاهد جاهزان من المحاولة السابقة، أكمل من التدقيق المنطقي بدون إعادة ما نجح…");
  else{say("المرحلة 2 من 5: أكتب نص المشاهد بأسلوب سينمائي حي وحوارات قصيرة…");
@@ -6215,6 +6246,10 @@ $("ideaChips").innerHTML=IDEA_BANK.slice(0,8).map((x,i)=>'<button class="btn alt
 window.useIdea=async i=>{const idea=IDEA_BANK[i];const n=parseInt($("sceneCount").value,10);
  await runWriteFlow({idea:idea,n:n,invent:false,startMsg:"أكتب القصة من الفكرة المختارة…"},null)};
 function splitPasted(text){const clean=text.replace(/\r/g,"").trim();
+ if(/(?:^|\n)\s*المشهد\s+\d+/m.test(clean)){
+  const parts=clean.split(/(?:^|\n)\s*المشهد\s+\d+\s*[:\-–—.]*\s*/m).map(x=>x.trim()).filter(x=>x.length>10);
+  if(parts.length>=2)return parts.slice(0,20).map(t=>({narration:t.replace(/\s+/g," "),tts:t.replace(/\s+/g," "),
+   visual:"مشهد غموض عائلي واقعي مطابق للنص، بيت عربي قديم، إضاءة دافئة",prompt:""}))}
  const sentences=clean.split(/(?<=[.!؟…])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>2);
  const scenes=[];let cur="";
  for(const s of sentences){if((cur+" "+s).split(/\s+/).length>55&&cur){scenes.push(cur);cur=s}else cur=cur?cur+" "+s:s}
@@ -6223,7 +6258,9 @@ function splitPasted(text){const clean=text.replace(/\r/g,"").trim();
   prompt:"Detailed photorealistic film still matching the narration exactly inside the same old Arab stone house: the people named in the text performing precisely the action of this moment with readable hands and body language, mother in a deep navy hijab, daughter in a burgundy hijab, expressions and gaze matching the emotion of the text and directed at each other or the key object, never at the camera; key object in sharp foreground focus, stone walls, arched windows, dark walnut doors and the same furniture behind them, soft natural light, neutral white balance, true-to-life colors, three-quarter camera angle, no text, no watermark"}))}
 $("btnPaste").onclick=async()=>{const text=$("pasteStory").value.trim();
  if(text.length<80){alert("الصق قصة أطول قليلاً ليقسمها الموقع مشاهد.");return}
- const lines=text.split("\n").map(s=>s.trim()).filter(Boolean);
+ const imported=parseBridgeStory(text);
+ if(imported){await saveStory(imported,imported.idea);showToast("استُوردت القصة عبر الجسر الاحترافي ✅");return}
+ const lines=text.split("\n").map(x=>x.trim()).filter(Boolean);
  const title=lines[0].length<=60?lines[0]:"قصة ملصوقة";
  const body=title===lines[0]?lines.slice(1).join("\n"):text;
  await saveStory({title,idea:"قصة جاهزة لصقها حسن",consistency:"Arab family in an old stone house; mother in a deep navy hijab and modest abaya; daughter in a burgundy hijab",
@@ -6235,6 +6272,185 @@ $("btnBundle").onclick=()=>{if(!current)return; const pk=publishPack(current);co
   scenes:current.scenes.length,createdAt:new Date().toISOString()});
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:"application/json"}));
  a.download=slug+"-publish-bundle.json";a.click();setTimeout(()=>revokeUrl(a.href),4000)};
+
+/* ===== إضافات v2.3 المدموجة من v3 بأمان (إضافية فقط، لا تحذف شيئاً) ===== */
+/* 1) المخطط التفاعلي: مراجعة اختيارية بعد المرحلة 1، مغلقة افتراضياً
+   فلا يتغير مسار الكتابة المعتاد إلا إذا فعّلها حسن بنفسه. */
+function blueprintReviewEnabled(){try{const c=$("blueprintReview");return!!(c&&c.checked)}catch(_){return false}}
+let blueprintResolver=null;
+function reviewBlueprint(outline,session){
+ return new Promise((resolve,reject)=>{
+  const card=$("blueprintCard");if(!card){resolve(outline);return}
+  $("bpTitle").value=outline.title||"";$("bpIdea").value=outline.idea||"";
+  $("bpSecret").value=outline.secret||"";$("bpReveal").value=outline.reveal||"";
+  $("bpEnding").value=outline.ending||"";
+  $("bpCharacters").value=(Array.isArray(outline.characters)?outline.characters:[])
+   .map(c=>[c.name||"",c.age||"",c.relation||"",c.look||""].join(" | ")).join("\n");
+  $("bpBeats").value=(outline.scenes||[]).map(x=>String(x.beat||x||"")).join("\n");
+  card.classList.remove("hidden");
+  try{card.scrollIntoView({behavior:"smooth",block:"start"})}catch(_){}
+  blueprintResolver={resolve,reject,outline,session};
+  const watch=setInterval(()=>{if(session&&session.cancelled){clearInterval(watch);
+   if(blueprintResolver){blueprintResolver=null;
+    try{$("blueprintCard").classList.add("hidden")}catch(_){}
+    reject(cancelledError())}}
+   else if(!blueprintResolver)clearInterval(watch)},400);
+ })}
+try{$("btnBpApprove").onclick=()=>{if(!blueprintResolver)return;
+ const{resolve,outline}=blueprintResolver;blueprintResolver=null;
+ outline.title=$("bpTitle").value.trim()||outline.title;
+ outline.idea=$("bpIdea").value.trim()||outline.idea;
+ outline.secret=$("bpSecret").value.trim();outline.reveal=$("bpReveal").value.trim();
+ outline.ending=$("bpEnding").value.trim();
+ const chars=$("bpCharacters").value.split("\n").map(x=>x.trim()).filter(Boolean).map(line=>{
+  const parts=line.split("|").map(x=>x.trim());
+  return{name:parts[0]||"",age:parseInt(parts[1],10)||0,relation:parts[2]||"",look:parts[3]||""}});
+ if(chars.length)outline.characters=chars;
+ const beats=$("bpBeats").value.split("\n").map(x=>x.trim()).filter(Boolean);
+ if(beats.length===outline.scenes.length)
+  outline.scenes=outline.scenes.map((x,i)=>Object.assign({},x,{beat:beats[i]}));
+ $("blueprintCard").classList.add("hidden");resolve(outline)}}catch(_){}
+try{$("btnBpCancel").onclick=()=>{if(!blueprintResolver)return;
+ const{reject}=blueprintResolver;blueprintResolver=null;
+ $("blueprintCard").classList.add("hidden");
+ reject({kind:"cancelled",msg:"ألغيت الكتابة عند مراجعة المخطط، ولم يُحفظ شيء جديد."})}}catch(_){}
+/* 2) جسر الكتابة الاحترافية: برومبت جاهز للنسخ + استيراد JSON */
+function buildMasterChatPrompt(idea,n){
+ return "اكتب لي قصة غموض عائلي واقعي مؤثرة جداً بالعربية الفصحى السلسة القريبة من القلب، من "+n+" مشهداً بالضبط"+
+ (idea?" حول الفكرة التالية: «"+idea+"»":" بفكرة جديدة تماماً ومؤثرة")+".\n\nالشروط الصارمة:\n"+
+ "- أسلوب سينمائي حي بحوارات قصيرة وتفاصيل ملموسة (يد ترتجف، صمت، كوب شاي، نظرة) — ممنوع «هل تعلم» و«العبرة واضحة» وأسئلة المذيع للمشاهد.\n"+
+ "- شجرة عائلة من 3 إلى 4 شخصيات فقط بدون أي تناقض في العلاقات أو الضمائر، وكل شخصية مؤثرة تُقدَّم باسمها وعلاقتها من البداية.\n"+
+ "- كل النساء محجبات بحجاب ساتر كامل وملابس واسعة طويلة، ولكل امرأة لون حجاب ثابت.\n"+
+ "- السر إنساني دافئ ومفاجئ، بلا رعب ولا عظام ولا دماء ولا أي سر يفضح أو يجرح الشرف، وكل عنصر يُفتتح يُستعمل ويُحل قبل النهاية.\n"+
+ "- كل مشهد 45 إلى 60 كلمة، وينتهي بجملة عربية تامة منقّطة، والمشهد الأخير خاتمة دافئة محسومة.\n"+
+ "- أعد النتيجة بصيغة JSON صالحة فقط داخل بلوك كود حتى أستوردها مباشرة في استوديو القصص:\n\n"+
+ "```json\n{\n  \"title\": \"عنوان جذاب\",\n  \"idea\": \"الفكرة في جملة\",\n  \"hook\": \"الجملة الأولى\",\n  \"thumbText\": \"3-5 كلمات للمصغرة\",\n  \"consistency\": \"ENGLISH fixed description of the 3-4 characters (ages, clothes, fixed hijab color for every woman) and one consistent Arab stone family home\",\n  \"characters\": [\n    {\"name\": \"الاسم\", \"age\": 55, \"relation\": \"صلته بالراوي\", \"look\": \"الوصف الثابت ولون الحجاب\"}\n  ],\n  \"scenes\": [\n    {\n      \"narration\": \"نص المشهد العربي بدون تشكيل (45-60 كلمة)\",\n      \"tts\": \"نفس النص مشكّلاً بالكامل للراوي الصوتي\",\n      \"visual\": \"وصف عربي واضح للصورة (الشخصيات والمكان والعنصر)\",\n      \"prompt\": \"Concise English cinematic action description for this exact scene\"\n    }\n  ]\n}\n```"}
+try{$("btnCopyMasterPrompt").onclick=async()=>{
+ const idea=($("idea")&&$("idea").value.trim())||"";
+ const n=parseInt(($("sceneCount")&&$("sceneCount").value)||"12",10)||12;
+ const txt=buildMasterChatPrompt(idea,n);
+ try{await navigator.clipboard.writeText(txt);
+  showToast("نُسخ البرومبت ✅ الصقه في محادثة Gemini أو ChatGPT أو DeepSeek ثم الصق ردّهم هنا")}
+ catch(_){$("pasteStory").value=txt;$("pasteStory").select();
+  showToast("تعذّر النسخ التلقائي؛ البرومبت في الخانة تحت، انسخه يدوياً")}}}catch(_){}
+function parseBridgeStory(raw){
+ const txt=String(raw||"").trim();
+ if(!txt.includes("{")||!txt.includes("scenes"))return null;
+ let obj=null;try{obj=parseJsonLoose(txt)}catch(_){return null}
+ if(!obj||!Array.isArray(obj.scenes))return null;
+ const scenes=obj.scenes.map(x=>({narration:String((x&&x.narration)||"").trim(),
+  tts:String((x&&x.tts)||(x&&x.narration)||"").trim(),
+  visual:String((x&&x.visual)||"").trim(),prompt:String((x&&x.prompt)||"").trim()}))
+  .filter(x=>x.narration);
+ if(scenes.length<2)return null;
+ return{title:String(obj.title||"قصة مستوردة عبر الجسر").trim(),
+  idea:String(obj.idea||"قصة مستوردة عبر الجسر الاحترافي").trim(),
+  hook:String(obj.hook||"").trim(),thumbText:String(obj.thumbText||"").trim(),
+  nextTeaser:String(obj.nextTeaser||"").trim(),
+  consistency:String(obj.consistency||"Arab family in a traditional stone house; every woman wears a fully covering fixed-color hijab and modest loose long clothing").trim(),
+  characters:Array.isArray(obj.characters)?obj.characters.slice(0,4):[],
+  targetScenes:scenes.length,scenes:scenes}}
+/* 3) مؤثرات حقيقية مرفوعة: تُحفظ على الجهاز وتُستخدم بدل المولّدة */
+let customSfxBuffers={};
+async function refreshCustomSfxBuffers(){
+ try{const ctx=fxAudioCtx();
+  for(const d of FX_DEFS){try{const m=await getMedia("global:customSfx:"+d.type);
+   if(m&&m.blob)customSfxBuffers[d.type]=await ctx.decodeAudioData(await blobArrayBuffer(m.blob));
+   else delete customSfxBuffers[d.type]}catch(_){}}
+  renderCustomSfxUi()}catch(_){}}
+function renderCustomSfxUi(){
+ try{const sel=$("fxTestSelect"),st=$("customSfxState"),del=$("btnDelCustomSfx");
+  if(!sel||!st)return;const type=sel.value;
+  const has=!!customSfxBuffers[type];
+  const label=(FX_DEFS.find(d=>d.type===type)||{}).label||type;
+  st.textContent=has?("🎧 المؤثر «"+label+"» له صوت حقيقي مرفوع ومفعّل ✅ يُستخدم في المعاينة والتنزيل بدل المولّد.")
+   :("المؤثر المختار «"+label+"» يستخدم الصوت المولّد. ارفع ملفاً حقيقياً له إن حبيت.");
+  if(del)del.classList.toggle("hidden",!has)}catch(_){}}
+try{const fxSel=$("fxTestSelect");if(fxSel)fxSel.addEventListener("change",renderCustomSfxUi);
+ const inp=$("customSfxFile");
+ if(inp)inp.onchange=async()=>{const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+  const type=$("fxTestSelect").value;
+  await putMedia({id:"global:customSfx:"+type,blob:f,name:f.name,at:Date.now()});
+  await refreshCustomSfxBuffers();
+  showToast("رُفع المؤثر الحقيقي وفُعّل ✅")};
+ const del=$("btnDelCustomSfx");
+ if(del)del.onclick=async()=>{const type=$("fxTestSelect").value;
+  await delMedia("global:customSfx:"+type);delete customSfxBuffers[type];
+  renderCustomSfxUi();showToast("حُذف المؤثر الحقيقي وعاد المولّد ✅")};
+ setTimeout(refreshCustomSfxBuffers,1500)}catch(_){}
+/* 4) حزمة مونتاج ZIP (Store + CRC32) داخل المتصفح: صور + أصوات + SRT + نص + حزمة نشر */
+const ZIP_CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;
+ for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function zipCrc32(bytes){let c=0xFFFFFFFF;
+ for(let i=0;i<bytes.length;i++)c=ZIP_CRC_TABLE[(c^bytes[i])&0xFF]^(c>>>8);
+ return (c^0xFFFFFFFF)>>>0}
+async function buildZipBlob(entries){
+ const enc=new TextEncoder(),localParts=[],centralParts=[];let offset=0;
+ for(const e of entries){
+  const nameBytes=enc.encode(e.name);
+  const data=e.blob?new Uint8Array(await blobArrayBuffer(e.blob)):enc.encode(String(e.text||""));
+  const crc=zipCrc32(data);
+  const lh=new DataView(new ArrayBuffer(30));
+  lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);
+  lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);
+  lh.setUint16(26,nameBytes.length,true);
+  localParts.push(new Uint8Array(lh.buffer),nameBytes,data);
+  const ch=new DataView(new ArrayBuffer(46));
+  ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);
+  ch.setUint16(8,0x0800,true);ch.setUint32(16,crc,true);
+  ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);
+  ch.setUint16(28,nameBytes.length,true);ch.setUint32(42,offset,true);
+  centralParts.push(new Uint8Array(ch.buffer),nameBytes);
+  offset+=30+nameBytes.length+data.length;await yieldMain()}
+ const centralSize=centralParts.reduce((a,x)=>a+x.length,0);
+ const eocd=new DataView(new ArrayBuffer(22));
+ eocd.setUint32(0,0x06054b50,true);eocd.setUint16(8,entries.length,true);
+ eocd.setUint16(10,entries.length,true);eocd.setUint32(12,centralSize,true);
+ eocd.setUint32(16,offset,true);
+ return new Blob([...localParts,...centralParts,new Uint8Array(eocd.buffer)],{type:"application/zip"})}
+try{$("btnExportZip").onclick=async()=>{if(!current)return;
+ const btn=$("btnExportZip");btn.disabled=true;
+ try{showToast("جارٍ بناء حزمة المونتاج ZIP…");
+  const p=current,entries=[];
+  const storyTxt=sanitizeSecrets(p.title||"")+"\n\n"+p.scenes.map((x,i)=>
+   "المشهد "+(i+1)+"\n"+String(x.narration||"")).join("\n\n");
+  entries.push({name:"story.txt",text:storyTxt});
+  const pk=publishPack(p);
+  entries.push({name:"publish.txt",text:sanitizeSecrets(
+   pk.title+"\n\n"+(pk.desc||"")+"\n\n"+(pk.tags||""))});
+  entries.push({name:"project.json",text:JSON.stringify(cleanForExport(
+   {title:p.title,idea:p.idea,hook:p.hook||"",thumbText:p.thumbText||"",
+    consistency:p.consistency||"",characters:p.characters||[],
+    scenes:p.scenes.map(x=>({narration:x.narration,visual:x.visual||"",prompt:x.prompt||""}))}),null,2)});
+  let decodeCtx=null;
+  try{decodeCtx=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000)}
+  catch(_){decodeCtx=fxAudioCtx()}
+  let cursor=TITLE_CARD_SEC,idx=1;const srtLines=[];
+  for(let i=0;i<p.scenes.length;i++){
+   for(let sh=0;sh<3;sh++){const m=await getMedia(p.id+":img:"+i+":"+sh);
+    if(m&&m.blob)entries.push({name:"images/scene-"+String(i+1).padStart(2,"0")+"-shot-"+(sh+1)+".jpg",blob:m.blob})}
+   const am=await getMedia(p.id+":aud:"+i);
+   let dur=18,sr={start:0,end:18};
+   if(am&&am.blob){entries.push({name:"audio/scene-"+String(i+1).padStart(2,"0")+".wav",blob:am.blob});
+    try{const buf=await decodeCtx.decodeAudioData(await blobArrayBuffer(am.blob));
+     dur=buf.duration;sr=speechRange(buf)}catch(_){}}
+   const ph=phrases(cleanTts(p.scenes[i].narration||""));
+   const wts=ph.map(x=>x.length+2+punctWeight(x));const tw=wts.reduce((a,b)=>a+b,0)||1;
+   const span=Math.max(.5,sr.end-sr.start);let t=cursor+sr.start;
+   for(let k=0;k<ph.length;k++){const d=span*(wts[k]/tw);
+    srtLines.push(String(idx++)+"\n"+srtTime(t)+" --> "+srtTime(t+d)+"\n"+ph[k]+"\n");t+=d}
+   cursor+=dur;await yieldMain()}
+  entries.push({name:"subtitles.srt",text:srtLines.join("\n")});
+  const cm=await getMedia("global:customMusic");
+  if(cm&&cm.blob)entries.push({name:"music/custom-music",blob:cm.blob});
+  const blob=await buildZipBlob(entries);
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=sanitizeSecrets(p.title||"project").replace(/[\\/:*?"<>|]/g,"")+"-montage-pack.zip";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>revokeUrl(a.href),4000);
+  showToast("نزلت حزمة المونتاج ZIP ✅ ("+(blob.size/1048576).toFixed(1)+" MB) — صور وأصوات وترجمة ونص، جاهزة لـ CapCut")}
+ catch(e){showToast("تعذّر بناء حزمة ZIP: "+errText(e,"خطأ غير معروف"))}
+ finally{btn.disabled=false}}}catch(_){}
 /* ---------- init ---------- */
 (async()=>{try{try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(_){}
  await seedIfNeeded();await renderHome();renderBackupReminder();

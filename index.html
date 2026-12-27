@@ -429,6 +429,11 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
     <span class="p-name">ريلز / شورتس درامي</span>
     <span class="p-meta">5 مشاهد • ~50 ثانية • 9:16</span>
    </button>
+   <button type="button" class="preset-card" data-scenes="4">
+    <span class="p-ico">🧪</span>
+    <span class="p-name">تجريبية دقيقة واحدة</span>
+    <span class="p-meta">4 مشاهد قصيرة • ~دقيقة • جرّب قبل الطويلة</span>
+   </button>
    <button type="button" class="preset-card" data-scenes="3">
     <span class="p-ico">🌙</span>
     <span class="p-name">حكاية مكثفة سريعة</span>
@@ -441,6 +446,7 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
     <select id="sceneCount">
      <option value="12" selected>12 مشهداً (قصة يوتيوب كاملة ~4 دقائق)</option>
      <option value="5">5 مشاهد (ريلز/شورتس درامي ~50 ثانية)</option>
+     <option value="4">4 مشاهد (تجريبية دقيقة واحدة — جرّب قبل الطويلة)</option>
      <option value="3">3 مشاهد (ريلز مكثف سريع ~25 ثانية)</option>
     </select>
    </div>
@@ -1359,7 +1365,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v3.0 — برومبت إنجليزي لكل مشهد وصور تتغير وانتقالات نظيفة — 2026-12-27";
+const APP_VERSION="v3.1 — قصة تجريبية دقيقة واحدة — 2026-12-27";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -1371,8 +1377,8 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    هو آخر commit معروف وقت تحرير هذه النسخة، وBUILD_DATE وقت تحريرها؛
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
-const BUILD_COMMIT="dba5c320df5f73be8f6a676e4b07fd79fcfbabf5";
-const BUILD_DATE="2026-12-27T18:55:00Z";
+const BUILD_COMMIT="01fa5eda5879a6f75594ca39b65ffd9842ab6d5c";
+const BUILD_DATE="2026-12-27T19:00:00Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 let UPDATE_DEFER_POLL_MS=4000;
@@ -3014,7 +3020,7 @@ try{$("btnPendingWriteDismiss").onclick=()=>{
  clearWritePartial();lastFailedWrite=null;renderPendingWriteBanner();renderRetryWrite();
  try{$("createMsg").textContent=""}catch(_){}}}catch(_){}
 async function runWriteFlow(req,resume){
- req.n=[3,5,12].includes(Number(req.n))?Number(req.n):REQUIRED_SCENES;
+ req.n=[3,4,5,12].includes(Number(req.n))?Number(req.n):REQUIRED_SCENES;
  const session=beginWriting();if(!session)return;
  let snapshot=null;try{snapshot=localStorage.getItem("pendingWrite")}catch(_){}
  const effectiveResume=partialMatches(resume,req)?resume:null;
@@ -4262,7 +4268,7 @@ function sceneEndingProblem(text,isLast){
   return"آخر جملة في المشهد عبارة ناقصة بلا جملة تامة: «"+lastSeg.slice(0,60)+"»";
  return null}
 function localStoryCheck(scenes,extraText,expectedCount){
- const reqN=[3,5,12].includes(Number(expectedCount))?Number(expectedCount):REQUIRED_SCENES;
+ const reqN=[3,4,5,12].includes(Number(expectedCount))?Number(expectedCount):REQUIRED_SCENES;
  const list=Array.isArray(scenes)?scenes:[];
  const issues=[];
  if(list.length!==reqN)issues.push({scene:0,type:"عدد المشاهد",
@@ -6542,7 +6548,7 @@ async function generateSceneVisuals(p,scenes,onProgress,session,manual){
  const holder=out.map((v,i)=>({narration:scenes[i]&&scenes[i].narration,visual:v.visual,prompt:v.prompt}));
  repairSceneVisuals(holder,p);
  return holder.map(v=>({visual:v.visual,prompt:v.prompt}))}
-async function aiStory(idea,n,invent,onProgress,session,resume){n=[3,5,12].includes(Number(n))?Number(n):REQUIRED_SCENES;const minLen=Math.min(6,Math.max(2,n));const avoid=usedIdeas().slice(-20).map(x=>sanitizeSecrets(x)).join("؛ ");
+async function aiStory(idea,n,invent,onProgress,session,resume){n=[3,4,5,12].includes(Number(n))?Number(n):REQUIRED_SCENES;const minLen=Math.min(6,Math.max(2,n));const avoid=usedIdeas().slice(-20).map(x=>sanitizeSecrets(x)).join("؛ ");
  const say=m=>{throwIfCancelled(session);if(onProgress)onProgress(m,"stage")};
  const mode=invent?"invent":"idea";
  const partial=(resume&&resume.mode===mode&&String(resume.idea||"")===String(idea||"")&&resume.n===n)?resume:null;

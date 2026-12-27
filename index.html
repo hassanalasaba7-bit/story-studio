@@ -434,7 +434,7 @@ const keys={get agnesList(){return keyList("agnes")},get geminiList(){return key
 let lastKeyNote="";const exhaustedKeys=new Set();
 function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="2026-12-27 — عرض القصة كاملة ووصف صور مفصل بالإنجليزية";
+const APP_VERSION="2026-12-27 — كتابة قصص بمراحل: مخطط ثم نص ثم مراجعة";
 let fxOn=true;try{fxOn=localStorage.getItem("fxOn")!=="0"}catch(_){}
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 try{$("btnForceUpdate").onclick=()=>{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}}catch(_){}
@@ -727,15 +727,9 @@ function localStory(idea,n){const beats=[
 $("btnCreate").onclick=async()=>{const idea=$("idea").value.trim();const n=parseInt($("sceneCount").value,10);
  if(!idea){alert("اكتب فكرة القصة أولاً.");return}
  $("btnCreate").disabled=true;let story=null;
- if(keys.agnes){$("createMsg").textContent="جارٍ كتابة القصة بالذكاء الاصطناعي المجاني…";
-  try{const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:.8,max_tokens:14000,messages:[
-   {role:"system",content:"أنت كاتب قصص غموض عائلي واقعي بالعربية. أعد JSON فقط بدون أي شرح."},
-   {role:"user",content:"اكتب قصة غموض عائلي واقعي من "+n+" مشهداً حول: "+idea+
-    ". البنية: أول مشهد خطّاف يطرح السر والسؤال في أول جملة بدون مقدمات، وكل مشهد ينتهي بسؤال مفتوح أو كشف صغير يشد للمشهد التالي، وتصعيد حتى كشف كبير في الثلث الأخير ونهاية مفاجئة مؤثرة مع عبرة. كل النساء محجبات. وصف الصورة visual مفصل و prompt إنجليزي مفصل 90-140 كلمة لكل مشهد يطابق نص المشهد حرفياً، لا وصف عام قصير. أعد JSON بهذا الشكل فقط: "+
-    '{"title":"عنوان فضولي لا يكشف النهاية","hook":"جملة الخطاف الأولى","thumbText":"نص مصغرة 3-5 كلمات لا يكرر العنوان","nextTeaser":"تشويق سطر واحد لحلقة قادمة مختلفة","consistency":"وصف إنجليزي ثابت للشخصيات والمكان مع لون حجاب ثابت لكل امرأة","scenes":[{"narration":"نص راوٍ عربي 40-60 كلمة","tts":"النص نفسه مشكّلاً بالكامل لصحة النطق","visual":"وصف عربي مفصل للصورة 30-50 كلمة: من في الصورة، ماذا يفعل كل واحد بيده وجسده الآن، تعبير الوجه واتجاه النظر، العنصر الأساسي ومكانه، الغرفة والأثاث والإضاءة وزاوية الكاميرا","prompt":"DETAILED English image prompt, 90-140 words, describing exactly this scene and nothing generic: who is in frame with faces, ages, clothes and hijab colors; precisely what each person is doing with hands and body at this moment; facial expression and gaze direction; the key object from the narration and its exact placement in foreground; the specific room, furniture and lighting; camera angle, shot size and distance; photorealistic natural colors"}]}'}]});
-   const txt=d.choices[0].message.content;story=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1));
-   if(!story.scenes||!story.scenes.length)throw new Error("bad");
-  }catch(e){$("createMsg").textContent="تعذّرت الكتابة بالذكاء الاصطناعي ("+(e.msg||"خطأ")+"). استُخدم القالب المحلي، عدّله بنفسك."}}
+ if(keys.gemini||keys.agnes){
+  try{story=await aiStory(idea,n,false,m=>{$("createMsg").textContent=m})}
+  catch(e){$("createMsg").textContent="تعذّرت الكتابة بالذكاء الاصطناعي ("+(e.msg||"خطأ")+"). استُخدم القالب المحلي، عدّله بنفسك."}}
  if(!story)story=localStory(idea,n);
  const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:story.title||"قصة جديدة",idea,consistency:story.consistency||"",
   scenes:story.scenes.slice(0,20),hook:story.hook||"",thumbText:story.thumbText||"",nextTeaser:story.nextTeaser||"",publish:null,created:Date.now(),waiting:""};
@@ -1274,23 +1268,98 @@ function usedIdeas(){try{return JSON.parse(localStorage.getItem("usedIdeas")||"[
 function markIdea(x){const u=usedIdeas();if(x&&!u.includes(x)){u.push(x);localStorage.setItem("usedIdeas",JSON.stringify(u.slice(-60)))}}
 function pickIdea(){const u=usedIdeas();const fresh=IDEA_BANK.filter(x=>!u.includes(x));
  const pool=fresh.length?fresh:IDEA_BANK;return pool[Math.floor(Math.random()*pool.length)]}
-async function aiStory(idea,n,invent){const avoid=usedIdeas().slice(-20).join("؛ ");
- const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:.9,max_tokens:14000,messages:[
-  {role:"system",content:"أنت كاتب قصص غموض عائلي واقعي بالعربية. أعد JSON فقط بدون أي شرح."},
-  {role:"user",content:(invent?"اخترع فكرة غموض عائلي واقعي جديدة تماماً (سرّ داخل بيت عائلة عربية) واكتب":"اكتب")+
-   " قصة من "+n+" مشهداً"+(invent?"": " حول: "+idea)+
-   ". البنية: أول مشهد خطّاف يطرح السر والسؤال في أول جملة بدون مقدمات، وكل مشهد ينتهي بسؤال مفتوح أو كشف صغير يشد للمشهد التالي، وتصعيد حتى كشف كبير في الثلث الأخير ونهاية مفاجئة مؤثرة مع عبرة. كل النساء محجبات بحجاب ساتر. وصف الصورة visual مفصل و prompt إنجليزي مفصل 90-140 كلمة لكل مشهد يطابق نص المشهد حرفياً، لا وصف عام قصير. لا تكرر هذه الأفكار السابقة: "+avoid+
-   ". أعد JSON بهذا الشكل فقط: "+
-   '{"title":"عنوان فضولي لا يكشف النهاية","idea":"الفكرة في جملة","hook":"جملة الخطاف الأولى","thumbText":"نص مصغرة 3-5 كلمات لا يكرر العنوان","nextTeaser":"تشويق سطر واحد لحلقة قادمة مختلفة","consistency":"وصف إنجليزي ثابت للشخصيات والمكان مع لون حجاب ثابت لكل امرأة","scenes":[{"narration":"نص راوٍ عربي 40-60 كلمة","tts":"النص نفسه مشكّلاً بالكامل لصحة النطق","visual":"وصف عربي مفصل للصورة 30-50 كلمة: من في الصورة، ماذا يفعل كل واحد بيده وجسده الآن، تعبير الوجه واتجاه النظر، العنصر الأساسي ومكانه، الغرفة والأثاث والإضاءة وزاوية الكاميرا","prompt":"DETAILED English image prompt, 90-140 words, describing exactly this scene and nothing generic: who is in frame with faces, ages, clothes and hijab colors; precisely what each person is doing with hands and body at this moment; facial expression and gaze direction; the key object from the narration and its exact placement in foreground; the specific room, furniture and lighting; camera angle, shot size and distance; photorealistic natural colors"}]}'}]});
- const txt=d.choices[0].message.content;const story=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1));
- if(!story.scenes||!story.scenes.length)throw new Error("bad");return story}
+/* ---------- story writing in stages (Gemini text first, Agnes fallback) ----------
+   Verified 2026-12-27 in Google's official Gemini API pricing docs
+   (ai.google.dev/gemini-api/docs/pricing): gemini-3.8-flash input and output
+   are "Free of charge" on the Free tier, same key as the TTS voice. Free-tier
+   rate limits are shown per project in AI Studio (reported ~20 requests/day
+   for this model), so writing uses only 4 small requests per story.
+   Why stages: one giant request (story + full diacritics + Arabic visual +
+   90-140 word English prompt x12) on a small model at temperature .9 produced
+   broken Arabic and logic. Now: outline -> narration only -> editor review ->
+   diacritics only. Image visual/prompt are NOT written here at all; the
+   detailed image prompt is built at production time from the narration. */
+const exhaustedTextKeys=new Set();
+function parseJsonLoose(txt){const t=String(txt||"");const a=t.indexOf("{"),b=t.lastIndexOf("}");
+ if(a<0||b<=a)throw new Error("bad json");return JSON.parse(t.slice(a,b+1))}
+async function geminiText(prompt,temperature){const list=keys.geminiList;let lastErr=null;
+ for(let k=0;k<list.length;k++){if(exhaustedTextKeys.has(k))continue;
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+   {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":list[k]},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],
+     generationConfig:{temperature:temperature,maxOutputTokens:8192,responseMimeType:"application/json"}})});
+  if(r.ok){const d=await r.json();
+   const parts=(((d.candidates||[])[0]||{}).content||{}).parts||[];
+   const txt=parts.map(x=>x.text||"").join("");
+   if(!txt)throw{kind:"other",msg:"لم يرجع نص من Gemini."};return txt}
+  lastErr=apiError(r.status,"Gemini");
+  if(lastErr.kind!=="quota")throw lastErr;exhaustedTextKeys.add(k)}
+ throw lastErr||apiError(429,"Gemini")}
+async function llmJson(prompt,temperature,onProgress){
+ if(keys.geminiList.length){try{return parseJsonLoose(await geminiText(prompt,temperature))}
+  catch(e){if(onProgress)onProgress("تعذّرت كتابة Gemini ("+(e.msg||"خطأ")+")، أكمل الكتابة بـ Agnes…")}}
+ if(!keys.agnesList.length)throw{kind:"key",msg:"لا مفتاح كتابة متاحاً."};
+ const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:temperature,max_tokens:6000,messages:[
+  {role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},
+  {role:"user",content:prompt}]});
+ return parseJsonLoose(d.choices[0].message.content)}
+const STORY_RULES="قواعد ثابتة لا تُكسر أبداً: غموض عائلي واقعي داخل بيت عائلة عربية، سرّ إنساني مؤثر لا خارق. ممنوع منعاً باتاً: الرعب، العظام، الجثث، الرفات، الدماء، الأشباح، الجن، القتل، الانتحار، العنف. كل النساء محجبات بحجاب ساتر وملابس محتشمة. أسماء الشخصيات ثابتة لا تتغير ولا تتبدل العلاقات (أبي يبقى أبي، لا يصير والدها). كل عنصر أو سؤال يُذكر في القصة يجب أن يُحسم ويُجاب عنه قبل النهاية، لا دفتر مقفل يبقى مقفلاً ولا عنصر بلا دور. النهاية واضحة مفهومة تجيب عن السر كاملاً وفيها عبرة إنسانية، لا نهاية شعرية غامضة. أول جملة في القصة خطّاف يطرح السر والسؤال فوراً بلا مقدمات ولا وصف أثاث.";
+function stripTashkeel(t){return String(t||"").replace(/[ً-ٰٟ]/g,"").replace(/\s+/g," ").trim()}
+async function aiStory(idea,n,invent,onProgress){const avoid=usedIdeas().slice(-20).join("؛ ");
+ const say=m=>{if(onProgress)onProgress(m)};
+ /* stage 1: outline only */
+ say("المرحلة 1 من 4: أبني مخطط القصة والشخصيات والسر والنهاية…");
+ const outline=await llmJson(
+  (invent?"اخترع فكرة غموض عائلي واقعي جديدة تماماً (سرّ داخل بيت عائلة عربية) وابنِ مخططها":"ابنِ مخطط قصة غموض عائلي واقعي حول هذه الفكرة: "+idea)+
+  " من "+n+" مشهداً. "+STORY_RULES+
+  (invent?" لا تكرر هذه الأفكار السابقة: "+avoid+".":"")+
+  " فكّر في الحبكة كاملة قبل الكتابة: ما السر؟ من يخفيه ولماذا؟ ما الكشف الكبير في الثلث الأخير؟ كيف تنتهي القصة بحيث يُجاب عن كل سؤال؟ قدّم كل الشخصيات من المشهد الأول أو الثاني، لا شخصية تظهر فجأة في النهاية. أعد JSON بهذا الشكل فقط: "+
+  '{"title":"عنوان فضولي لا يكشف النهاية","idea":"الفكرة في جملة واحدة","hook":"جملة الخطاف الأولى كما ستُقال حرفياً","thumbText":"نص مصغرة 3-5 كلمات لا يكرر العنوان","nextTeaser":"تشويق سطر واحد لحلقة قادمة مختلفة","characters":[{"name":"الاسم","age":40,"relation":"علاقته بالراوي","look":"وصف شكلي قصير ثابت"}],"narrator":"من الراوي وضميره ثابت طوال القصة","secret":"السر الحقيقي كاملاً","reveal":"الكشف الكبير وكيف يعرفه الجميع","ending":"النهاية المنطقية المجيبة عن كل سؤال","moral":"العبرة","consistency":"ENGLISH fixed description of the same people and same house for images, with a fixed hijab color for every woman and modest clothing","scenes":[{"beat":"ما يحدث في هذا المشهد بجملة أو جملتين","question":"السؤال المفتوح أو الكشف الصغير الذي ينتهي به المشهد"}]}'+
+  " عدد عناصر scenes يجب أن يكون "+n+" بالضبط.",.7,onProgress);
+ if(!outline||!Array.isArray(outline.scenes)||!outline.scenes.length)throw new Error("bad outline");
+ /* stage 2: narration text only, nothing else */
+ say("المرحلة 2 من 4: أكتب نص المشاهد من المخطط…");
+ const draft=await llmJson(
+  "اكتب نص راوٍ عربياً لقصة غموض عائلي واقعي من "+n+" مشهداً، ملتزماً بهذا المخطط حرفياً ولا تخرج عنه: "+
+  JSON.stringify(outline)+
+  " "+STORY_RULES+
+  " اكتب النص فقط: لا وصف صور، لا برومبت، لا تشكيل، لا عناوين مشاهد داخل النص. عربية فصحى سليمة بسيطة قريبة من القلب، جمل قصيرة واضحة بلا تراكيب ملخبطة ولا استعارات غريبة. ضمير الراوي ثابت كما في المخطط من أول مشهد لآخره، وأسماء الشخصيات وعلاقاتهم ثابتة. كل مشهد بين 40 و60 كلمة فعلاً، عدّ الكلمات قبل أن تنهي. المشهد الأول يبدأ بجملة الخطاف في المخطط. كل مشهد ينتهي بسؤاله المفتوح أو كشفه الصغير كما في المخطط، والمشهد الأخير يجيب عن كل شيء ويختم بالعبرة. أعد JSON بهذا الشكل فقط: "+
+  '{"scenes":[{"narration":"نص المشهد 40-60 كلمة"}]}'+
+  " عدد المشاهد "+n+" بالضبط.",.55,onProgress);
+ if(!draft||!Array.isArray(draft.scenes)||draft.scenes.length!==n)throw new Error("bad draft");
+ /* stage 3: editor review and repair */
+ say("المرحلة 3 من 4: أراجع اللغة والمنطق وأصلح أي خطأ…");
+ const reviewed=await llmJson(
+  "أنت محرر قصص صارم. راجع نص هذه القصة وأصلحه قبل النشر. المخطط المعتمد: "+JSON.stringify(outline)+
+  " النص الحالي: "+JSON.stringify(draft)+
+  " "+STORY_RULES+
+  " افحص وأصلح كل ما يلي: أخطاء اللغة والنحو والإملاء، الجمل الملخبطة أو الغريبة، تبدّل الأسماء أو العلاقات أو ضمير الراوي، التناقضات في الأحداث والأشياء والأماكن، أي سؤال أو عنصر ذُكر ولم يُجب عنه، أي شخصية ظهرت فجأة، أي رعب أو عظام أو دماء أو خارق (استبدله بسرّ إنساني واقعي)، نهاية لا تجيب عن السر. حافظ على المخطط والخطاف وعدد المشاهد، وكل مشهد بين 40 و60 كلمة. أعد النص المصحح كاملاً، JSON بهذا الشكل فقط: "+
+  '{"scenes":[{"narration":"النص المصحح 40-60 كلمة"}],"fixes":["ما أصلحته باختصار"]}',.2,onProgress);
+ const finalScenes=(reviewed&&Array.isArray(reviewed.scenes)&&reviewed.scenes.length===n&&
+   reviewed.scenes.every(x=>x&&String(x.narration||"").trim().length>20))?reviewed.scenes:draft.scenes;
+ /* stage 4: diacritics for narration only; failure keeps plain text */
+ say("المرحلة 4 من 4: أشكّل النص لنطق الراوي الصحيح…");
+ let ttsList=finalScenes.map(x=>String(x.narration).trim());
+ try{const dia=await llmJson(
+   "شكّل نصوص المشاهد التالية تشكيلاً كاملاً صحيحاً لصحة نطق الراوي، دون تغيير أي كلمة أو إضافة أو حذف: "+
+   JSON.stringify({scenes:finalScenes.map(x=>({narration:String(x.narration).trim()}))})+
+   ' أعد JSON بهذا الشكل فقط: {"scenes":[{"tts":"النص نفسه مشكّلاً بالكامل"}]}',.1,onProgress);
+  if(dia&&Array.isArray(dia.scenes)&&dia.scenes.length===n)
+   ttsList=finalScenes.map((x,i)=>{const t=String((dia.scenes[i]||{}).tts||"").trim();
+    return t&&stripTashkeel(t)===stripTashkeel(x.narration)?t:String(x.narration).trim()});
+ }catch(_){/* plain narration still narrates fine */}
+ say("اكتملت كتابة القصة ومراجعتها ✅");
+ return{title:outline.title||"قصة جديدة",idea:outline.idea||idea||"",hook:outline.hook||"",
+  thumbText:outline.thumbText||"",nextTeaser:outline.nextTeaser||"",
+  consistency:outline.consistency||"",
+  scenes:finalScenes.map((x,i)=>({narration:String(x.narration).trim(),tts:ttsList[i],visual:"",prompt:""}))}}
 async function saveStory(story,idea){const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:story.title||"قصة جديدة",idea:story.idea||idea||"",
  consistency:story.consistency||"",scenes:story.scenes.slice(0,20),hook:story.hook||"",thumbText:story.thumbText||"",nextTeaser:story.nextTeaser||"",publish:null,created:Date.now(),waiting:""};
  markIdea(p.idea);markIdea(p.title);await putProject(p);openStory(p.id);return p}
 async function inventFlow(){const n=parseInt($("sceneCount").value,10);
  $("btnInvent").disabled=true;$("createMsg").textContent="جارٍ اختراع فكرة وكتابة قصة كاملة…";
  try{let story=null;
-  if(keys.agnes){try{story=await aiStory("",n,true)}catch(e){$("createMsg").textContent="تعذّرت الكتابة بالذكاء الاصطناعي، استُخدمت فكرة جاهزة وقالب محلي."}}
+  if(keys.gemini||keys.agnes){try{story=await aiStory("",n,true,m=>{$("createMsg").textContent=m})}catch(e){$("createMsg").textContent="تعذّرت الكتابة بالذكاء الاصطناعي، استُخدمت فكرة جاهزة وقالب محلي."}}
   if(!story){const idea=pickIdea();story=localStory(idea,n);story.idea=idea;
    story.title=idea.split("،")[0].slice(0,42)}
   await saveStory(story,story.idea);
@@ -1300,7 +1369,7 @@ $("btnAnotherIdea").onclick=async()=>{if(confirm("توليد قصة جديدة �
 $("ideaChips").innerHTML=IDEA_BANK.slice(0,8).map((x,i)=>'<button class="btn alt" style="display:block;width:100%;text-align:right" onclick="useIdea('+i+')">'+esc(x)+"</button>").join("");
 window.useIdea=async i=>{const idea=IDEA_BANK[i];const n=parseInt($("sceneCount").value,10);
  $("createMsg").textContent="جارٍ كتابة القصة…";let story=null;
- if(keys.agnes){try{story=await aiStory(idea,n,false)}catch(_){}}
+ if(keys.gemini||keys.agnes){try{story=await aiStory(idea,n,false,m=>{$("createMsg").textContent=m})}catch(_){}}
  if(!story){story=localStory(idea,n);story.idea=idea}
  await saveStory(story,idea)};
 function splitPasted(text){const clean=text.replace(/\r/g,"").trim();

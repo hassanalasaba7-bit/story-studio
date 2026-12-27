@@ -80,6 +80,7 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
   <label>طول القصة</label>
   <select id="sceneCount"><option value="10">قصيرة — 10 مشاهد (نحو 3 دقائق)</option><option value="12" selected>متوسطة — 12 مشهداً (نحو 4 دقائق)</option><option value="15">طويلة — 15 مشهداً (نحو 5 دقائق)</option></select>
   <p class="note" id="createMsg"></p>
+  <button class="btn alt hidden" id="btnSkipGemini">أكمل بـ Agnes الآن بدون انتظار</button>
  </div>
  <div class="card">
   <h3>أو اختر فكرة جاهزة بضغطة</h3><div id="ideaChips"></div>
@@ -434,7 +435,7 @@ const keys={get agnesList(){return keyList("agnes")},get geminiList(){return key
 let lastKeyNote="";const exhaustedKeys=new Set();
 function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="2026-12-27 — كتابة قصص بمراحل: مخطط ثم نص ثم مراجعة";
+const APP_VERSION="2026-12-27 — إعادة محاولة Gemini عند الازدحام قبل Agnes";
 let fxOn=true;try{fxOn=localStorage.getItem("fxOn")!=="0"}catch(_){}
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 try{$("btnForceUpdate").onclick=()=>{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}}catch(_){}
@@ -555,10 +556,10 @@ $("btnDownloadStoryText").onclick=()=>{if(!current)return;
  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
  $("storyTextMsg").textContent="نزّل ملف نص القصة ✅ افتحه وانسخ منه أو ارفعه كما هو."};
 /* ---------- errors ---------- */
-function apiError(status,what){if(status===429)return{kind:"quota",msg:"انتهت حصة "+what+" المجانية اليوم. انتظر تجددها وافتح الموقع لاحقاً، وسيكمل من الناقص فقط."};
- if(status===401||status===403)return{kind:"key",msg:"المفتاح غير مقبول عند "+what+". تأكد من المفتاح في الإعدادات."};
- if(status===503||status===502)return{kind:"busy",msg:"خدمة "+what+" مزدحمة الآن، سيعيد المحاولة بعد قليل."};
- return{kind:"other",msg:"خطأ من "+what+" (رمز "+status+"). لم يُخصم شيء، جرّب لاحقاً."}}
+function apiError(status,what){if(status===429)return{kind:"quota",status:status,msg:"انتهت حصة "+what+" المجانية اليوم. انتظر تجددها وافتح الموقع لاحقاً، وسيكمل من الناقص فقط."};
+ if(status===401||status===403)return{kind:"key",status:status,msg:"المفتاح غير مقبول عند "+what+". تأكد من المفتاح في الإعدادات."};
+ if(status===500||status===502||status===503||status===504)return{kind:"busy",status:status,msg:"خدمة "+what+" مزدحمة الآن، سيعيد المحاولة بعد قليل."};
+ return{kind:"other",status:status,msg:"خطأ من "+what+" (رمز "+status+"). لم يُخصم شيء، جرّب لاحقاً."}}
 /* ---------- Agnes ---------- */
 async function agnes(path,body){const list=keys.agnesList;let lastErr=null;
  for(let k=0;k<list.length;k++){if(exhaustedKeys.has("agnes:"+k))continue;
@@ -1284,10 +1285,11 @@ function parseJsonLoose(txt){const t=String(txt||"");const a=t.indexOf("{"),b=t.
  if(a<0||b<=a)throw new Error("bad json");return JSON.parse(t.slice(a,b+1))}
 async function geminiText(prompt,temperature){const list=keys.geminiList;let lastErr=null;
  for(let k=0;k<list.length;k++){if(exhaustedTextKeys.has(k))continue;
-  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+  let r;try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
    {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":list[k]},
     body:JSON.stringify({contents:[{parts:[{text:prompt}]}],
-     generationConfig:{temperature:temperature,maxOutputTokens:8192,responseMimeType:"application/json"}})});
+     generationConfig:{temperature:temperature,maxOutputTokens:8192,responseMimeType:"application/json"}})})}
+  catch(_){throw{kind:"network",msg:"انقطع الاتصال بـ Gemini مؤقتاً."}}
   if(r.ok){const d=await r.json();
    const parts=(((d.candidates||[])[0]||{}).content||{}).parts||[];
    const txt=parts.map(x=>x.text||"").join("");
@@ -1295,9 +1297,28 @@ async function geminiText(prompt,temperature){const list=keys.geminiList;let las
   lastErr=apiError(r.status,"Gemini");
   if(lastErr.kind!=="quota")throw lastErr;exhaustedTextKeys.add(k)}
  throw lastErr||apiError(429,"Gemini")}
+var GEMINI_RETRY_DELAYS=[5000,15000,30000];
+function waitGeminiRetry(ms,attempt,onProgress){
+ return new Promise(resolve=>{let done=false,btn=null;
+  const finish=skipped=>{if(done)return;done=true;clearTimeout(timer);
+   if(btn){btn.classList.add("hidden");btn.onclick=null}resolve(skipped)};
+  const timer=setTimeout(()=>finish(false),ms);
+  try{btn=$("btnSkipGemini")}catch(_){btn=null}
+  if(btn){btn.classList.remove("hidden");btn.onclick=()=>finish(true)}
+  if(onProgress)onProgress("Gemini مزدحم، إعادة المحاولة "+attempt+" من 3 بعد "+Math.round(ms/1000)+" ثوانٍ… أو اضغط «أكمل بـ Agnes الآن» إن ما تبغى تنتظر.")})}
 async function llmJson(prompt,temperature,onProgress){
- if(keys.geminiList.length){try{return parseJsonLoose(await geminiText(prompt,temperature))}
-  catch(e){if(onProgress)onProgress("تعذّرت كتابة Gemini ("+(e.msg||"خطأ")+")، أكمل الكتابة بـ Agnes…")}}
+ if(keys.geminiList.length){
+  for(let attempt=0;;attempt++){
+   try{return parseJsonLoose(await geminiText(prompt,temperature))}
+   catch(e){
+    const transient=e&&(e.kind==="busy"||e.kind==="network");
+    if(transient&&attempt<GEMINI_RETRY_DELAYS.length){
+     const skipped=await waitGeminiRetry(GEMINI_RETRY_DELAYS[attempt],attempt+1,onProgress);
+     if(!skipped)continue;
+     if(onProgress)onProgress("تمام، أكمل الكتابة بـ Agnes الآن بدون انتظار Gemini…");
+     break}
+    if(onProgress)onProgress("تعذّرت كتابة Gemini ("+(e.msg||"خطأ")+")، أكمل الكتابة بـ Agnes…");
+    break}}}
  if(!keys.agnesList.length)throw{kind:"key",msg:"لا مفتاح كتابة متاحاً."};
  const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:temperature,max_tokens:6000,messages:[
   {role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},

@@ -39,8 +39,9 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
 <main>
 <section id="screen-home">
  <div class="card" style="border-color:#f2c14e"><b>نسخة الموقع عندك: <span id="appVersion"></span></b>
- <p class="note">إذا قال لك البطل إن تحديثاً جديداً ارتفع وما شفت تغييراً، اضغط الزر التالي لجلب أحدث نسخة. قصصك ومفاتيحك تبقى كما هي.</p>
- <button class="btn" id="btnForceUpdate">🔄 جلب أحدث نسخة الآن</button></div>
+ <p class="note">الموقع يفحص التحديث تلقائياً عند كل فتح وينتقل بنفسه لأحدث نسخة، فافتحه دائماً من رابطك الرسمي نفسه. قصصك ومفاتيحك تبقى كما هي. الزر التالي لفحص فوري.</p>
+ <button class="btn" id="btnForceUpdate">🔄 جلب أحدث نسخة الآن</button>
+ <p class="note" id="updateMsg"></p></div>
  <div class="card" id="homeStatus">جارٍ فتح الاستوديو…</div>
  <button class="bigbtn" id="btnWatch">▶ شاهد الفيديو النهائي</button>
  <button class="bigbtn" id="btnNew">✍ اصنع قصة جديدة</button>
@@ -442,10 +443,80 @@ const keys={get agnesList(){return keyList("agnes")},get geminiList(){return key
 let lastKeyNote="";const exhaustedKeys=new Set();
 function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="2026-12-27 — Groq احتياط كتابة بعد Gemini وقبل Agnes";
+const APP_VERSION="2026-12-27 — تحديث تلقائي لأحدث نسخة عند الفتح";
 let fxOn=true;try{fxOn=localStorage.getItem("fxOn")!=="0"}catch(_){}
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
-try{$("btnForceUpdate").onclick=()=>{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}}catch(_){}
+/* auto-update:start */
+/* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
+   فنفحص أحدث commit عبر GitHub API العامة (بدون مفتاح) وننتقل لنفس المضيف
+   برابط ذلك الـcommit، فيبقى الأصل واحداً والقصص والمفاتيح كما هي.
+   منع الحلقة بثلاثة أقفال: (1) لا انتقال إذا كان رابطنا الحالي أصلاً على
+   أحدث commit، (2) الفحص التلقائي مرة واحدة بالجلسة، (3) لا إعادة انتقال
+   لنفس الـcommit خلال 60 ثانية من محاولة سابقة (زر الرجوع). وBUILD_COMMIT
+   هو آخر commit معروف وقت تحرير هذه النسخة، وBUILD_DATE وقت تحريرها؛
+   الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
+   فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
+const BUILD_COMMIT="62e9b86616ff6ba3e967155cc7dba9d051c22590";
+const BUILD_DATE="2026-12-27T13:18:35Z";
+const UPDATE_REPO="hassanalasaba7-bit/story-studio";
+let UPDATE_REDIRECT_DELAY=800;
+function refFromPath(path){const p=String(path||"").split("/").filter(Boolean);return p.length>=3?p[2]:""}
+function updateDecision(o){
+ if(!o||!/^[0-9a-f]{40}$/i.test(o.latestSha||""))return{action:"stay",reason:"bad-sha"};
+ if(o.host!=="raw.githack.com")return{action:"stay",reason:"other-host"};
+ if(o.currentRef===o.latestSha)return{action:"stay",reason:"already-latest"};
+ if(o.latestSha===o.buildCommit)return{action:"stay",reason:"no-newer-commit"};
+ if(o.latestDate&&o.buildDate&&Date.parse(o.latestDate)<=Date.parse(o.buildDate))return{action:"stay",reason:"not-newer-than-build"};
+ if(!o.force&&o.lastAttemptSha===o.latestSha&&o.now-(o.lastAttemptAt||0)<60000)return{action:"stay",reason:"recent-attempt"};
+ return{action:"redirect",reason:"newer-commit"}}
+async function checkForUpdate(force){
+ const msg=document.getElementById("updateMsg");
+ if(force&&msg)msg.textContent="جارٍ فحص أحدث نسخة…";
+ try{
+  let ctl=null,timer=null;
+  try{ctl=new AbortController();timer=setTimeout(()=>ctl.abort(),6000)}catch(_){}
+  const r=await fetch("https://api.github.com/repos/"+UPDATE_REPO+"/commits/main",
+   {headers:{Accept:"application/vnd.github+json"},cache:"no-store",signal:ctl?ctl.signal:undefined});
+  if(timer)clearTimeout(timer);
+  if(!r.ok)throw new Error("http "+r.status);
+  const d=await r.json();
+  const sha=d&&d.sha;
+  const date=d&&d.commit&&d.commit.committer&&d.commit.committer.date;
+  let last={};try{last=JSON.parse(localStorage.getItem("autoUpdateAttempt")||"{}")}catch(_){}
+  const dec=updateDecision({host:location.hostname,currentRef:refFromPath(location.pathname),
+   latestSha:sha,latestDate:date,buildCommit:BUILD_COMMIT,buildDate:BUILD_DATE,
+   lastAttemptSha:last.sha,lastAttemptAt:last.at,now:Date.now(),force:!!force});
+  if(dec.action!=="redirect"){
+   if(force&&dec.reason==="other-host"){
+    const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString());return true}
+   if(force&&msg)msg.textContent="أنت على أحدث نسخة ✅";
+   return false}
+  try{localStorage.setItem("autoUpdateAttempt",JSON.stringify({sha:sha,at:Date.now()}))}catch(_){}
+  const ov=document.createElement("div");
+  ov.id="autoUpdateOverlay";
+  ov.style.cssText="position:fixed;inset:0;z-index:99;background:#10131f;color:#f2c14e;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:24px;font-weight:800";
+  ov.textContent="وجدت نسخة أحدث، أحدّث لك الآن…";
+  const sub=document.createElement("div");
+  sub.style.cssText="color:#c9c4b4;font-size:16px;font-weight:400;margin-top:10px";
+  sub.textContent="قصصك ومفاتيحك تبقى كما هي.";
+  ov.appendChild(sub);document.body.appendChild(ov);
+  await new Promise(res=>setTimeout(res,UPDATE_REDIRECT_DELAY));
+  const target=new URL(location.origin+"/"+UPDATE_REPO+"/"+sha+"/index.html");
+  try{const cur=new URL(location.href);cur.searchParams.delete("v");
+   cur.searchParams.forEach((v,k)=>target.searchParams.set(k,v))}catch(_){}
+  target.hash=location.hash||"";
+  location.replace(target.toString());
+  return true;
+ }catch(e){
+  if(force&&msg)msg.textContent="تعذّر فحص التحديث الآن (لا نت أو حد GitHub المؤقت). موقعك يعمل عادياً، جرّب بعد قليل.";
+  return false}}
+try{$("btnForceUpdate").onclick=()=>checkForUpdate(true)}catch(_){}
+try{
+ if(!sessionStorage.getItem("autoUpdateChecked")){
+  sessionStorage.setItem("autoUpdateChecked","1");
+  checkForUpdate(false)}
+}catch(_){checkForUpdate(false)}
+/* auto-update:end */
 function show(id){for(const s of["home","stories","new","story","settings"])$("screen-"+s).classList.toggle("hidden",s!==id);window.scrollTo(0,0)}
 document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{stopPlay();show("home");renderHome()});
 function deletedSeeds(){try{return JSON.parse(localStorage.getItem("deletedSeeds")||"[]")}catch(_){return[]}}

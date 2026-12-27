@@ -25,6 +25,10 @@ label{font-weight:700}.note{color:#c9c4b4;font-size:14px}.ok{color:#7ee2a0}.warn
 #titleCard{z-index:3;position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:rgba(5,6,14,.55);padding:20px}
 #titleCard div{font-size:clamp(28px,8vw,54px);font-weight:900;color:#f2c14e;text-shadow:0 3px 14px #000}
 .scene{border-top:1px solid #2d3354;padding:12px 0}.scene img{max-width:100%;border-radius:12px;filter:none}
+.fullstory{background:#0d1020;border:1px solid #3a4066;border-radius:14px;padding:18px;margin-top:12px;font-size:19px;line-height:2}
+.fullstory h3{color:#f2c14e;text-align:center;font-size:24px;margin:0 0 10px}
+.fullstory .fscene{border-top:1px solid #2d3354;padding:14px 0;white-space:pre-wrap;word-break:break-word}
+.fullstory .fscene b{color:#f2c14e;display:block;margin-bottom:6px}
 .copybox{white-space:pre-wrap;background:#0d1020;border:1px solid #3a4066;border-radius:12px;padding:12px;word-break:break-word}
 .hidden{display:none!important}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direction:ltr;display:inline-block}
@@ -100,6 +104,8 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
    <button class="btn" id="btnCopyStoryText" style="flex:1;font-size:17px;padding:14px">📋 انسخ نص القصة كاملاً</button>
    <button class="btn alt" id="btnDownloadStoryText" style="flex:1;font-size:17px;padding:14px">⬇ نزّل نص القصة</button>
   </div>
+  <button class="btn" id="btnToggleFullStory" style="width:100%;font-size:18px;padding:15px">📖 اعرض القصة كاملة</button>
+  <div id="fullStoryView" class="fullstory hidden"></div>
   <p class="note" id="storyTextMsg">ينسخ أو ينزّل عنوان القصة ونص كل مشهد كما هو بالضبط، مرتباً بالمشاهد، بدون تشكيل أو تعليمات.</p>
   <textarea id="storyTextFallback" rows="10" class="hidden" readonly style="width:100%"></textarea>
  </div>
@@ -428,7 +434,7 @@ const keys={get agnesList(){return keyList("agnes")},get geminiList(){return key
 let lastKeyNote="";const exhaustedKeys=new Set();
 function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="2026-12-27 — نسخ وتنزيل نص القصة كاملاً";
+const APP_VERSION="2026-12-27 — عرض القصة كاملة ووصف صور مفصل بالإنجليزية";
 let fxOn=true;try{fxOn=localStorage.getItem("fxOn")!=="0"}catch(_){}
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 try{$("btnForceUpdate").onclick=()=>{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}}catch(_){}
@@ -463,6 +469,7 @@ async function renderStories(){projects=(await getAllProjects()).sort((a,b)=>a.c
 /* ---------- story open/render ---------- */
 window.openStory=async id=>{projects=await getAllProjects();current=projects.find(p=>p.id===id);if(!current)return;
  $("storyTitle").textContent=current.title;$("storyIdea").textContent=current.idea;
+ $("fullStoryView").classList.add("hidden");$("fullStoryView").innerHTML="";$("btnToggleFullStory").textContent="📖 اعرض القصة كاملة";
  renderScenes();renderPublish();await renderProd();show("story")};
 async function renderProd(){if(!current)return;const c=await mediaCounts(current);
  const pct=Math.round(100*(c.img+c.aud)/(c.totalImg+c.totalAud||1));
@@ -483,13 +490,14 @@ window.regenSceneImages=async i=>{if(!current||producing)return;
  if(!confirm("إعادة توليد صور المشهد "+(i+1)+" فقط؟ الصوت وبقية المشاهد لا تُمس."))return;
  for(let sh=0;sh<3;sh++)await delMedia(current.id+":img:"+i+":"+sh);
  renderScenes();await renderProd();produce(current)};
-$("btnSaveScenes").onclick=async()=>{current.scenes.forEach((s,i)=>{s.narration=$("nar"+i).value.trim();s.visual=$("vis"+i).value.trim();
-  if(!s.tts||hash(s.tts)!==hash(s.narration))s.tts=s.narration;s.prompt="Cinematic realistic scene: "+s.visual});
+$("btnSaveScenes").onclick=async()=>{current.scenes.forEach((s,i)=>{const newVisual=$("vis"+i).value.trim();
+  if(newVisual!==String(s.visual||"").trim())s.prompt="";s.narration=$("nar"+i).value.trim();s.visual=newVisual;
+  if(!s.tts||hash(s.tts)!==hash(s.narration))s.tts=s.narration});
  await putProject(current);await renderProd();alert("حُفظت التعديلات. القطع التي تغيّر نصها فقط ستُعاد عند الإنتاج.")};
 $("btnExtend").onclick=async()=>{const base=current.scenes.length;
  for(let k=0;k<3;k++){const n=base+k+1;current.scenes.push({narration:"وفي المشهد "+n+" اقترب السر خطوة جديدة، ولم يعد أحد في البيت ينام كما كان.",
   tts:"وَفِي الْمَشْهَدِ التَّالِي اقْتَرَبَ السِّرُّ خُطْوَةً جَدِيدَةً، وَلَمْ يَعُدْ أَحَدٌ فِي الْبَيْتِ يَنَامُ كَمَا كَانَ.",
-  visual:"العائلة مجتمعة ليلاً حول طاولة وعلامة جديدة من السر أمامهم",prompt:"Cinematic realistic family mystery scene, Arab family at night around a table, a new clue before them"})}
+  visual:"العائلة مجتمعة ليلاً حول طاولة وعلامة جديدة من السر أمامهم",prompt:"Detailed photorealistic film still inside the same old Arab stone house at night: the family gathered around the same low wooden table, the mother in her fixed-color hijab leaning forward with one hand pressed to her chest, eyes fixed on the new clue lying in the center of the table in sharp foreground focus; the son beside her frozen mid-reach, the daughter in her hijab covering her mouth in shock, both looking at the clue, never at the camera; soft natural lamp light, neutral white balance, true-to-life colors, medium three-quarter shot at eye level, olive sofa and faded red rug behind them, no text, no watermark"})}
  await putProject(current);renderScenes();await renderProd();alert("أُضيف فصل من 3 مشاهد في آخر القصة، عدّل نصوصه ثم اضغط أنتج.")};
 $("btnDeleteStory").onclick=async()=>{if(!confirm("حذف هذه القصة ووسائطها نهائياً؟"))return;
  for(const m of await getAllMedia())if(m.id.startsWith(current.id+":"))await delMedia(m.id);
@@ -518,6 +526,15 @@ function storyFullText(){if(!current)return"";
   const text=ta?ta.value:(sc.narration||"");
   parts.push("المشهد "+(i+1)+"\n"+text)});
  return parts.join("\n\n")}
+function renderFullStory(){if(!current)return;
+ const view=$("fullStoryView");
+ view.innerHTML="<h3>"+esc(current.title)+"</h3>"+current.scenes.map((sc,i)=>{
+  const ta=$("nar"+i);const text=ta?ta.value:(sc.narration||"");
+  return '<div class="fscene"><b>المشهد '+(i+1)+'</b>'+esc(text)+"</div>"}).join("")}
+$("btnToggleFullStory").onclick=()=>{if(!current)return;const view=$("fullStoryView");
+ if(view.classList.contains("hidden")){renderFullStory();view.classList.remove("hidden");
+  $("btnToggleFullStory").textContent="📕 إخفاء القصة";view.scrollIntoView({behavior:"smooth",block:"start"})}
+ else{view.classList.add("hidden");$("btnToggleFullStory").textContent="📖 اعرض القصة كاملة"}};
 $("btnCopyStoryText").onclick=async()=>{if(!current)return;
  const text=storyFullText(),msg=$("storyTextMsg"),fb=$("storyTextFallback");
  fb.classList.add("hidden");
@@ -576,11 +593,33 @@ const HOUSE_BIBLE="HOUSE BIBLE (copy this exact house in every image, word for w
 function phraseForShot(s,sh){const parts=String(s.narration||"").split(/(?<=[.!؟…])\s+/).filter(Boolean);
  if(!parts.length)return String(s.narration||"").slice(0,220);
  const per=Math.max(1,Math.ceil(parts.length/3));return parts.slice(sh*per,(sh+1)*per).join(" ")||parts[parts.length-1]}
-function shotPrompt(p,s,sh){return candidShotPrompt(p,s,sh)+
+function bibleShotPrompt(p,s,sh){return candidShotPrompt(p,s,sh)+
  " "+HOUSE_BIBLE+
  " PEOPLE BIBLE (the exact same people, faces, ages, clothes and hijab colors in every image, never redesign them): "+cleanScenePrompt(p.consistency||"the same Arab family")+"."+
  " EXACT PHRASE FOR THIS SUB-SHOT (depict only this moment, in order): \u00ab"+phraseForShot(s,sh)+"\u00bb."+
  " CONTINUITY RULES: same house, same room layout, same furniture positions, same characters, same wardrobe, same time-of-day lighting as the reference image when one is provided. Change ONLY the action and camera angle needed for this exact phrase. Do NOT add new people, new rooms, new furniture, new props, animals, text, signs, or any element not named in the phrase or the house/people bibles. If the phrase mentions an object, that object is the visual center."}
+function isDetailedEnglish(x){const s=String(x||"");const latin=(s.match(/[A-Za-z]/g)||[]).length;
+ return s.length>=160&&latin/s.length>0.55}
+function detailedShotPrompt(p,s,sh){
+ const phrase=phraseForShot(s,sh);
+ const direction=isDetailedEnglish(s.prompt)?cleanScenePrompt(s.prompt):
+  "No detailed English direction was stored for this scene, so build the picture ONLY from the exact Arabic narration phrase and Arabic visual note below, translating their event literally and precisely. Arabic visual note: «"+String(s.visual||"").trim()+"». Do not invent a different event, person, object or place.";
+ const cameras=[
+  "CAMERA: wide establishing shot, 35mm lens feel, eye-level, three-quarter side angle; the key object and the people's reactions are both clearly visible, main subject slightly right of center, room depth visible behind them.",
+  "CAMERA: medium shot from a different three-quarter side angle, 50mm lens feel, eye-level; waist-up framing of the people with the key object in the same frame, hands and facial expressions readable.",
+  "CAMERA: close-up detail shot, 85mm lens feel, shallow depth of field; the key object or the hands performing the action fill the foreground in sharp focus, the people's faces softly visible behind, still recognizable."];
+ return HIJAB+"DETAILED PHOTOREALISTIC IMAGE PROMPT — follow every numbered line exactly. "+
+ "1) PEOPLE AND WARDROBE: "+cleanScenePrompt(p.consistency||"the same Arab family")+". The exact same faces, ages, body types, clothes and hijab colors in every image of this story; never redesign them. Every woman wears a modest hijab fully covering her hair and modest clothing. "+
+ "2) EXACT ACTION IN THIS SUB-SHOT (the heart of the image): depict only this precise moment from the narration, in story order: «"+phrase+"». Show who is present, exactly what each person is doing with their hands and body at this second, and nothing from later or earlier moments. Scene visual direction: "+direction+" "+
+ "3) FACES, EXPRESSION AND GAZE: facial expressions must match the emotion of this exact phrase (fear, grief, shock, relief or tenderness as the text says); eyes look at each other or at the key object named in the phrase, never at the camera. "+
+ "4) KEY OBJECT AND PLACEMENT: the object or element named in this phrase (door, key, phone, letter, cup, photo, chest) is the visual center, large and clearly readable in the foreground or middle ground, in the exact place the narration puts it; no random props. "+
+ "5) SETTING: "+HOUSE_BIBLE+" Use only the room this phrase happens in, with its furniture in the same positions as the reference image. "+
+ "6) "+cameras[sh]+" "+
+ "7) LIGHT AND COLOR: soft natural light matching the time of day in the narration, neutral white balance, true-to-life natural colors, realistic skin tones; no orange or teal tint, no oversaturation, no heavy contrast, no color grading. "+
+ "8) STYLE: photorealistic live-action film still, real people, real fabric and stone textures, cinematic composition, 16:9. "+
+ "CONTINUITY: same house, same people, same wardrobe and same lighting as the reference image when one is provided; change ONLY the action and camera angle for this phrase. Do NOT add new people, rooms, furniture, props, animals, text, signs or watermarks."+
+ elementLock(s)+CANDID_LOCK}
+function shotPrompt(p,s,sh){return detailedShotPrompt(p,s,sh)}
 async function blobDataUri(blob){try{const img=await loadImg(blob);const scale=Math.min(1,768/Math.max(img.width,img.height));
  const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
  c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82)}catch(_){
@@ -647,7 +686,7 @@ async function produce(p){if(producing||!p)return;
  beat();const beatTimer=setInterval(beat,3000);
  try{for(let i=0;i<p.scenes.length;i++){
    for(let sh=0;sh<3;sh++){const id=p.id+":img:"+i+":"+sh;const ex=await getMedia(id);
-    if(ex&&(ex.hash===hash(shotPrompt(p,p.scenes[i],sh))||ex.hash===hash(candidShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(elementShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(prevShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(naturalShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(legacyShotPrompt(p,p.scenes[i],sh))))continue;
+    if(ex&&(ex.hash===hash(shotPrompt(p,p.scenes[i],sh))||ex.hash===hash(bibleShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(candidShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(elementShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(prevShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(naturalShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(legacyShotPrompt(p,p.scenes[i],sh))))continue;
     $("prodStatus").textContent="جارٍ توليد صورة المشهد "+(i+1)+" لقطة "+(sh+1)+"…";
     await withBusyRetry(()=>genImage(p,i,sh));p.lastProgress="صور المشهد "+(i+1)+" لقطة "+(sh+1);await putProject(p);await renderProd()}
    const aid=p.id+":aud:"+i;const aex=await getMedia(aid);
@@ -682,18 +721,18 @@ function localStory(idea,n){const beats=[
  "وهكذا أُغلق الباب أخيراً، وبقي في قلوبنا نور صغير لا ينطفئ."];
  const scenes=[];for(let i=0;i<n;i++){const t=beats[i%beats.length];
   scenes.push({narration:t,tts:t,visual:"مشهد غموض عائلي واقعي داخل بيت عربي قديم، إضاءة دافئة خافتة، لحظة توتر",
-   prompt:"Cinematic realistic Arab family mystery scene inside an old stone house, warm dim lamp light, tense emotional moment"})}
+   prompt:"Detailed photorealistic film still inside the same old Arab stone house: the family caught in the exact tense moment described by the narration, mother in a deep navy hijab and modest abaya, daughter in a burgundy hijab, hands and body language showing the action of this scene, frightened expressions, eyes fixed on each other or on the key object named in the narration, never at the camera; the key object large and readable in the foreground, stone walls, arched window with cream curtains and dark walnut door behind them, soft natural light, neutral white balance, true-to-life colors, medium three-quarter shot, no text, no watermark"})}
  return{title:"سرّ البيت",consistency:"Arab family in an old stone house with arched windows and wooden doors; mother in a deep navy hijab and modest abaya; daughter in a burgundy hijab",
   scenes}}
 $("btnCreate").onclick=async()=>{const idea=$("idea").value.trim();const n=parseInt($("sceneCount").value,10);
  if(!idea){alert("اكتب فكرة القصة أولاً.");return}
  $("btnCreate").disabled=true;let story=null;
  if(keys.agnes){$("createMsg").textContent="جارٍ كتابة القصة بالذكاء الاصطناعي المجاني…";
-  try{const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:.8,max_tokens:8000,messages:[
+  try{const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:.8,max_tokens:14000,messages:[
    {role:"system",content:"أنت كاتب قصص غموض عائلي واقعي بالعربية. أعد JSON فقط بدون أي شرح."},
    {role:"user",content:"اكتب قصة غموض عائلي واقعي من "+n+" مشهداً حول: "+idea+
-    ". البنية: أول مشهد خطّاف يطرح السر والسؤال في أول جملة بدون مقدمات، وكل مشهد ينتهي بسؤال مفتوح أو كشف صغير يشد للمشهد التالي، وتصعيد حتى كشف كبير في الثلث الأخير ونهاية مفاجئة مؤثرة مع عبرة. كل النساء محجبات. أعد JSON بهذا الشكل فقط: "+
-    '{"title":"عنوان فضولي لا يكشف النهاية","hook":"جملة الخطاف الأولى","thumbText":"نص مصغرة 3-5 كلمات لا يكرر العنوان","nextTeaser":"تشويق سطر واحد لحلقة قادمة مختلفة","consistency":"وصف إنجليزي ثابت للشخصيات والمكان مع لون حجاب ثابت لكل امرأة","scenes":[{"narration":"نص راوٍ عربي 40-60 كلمة","tts":"النص نفسه مشكّلاً بالكامل لصحة النطق","visual":"وصف عربي قصير للصورة","prompt":"English cinematic image prompt"}]}'}]});
+    ". البنية: أول مشهد خطّاف يطرح السر والسؤال في أول جملة بدون مقدمات، وكل مشهد ينتهي بسؤال مفتوح أو كشف صغير يشد للمشهد التالي، وتصعيد حتى كشف كبير في الثلث الأخير ونهاية مفاجئة مؤثرة مع عبرة. كل النساء محجبات. وصف الصورة visual مفصل و prompt إنجليزي مفصل 90-140 كلمة لكل مشهد يطابق نص المشهد حرفياً، لا وصف عام قصير. أعد JSON بهذا الشكل فقط: "+
+    '{"title":"عنوان فضولي لا يكشف النهاية","hook":"جملة الخطاف الأولى","thumbText":"نص مصغرة 3-5 كلمات لا يكرر العنوان","nextTeaser":"تشويق سطر واحد لحلقة قادمة مختلفة","consistency":"وصف إنجليزي ثابت للشخصيات والمكان مع لون حجاب ثابت لكل امرأة","scenes":[{"narration":"نص راوٍ عربي 40-60 كلمة","tts":"النص نفسه مشكّلاً بالكامل لصحة النطق","visual":"وصف عربي مفصل للصورة 30-50 كلمة: من في الصورة، ماذا يفعل كل واحد بيده وجسده الآن، تعبير الوجه واتجاه النظر، العنصر الأساسي ومكانه، الغرفة والأثاث والإضاءة وزاوية الكاميرا","prompt":"DETAILED English image prompt, 90-140 words, describing exactly this scene and nothing generic: who is in frame with faces, ages, clothes and hijab colors; precisely what each person is doing with hands and body at this moment; facial expression and gaze direction; the key object from the narration and its exact placement in foreground; the specific room, furniture and lighting; camera angle, shot size and distance; photorealistic natural colors"}]}'}]});
    const txt=d.choices[0].message.content;story=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1));
    if(!story.scenes||!story.scenes.length)throw new Error("bad");
   }catch(e){$("createMsg").textContent="تعذّرت الكتابة بالذكاء الاصطناعي ("+(e.msg||"خطأ")+"). استُخدم القالب المحلي، عدّله بنفسك."}}
@@ -1236,13 +1275,13 @@ function markIdea(x){const u=usedIdeas();if(x&&!u.includes(x)){u.push(x);localSt
 function pickIdea(){const u=usedIdeas();const fresh=IDEA_BANK.filter(x=>!u.includes(x));
  const pool=fresh.length?fresh:IDEA_BANK;return pool[Math.floor(Math.random()*pool.length)]}
 async function aiStory(idea,n,invent){const avoid=usedIdeas().slice(-20).join("؛ ");
- const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:.9,max_tokens:8000,messages:[
+ const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:.9,max_tokens:14000,messages:[
   {role:"system",content:"أنت كاتب قصص غموض عائلي واقعي بالعربية. أعد JSON فقط بدون أي شرح."},
   {role:"user",content:(invent?"اخترع فكرة غموض عائلي واقعي جديدة تماماً (سرّ داخل بيت عائلة عربية) واكتب":"اكتب")+
    " قصة من "+n+" مشهداً"+(invent?"": " حول: "+idea)+
-   ". البنية: أول مشهد خطّاف يطرح السر والسؤال في أول جملة بدون مقدمات، وكل مشهد ينتهي بسؤال مفتوح أو كشف صغير يشد للمشهد التالي، وتصعيد حتى كشف كبير في الثلث الأخير ونهاية مفاجئة مؤثرة مع عبرة. كل النساء محجبات بحجاب ساتر. لا تكرر هذه الأفكار السابقة: "+avoid+
+   ". البنية: أول مشهد خطّاف يطرح السر والسؤال في أول جملة بدون مقدمات، وكل مشهد ينتهي بسؤال مفتوح أو كشف صغير يشد للمشهد التالي، وتصعيد حتى كشف كبير في الثلث الأخير ونهاية مفاجئة مؤثرة مع عبرة. كل النساء محجبات بحجاب ساتر. وصف الصورة visual مفصل و prompt إنجليزي مفصل 90-140 كلمة لكل مشهد يطابق نص المشهد حرفياً، لا وصف عام قصير. لا تكرر هذه الأفكار السابقة: "+avoid+
    ". أعد JSON بهذا الشكل فقط: "+
-   '{"title":"عنوان فضولي لا يكشف النهاية","idea":"الفكرة في جملة","hook":"جملة الخطاف الأولى","thumbText":"نص مصغرة 3-5 كلمات لا يكرر العنوان","nextTeaser":"تشويق سطر واحد لحلقة قادمة مختلفة","consistency":"وصف إنجليزي ثابت للشخصيات والمكان مع لون حجاب ثابت لكل امرأة","scenes":[{"narration":"نص راوٍ عربي 40-60 كلمة","tts":"النص نفسه مشكّلاً بالكامل لصحة النطق","visual":"وصف عربي قصير للصورة","prompt":"English cinematic image prompt"}]}'}]});
+   '{"title":"عنوان فضولي لا يكشف النهاية","idea":"الفكرة في جملة","hook":"جملة الخطاف الأولى","thumbText":"نص مصغرة 3-5 كلمات لا يكرر العنوان","nextTeaser":"تشويق سطر واحد لحلقة قادمة مختلفة","consistency":"وصف إنجليزي ثابت للشخصيات والمكان مع لون حجاب ثابت لكل امرأة","scenes":[{"narration":"نص راوٍ عربي 40-60 كلمة","tts":"النص نفسه مشكّلاً بالكامل لصحة النطق","visual":"وصف عربي مفصل للصورة 30-50 كلمة: من في الصورة، ماذا يفعل كل واحد بيده وجسده الآن، تعبير الوجه واتجاه النظر، العنصر الأساسي ومكانه، الغرفة والأثاث والإضاءة وزاوية الكاميرا","prompt":"DETAILED English image prompt, 90-140 words, describing exactly this scene and nothing generic: who is in frame with faces, ages, clothes and hijab colors; precisely what each person is doing with hands and body at this moment; facial expression and gaze direction; the key object from the narration and its exact placement in foreground; the specific room, furniture and lighting; camera angle, shot size and distance; photorealistic natural colors"}]}'}]});
  const txt=d.choices[0].message.content;const story=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1));
  if(!story.scenes||!story.scenes.length)throw new Error("bad");return story}
 async function saveStory(story,idea){const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:story.title||"قصة جديدة",idea:story.idea||idea||"",
@@ -1270,7 +1309,7 @@ function splitPasted(text){const clean=text.replace(/\r/g,"").trim();
  for(const s of sentences){if((cur+" "+s).split(/\s+/).length>55&&cur){scenes.push(cur);cur=s}else cur=cur?cur+" "+s:s}
  if(cur)scenes.push(cur);
  return scenes.slice(0,20).map(t=>({narration:t,tts:t,visual:"مشهد غموض عائلي واقعي مطابق للنص، بيت عربي قديم، إضاءة دافئة",
-  prompt:"Cinematic realistic Arab family mystery scene matching the narration, old Arab house, warm lamp light"}))}
+  prompt:"Detailed photorealistic film still matching the narration exactly inside the same old Arab stone house: the people named in the text performing precisely the action of this moment with readable hands and body language, mother in a deep navy hijab, daughter in a burgundy hijab, expressions and gaze matching the emotion of the text and directed at each other or the key object, never at the camera; key object in sharp foreground focus, stone walls, arched windows, dark walnut doors and the same furniture behind them, soft natural light, neutral white balance, true-to-life colors, three-quarter camera angle, no text, no watermark"}))}
 $("btnPaste").onclick=async()=>{const text=$("pasteStory").value.trim();
  if(text.length<80){alert("الصق قصة أطول قليلاً ليقسمها الموقع مشاهد.");return}
  const lines=text.split("\n").map(s=>s.trim()).filter(Boolean);

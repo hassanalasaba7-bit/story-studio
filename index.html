@@ -80,7 +80,7 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
   <label>طول القصة</label>
   <select id="sceneCount"><option value="10">قصيرة — 10 مشاهد (نحو 3 دقائق)</option><option value="12" selected>متوسطة — 12 مشهداً (نحو 4 دقائق)</option><option value="15">طويلة — 15 مشهداً (نحو 5 دقائق)</option></select>
   <p class="note" id="createMsg"></p>
-  <button class="btn alt hidden" id="btnSkipGemini">أكمل بـ Agnes الآن بدون انتظار</button>
+  <button class="btn alt hidden" id="btnSkipGemini">أكمل بالاحتياط الآن بدون انتظار</button>
  </div>
  <div class="card">
   <h3>أو اختر فكرة جاهزة بضغطة</h3><div id="ideaChips"></div>
@@ -172,6 +172,13 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
   <button class="btn alt" id="btnVoiceTest">🔊 جرّب صوت الراوي</button><span id="voiceTestMsg"></span>
  </div>
  <div class="card">
+  <h3>مفتاح Groq لكتابة القصص (احتياط)</h3>
+  <p class="note">اختياري ومجاني بدون بطاقة من <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>: سجّل، أنشئ مفتاحاً والصقه هنا. يُستخدم لكتابة القصة فقط إذا تعذّر Gemini، قبل Agnes. يُحفظ على جهازك فقط ولا يظهر، ولا تشاركه مع أحد ولا تدخل أي بطاقة.</p>
+  <div id="groqKeyList"></div>
+  <input id="groqKey" type="password" autocomplete="off" placeholder="الصق مفتاح Groq هنا">
+  <div class="row"><button class="btn" id="saveGroq">➕ إضافة المفتاح</button><span id="groqState"></span></div>
+ </div>
+ <div class="card">
   <h3>🔔 تنبيهات جاهزية الحلقة</h3>
   <p class="note">ينبّهك الموقع فور اكتمال إنتاج حلقة 100%، وعند توقف الإنتاج بانتظار تجدد الحصة. كل إعدادات التنبيه تُحفظ على جهازك فقط.</p>
   <label><input type="checkbox" id="notifyMaster" style="width:auto"> تشغيل التنبيهات (مفتاح عام)</label>
@@ -211,7 +218,7 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
   <h3>💾 النسخة الاحتياطية والمزامنة لحسابك</h3>
   <p class="note">قصصك محفوظة داخل هذا المتصفح على هذا الرابط بالذات؛ رابط أو متصفح مختلف يظهر بيانات مختلفة. رابطك الرسمي الوحيد:</p>
   <div class="copybox" style="direction:ltr;text-align:left">https://raw.githack.com/hassanalasaba7-bit/story-studio/main/index.html</div>
-  <p class="note">ملف النسخة الاحتياطية فيه قصصك وصورك وأصواتك (بدون مفاتيح Agnes وGemini وبدون مفتاح GitHub). نزّله واحفظه عندك، أو ارفعه لحسابك أنت في GitHub واسترجعه في أي متصفح.</p>
+  <p class="note">ملف النسخة الاحتياطية فيه قصصك وصورك وأصواتك (بدون مفاتيح Agnes وGemini وGroq وبدون مفتاح GitHub). نزّله واحفظه عندك، أو ارفعه لحسابك أنت في GitHub واسترجعه في أي متصفح.</p>
   <div class="row"><button class="btn" id="btnBackup">⬇ تنزيل نسخة احتياطية</button>
   <label class="btn alt" style="cursor:pointer">⬆ استعادة من ملف<input id="restoreFile" type="file" accept="application/json" class="hidden"></label></div>
   <h4>☁ مزامنة مجانية على حسابك في GitHub (اختياري)</h4>
@@ -430,12 +437,12 @@ function keyList(name){try{const a=JSON.parse(localStorage.getItem(name+"Keys")|
  const legacy=localStorage.getItem(name+"Key");return legacy?[legacy]:[]}
 function saveKeyList(name,list){localStorage.setItem(name+"Keys",JSON.stringify(list));
  if(list.length)localStorage.setItem(name+"Key",list[0]);else localStorage.removeItem(name+"Key")}
-const keys={get agnesList(){return keyList("agnes")},get geminiList(){return keyList("gemini")},
- get agnes(){return this.agnesList[0]||""},get gemini(){return this.geminiList[0]||""}};
+const keys={get agnesList(){return keyList("agnes")},get geminiList(){return keyList("gemini")},get groqList(){return keyList("groq")},
+ get agnes(){return this.agnesList[0]||""},get gemini(){return this.geminiList[0]||""},get groq(){return this.groqList[0]||""}};
 let lastKeyNote="";const exhaustedKeys=new Set();
 function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="2026-12-27 — إعادة محاولة Gemini عند الازدحام قبل Agnes";
+const APP_VERSION="2026-12-27 — Groq احتياط كتابة بعد Gemini وقبل Agnes";
 let fxOn=true;try{fxOn=localStorage.getItem("fxOn")!=="0"}catch(_){}
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 try{$("btnForceUpdate").onclick=()=>{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}}catch(_){}
@@ -457,7 +464,7 @@ async function renderHome(){projects=(await getAllProjects()).sort((a,b)=>a.crea
  const lines=[];for(const p of projects){const c=await mediaCounts(p);
   lines.push("«"+esc(p.title)+"»: صور "+c.img+"/"+c.totalImg+"، صوت "+c.aud+"/"+c.totalAud+(p.producing?" — قيد الإنتاج، يكمل من الناقص عند فتح الموقع":"")+(p.waiting?" — "+esc(p.waiting):""))}
  $("homeStatus").innerHTML="<b>حالة قصصك:</b><br>"+(lines.join("<br>")||"لا قصص بعد")+
-  "<br><span class='note'>المفاتيح: Agnes "+(keys.agnesList.length?"✅ "+keys.agnesList.length+" محفوظ":"❌ غير مدخل")+"، Gemini "+(keys.geminiList.length?"✅ "+keys.geminiList.length+" محفوظ":"❌ غير مدخل")+"</span>"}
+  "<br><span class='note'>المفاتيح: Agnes "+(keys.agnesList.length?"✅ "+keys.agnesList.length+" محفوظ":"❌ غير مدخل")+"، Gemini "+(keys.geminiList.length?"✅ "+keys.geminiList.length+" محفوظ":"❌ غير مدخل")+"، Groq احتياط الكتابة "+(keys.groqList.length?"✅ "+keys.groqList.length+" محفوظ":"اختياري، غير مدخل")+"</span>"}
 $("btnStories").onclick=async()=>{await renderStories();show("stories")};
 $("btnRestoreEp1").onclick=async()=>{const added=await ensureSeed(0,true);await renderStories();await renderHome();
  $("restoreEp1Msg").textContent=added?"رجعت الحلقة الأولى ✅ افتحها من القائمة فوق.":"الحلقة الأولى موجودة أصلاً في قصصك ✅"};
@@ -728,7 +735,7 @@ function localStory(idea,n){const beats=[
 $("btnCreate").onclick=async()=>{const idea=$("idea").value.trim();const n=parseInt($("sceneCount").value,10);
  if(!idea){alert("اكتب فكرة القصة أولاً.");return}
  $("btnCreate").disabled=true;let story=null;
- if(keys.gemini||keys.agnes){
+ if(keys.gemini||keys.groq||keys.agnes){
   try{story=await aiStory(idea,n,false,m=>{$("createMsg").textContent=m})}
   catch(e){$("createMsg").textContent="تعذّرت الكتابة بالذكاء الاصطناعي ("+(e.msg||"خطأ")+"). استُخدم القالب المحلي، عدّله بنفسك."}}
  if(!story)story=localStory(idea,n);
@@ -807,14 +814,15 @@ function renderKeyList(name,label){const list=keyList(name);
   :'<p class="note">لا مفاتيح بعد.</p>';
  $(name+"State").textContent=list.length?list.length+" مفتاح محفوظ":"غير مدخل"}
 window.delKey=(name,i)=>{const list=keyList(name);list.splice(i,1);saveKeyList(name,list);renderKeyStates()};
-function renderKeyStates(){renderKeyList("agnes","Agnes");renderKeyList("gemini","Gemini");
- $("agnesKey").value="";$("geminiKey").value=""}
+function renderKeyStates(){renderKeyList("agnes","Agnes");renderKeyList("gemini","Gemini");renderKeyList("groq","Groq");
+ $("agnesKey").value="";$("geminiKey").value="";$("groqKey").value=""}
 function addKey(name,label){const v=$(name+"Key").value.trim();if(!v){alert("الصق المفتاح أولاً.");return}
  const list=keyList(name);if(list.includes(v)){alert("هذا المفتاح مضاف أصلاً.");return}
- list.push(v);saveKeyList(name,list);exhaustedKeys.clear();renderKeyStates();
+ list.push(v);saveKeyList(name,list);exhaustedKeys.clear();try{exhaustedTextKeys.clear();exhaustedGroqKeys.clear()}catch(_){}renderKeyStates();
  alert("أُضيف مفتاح "+label+" رقم "+list.length+" وحُفظ على جهازك فقط.")}
 $("saveAgnes").onclick=()=>addKey("agnes","Agnes");
 $("saveGemini").onclick=()=>addKey("gemini","Gemini");
+$("saveGroq").onclick=()=>addKey("groq","Groq");
 $("btnVoiceTest").onclick=async()=>{if(!keys.gemini){alert("أدخل مفتاح Gemini أولاً.");return}
  $("voiceTestMsg").textContent="جارٍ توليد العيّنة…";
  try{const tmp={id:"voicetest",scenes:[{narration:"في تلك الليلة، لم يكن في البيت أحد، سوى صوت المفتاح وهو يدور ببطء في القفل.",
@@ -1269,7 +1277,7 @@ function usedIdeas(){try{return JSON.parse(localStorage.getItem("usedIdeas")||"[
 function markIdea(x){const u=usedIdeas();if(x&&!u.includes(x)){u.push(x);localStorage.setItem("usedIdeas",JSON.stringify(u.slice(-60)))}}
 function pickIdea(){const u=usedIdeas();const fresh=IDEA_BANK.filter(x=>!u.includes(x));
  const pool=fresh.length?fresh:IDEA_BANK;return pool[Math.floor(Math.random()*pool.length)]}
-/* ---------- story writing in stages (Gemini text first, Agnes fallback) ----------
+/* ---------- story writing in stages (Gemini, then Groq, then Agnes) ----------
    Verified 2026-12-27 in Google's official Gemini API pricing docs
    (ai.google.dev/gemini-api/docs/pricing): gemini-3.8-flash input and output
    are "Free of charge" on the Free tier, same key as the TTS voice. Free-tier
@@ -1298,6 +1306,23 @@ async function geminiText(prompt,temperature){const list=keys.geminiList;let las
   if(lastErr.kind!=="quota")throw lastErr;exhaustedTextKeys.add(k)}
  throw lastErr||apiError(429,"Gemini")}
 var GEMINI_RETRY_DELAYS=[5000,15000,30000];
+var GROQ_RATE_WAIT=10000;
+const exhaustedGroqKeys=new Set();
+async function groqText(prompt,temperature){const list=keys.groqList;let lastErr=null;
+ for(let k=0;k<list.length;k++){if(exhaustedGroqKeys.has(k))continue;
+  let r;try{r=await fetch("https://api.groq.com/openai/v1/chat/completions",
+   {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+list[k]},
+    body:JSON.stringify({model:"openai/gpt-oss-120b",temperature:temperature,max_completion_tokens:6000,
+     response_format:{type:"json_object"},messages:[
+      {role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},
+      {role:"user",content:prompt}]})})}
+  catch(_){throw{kind:"network",msg:"انقطع الاتصال بـ Groq مؤقتاً."}}
+  if(r.ok){const d=await r.json();
+   const txt=(((d.choices||[])[0]||{}).message||{}).content||"";
+   if(!txt)throw{kind:"other",msg:"لم يرجع نص من Groq."};return txt}
+  lastErr=apiError(r.status,"Groq");
+  if(lastErr.kind!=="quota")throw lastErr;exhaustedGroqKeys.add(k)}
+ throw lastErr||apiError(429,"Groq")}
 function waitGeminiRetry(ms,attempt,onProgress){
  return new Promise(resolve=>{let done=false,btn=null;
   const finish=skipped=>{if(done)return;done=true;clearTimeout(timer);
@@ -1305,7 +1330,7 @@ function waitGeminiRetry(ms,attempt,onProgress){
   const timer=setTimeout(()=>finish(false),ms);
   try{btn=$("btnSkipGemini")}catch(_){btn=null}
   if(btn){btn.classList.remove("hidden");btn.onclick=()=>finish(true)}
-  if(onProgress)onProgress("Gemini مزدحم، إعادة المحاولة "+attempt+" من 3 بعد "+Math.round(ms/1000)+" ثوانٍ… أو اضغط «أكمل بـ Agnes الآن» إن ما تبغى تنتظر.")})}
+  if(onProgress)onProgress("Gemini مزدحم، إعادة المحاولة "+attempt+" من 3 بعد "+Math.round(ms/1000)+" ثوانٍ… أو اضغط «أكمل بالاحتياط الآن» إن ما تبغى تنتظر.")})}
 async function llmJson(prompt,temperature,onProgress){
  if(keys.geminiList.length){
   for(let attempt=0;;attempt++){
@@ -1315,11 +1340,22 @@ async function llmJson(prompt,temperature,onProgress){
     if(transient&&attempt<GEMINI_RETRY_DELAYS.length){
      const skipped=await waitGeminiRetry(GEMINI_RETRY_DELAYS[attempt],attempt+1,onProgress);
      if(!skipped)continue;
-     if(onProgress)onProgress("تمام، أكمل الكتابة بـ Agnes الآن بدون انتظار Gemini…");
+     if(onProgress)onProgress("تمام، أكمل الكتابة بالاحتياط الآن بدون انتظار Gemini…");
      break}
-    if(onProgress)onProgress("تعذّرت كتابة Gemini ("+(e.msg||"خطأ")+")، أكمل الكتابة بـ Agnes…");
+    if(onProgress)onProgress("تعذّرت كتابة Gemini ("+(e.msg||"خطأ")+")، أكمل الكتابة بالاحتياط…");
     break}}}
+ if(keys.groqList.length){
+  if(onProgress)onProgress("أكتب الآن بمحرك Groq الاحتياطي…");
+  try{return parseJsonLoose(await groqText(prompt,temperature))}
+  catch(e){
+   if(e&&e.kind==="quota"){
+    if(onProgress)onProgress("Groq وصل حد المعدل، أنتظر قليلاً وأعيد المحاولة مرة واحدة…");
+    await new Promise(r=>setTimeout(r,GROQ_RATE_WAIT));
+    exhaustedGroqKeys.clear();
+    try{return parseJsonLoose(await groqText(prompt,temperature))}catch(e2){e=e2}}
+   if(onProgress)onProgress("تعذّرت كتابة Groq ("+((e&&e.msg)||"خطأ")+")، أكمل الكتابة بـ Agnes…")}}
  if(!keys.agnesList.length)throw{kind:"key",msg:"لا مفتاح كتابة متاحاً."};
+ if(onProgress)onProgress("أكتب الآن بمحرك Agnes…");
  const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:temperature,max_tokens:6000,messages:[
   {role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},
   {role:"user",content:prompt}]});
@@ -1380,7 +1416,7 @@ async function saveStory(story,idea){const p={id:"p"+Date.now()+"-"+Math.random(
 async function inventFlow(){const n=parseInt($("sceneCount").value,10);
  $("btnInvent").disabled=true;$("createMsg").textContent="جارٍ اختراع فكرة وكتابة قصة كاملة…";
  try{let story=null;
-  if(keys.gemini||keys.agnes){try{story=await aiStory("",n,true,m=>{$("createMsg").textContent=m})}catch(e){$("createMsg").textContent="تعذّرت الكتابة بالذكاء الاصطناعي، استُخدمت فكرة جاهزة وقالب محلي."}}
+  if(keys.gemini||keys.groq||keys.agnes){try{story=await aiStory("",n,true,m=>{$("createMsg").textContent=m})}catch(e){$("createMsg").textContent="تعذّرت الكتابة بالذكاء الاصطناعي، استُخدمت فكرة جاهزة وقالب محلي."}}
   if(!story){const idea=pickIdea();story=localStory(idea,n);story.idea=idea;
    story.title=idea.split("،")[0].slice(0,42)}
   await saveStory(story,story.idea);
@@ -1390,7 +1426,7 @@ $("btnAnotherIdea").onclick=async()=>{if(confirm("توليد قصة جديدة �
 $("ideaChips").innerHTML=IDEA_BANK.slice(0,8).map((x,i)=>'<button class="btn alt" style="display:block;width:100%;text-align:right" onclick="useIdea('+i+')">'+esc(x)+"</button>").join("");
 window.useIdea=async i=>{const idea=IDEA_BANK[i];const n=parseInt($("sceneCount").value,10);
  $("createMsg").textContent="جارٍ كتابة القصة…";let story=null;
- if(keys.gemini||keys.agnes){try{story=await aiStory(idea,n,false,m=>{$("createMsg").textContent=m})}catch(_){}}
+ if(keys.gemini||keys.groq||keys.agnes){try{story=await aiStory(idea,n,false,m=>{$("createMsg").textContent=m})}catch(_){}}
  if(!story){story=localStory(idea,n);story.idea=idea}
  await saveStory(story,idea)};
 function splitPasted(text){const clean=text.replace(/\r/g,"").trim();

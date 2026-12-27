@@ -31,6 +31,9 @@ label{font-weight:700}.note{color:#c9c4b4;font-size:14px;white-space:pre-wrap}.o
 .fullstory .fscene b{color:#f2c14e;display:block;margin-bottom:6px}
 .copybox{white-space:pre-wrap;background:#0d1020;border:1px solid #3a4066;border-radius:12px;padding:12px;word-break:break-word}
 .hidden{display:none!important}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mixrow{display:flex;align-items:center;gap:8px;margin:8px 0}.mixrow label{flex:0 0 118px}.mixrow input[type=range]{flex:1;width:auto;margin:0;padding:0}.mixrow .pct{flex:0 0 44px;text-align:center;color:#c9c4b4}
+.checkrow{border-top:1px solid #2d3354;padding:10px 0}.checkrow .nums{color:#c9c4b4;font-size:14px}
+.checkrow ul{margin:4px 0;padding-inline-start:22px}
 a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direction:ltr;display:inline-block}
 </style>
 </head>
@@ -131,9 +134,31 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
   <div class="row">
    <button class="btn" id="btnPlay">▶ تشغيل</button>
    <button class="btn alt" id="btnStop">⏹ إيقاف</button>
-   <button class="btn alt" id="btnFx">🔔 مؤثرات المشهد: تشغيل</button>
-   <button class="btn alt" id="btnFxTest">🔊 جرّب صوت المؤثرات</button>
   </div>
+  <h3>🎚️ مسارات الصوت</h3>
+  <p class="note">أربعة مسارات مستقلة: الراوي، الموسيقى، المؤثرات، الأجواء. الموسيقى والأجواء تُولّد داخل جوالك مجاناً بلا ملفات ولا حصة، وتتغير بحسب مزاج كل مشهد، وتنخفض تلقائياً أثناء كلام الراوي وترتفع في الفواصل. نفس المزج في المعاينة والفيديو المنزّل، واختياراتك محفوظة على جهازك.</p>
+  <div id="mixer"></div>
+  <div class="row">
+   <button class="btn alt" id="btnFxTest">🔊 جرّب المؤثرات</button>
+   <button class="btn alt" id="btnMusicTest">🎵 جرّب الموسيقى</button>
+   <button class="btn alt" id="btnAmbTest">🌙 جرّب الأجواء</button>
+  </div>
+  <p class="note" id="mixMsg"></p>
+  <h3>🔎 فحص الصوت قبل التنزيل</h3>
+  <p class="note">يفحص صوت الراوي مشهداً مشهداً داخل جوالك: مستوى الصوت، الصمت الطويل، الضوضاء والهمهمة، الانقطاع، والملفات التالفة. التقرير يظهر قبل التنزيل، ولا يمنع التنزيل إلا ملف تالف أو صامت تماماً. الفحص محلي بلا حصة، ويحرّر كل مقطع بعد فحصه.</p>
+  <div class="row"><button class="btn" id="btnAudioCheck">🔎 افحص صوت كل المشاهد</button></div>
+  <p class="note" id="audioCheckMsg"></p>
+  <div id="audioCheckReport"></div>
+  <h3>🎧 معاينة الاستماع بالمزج النهائي</h3>
+  <p class="note">اسمع قبل التنزيل كما سيُصدَّر تماماً: الراوي والموسيقى والمؤثرات والأجواء بالمستويات والخفض التلقائي نفسها. تقدر تسمع القصة كاملة أو مشهداً واحداً تختاره.</p>
+  <label>مشهد للاستماع وحده</label>
+  <select id="listenScene"></select>
+  <div class="row">
+   <button class="btn" id="btnListenMix">🎧 اسمع المزج النهائي كاملاً</button>
+   <button class="btn alt" id="btnListenScene">🎧 اسمع هذا المشهد بالمزج</button>
+   <button class="btn alt" id="btnListenStop">⏹ إيقاف الاستماع</button>
+  </div>
+  <p class="note" id="listenMsg"></p>
   <div class="row" style="margin-top:10px">
    <button class="btn" id="btnDlMainPreview" style="flex:1;font-size:18px;padding:16px">⬇ نزّل الفيديو أفقي 16:9</button>
    <button class="btn alt" id="btnDlTeaserPreview" style="flex:1;font-size:18px;padding:16px">⬇ نزّل مقطعاً عمودياً 9:16</button>
@@ -439,6 +464,13 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return String(h)}
+/* ذاكرة الجوال (بند 4 من التدقيق): تنازل دوري عن الخيط الرئيسي حتى لا
+   تتجمد الواجهة أثناء النسخ/التصدير، وتحرير روابط Object URL والصور
+   المفكوكة فور انتهاء مرحلتها بدل الاحتفاظ بها طوال الجلسة. */
+const yieldMain=()=>new Promise(r=>setTimeout(r,0));
+function revokeUrl(u){if(u)try{URL.revokeObjectURL(u)}catch(_){}}
+function releaseBitmap(b){if(!b)return;try{if(b.close)b.close()}catch(_){}
+ try{if(b.removeAttribute)b.removeAttribute("src")}catch(_){}}
 /* ---------- IndexedDB ---------- */
 let dbP=null;
 function db(){if(dbP)return dbP;dbP=new Promise((res,rej)=>{const r=indexedDB.open("independent-studio",1);
@@ -451,7 +483,7 @@ const putProject=p=>store("projects","readwrite",s=>s.put(p));
 const delProject=id=>store("projects","readwrite",s=>s.delete(id));
 const getMedia=id=>store("media","readonly",s=>s.get(id));
 const putMedia=m=>store("media","readwrite",s=>s.put(m));
-const getAllMedia=()=>store("media","readonly",s=>s.getAll());
+const getAllMediaKeys=()=>store("media","readonly",s=>s.getAllKeys());
 const delMedia=id=>store("media","readwrite",s=>s.delete(id));
 /* ---------- keys ---------- */
 function cleanKeyList(a){const out=[];for(const x of Array.isArray(a)?a:[]){
@@ -467,8 +499,7 @@ const keys={get agnesList(){return keyList("agnes")},get geminiList(){return key
 let lastKeyNote="";const exhaustedKeys=new Set();
 function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="2026-12-27 — مدقق منطقي ومحرر أدبي مستقلان وتقرير إصلاحات";
-let fxOn=true;try{fxOn=localStorage.getItem("fxOn")!=="0"}catch(_){}
+const APP_VERSION="2026-12-27 — فحص صوت قبل التنزيل ومعاينة استماع بالمزج النهائي";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -481,7 +512,7 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
 const BUILD_COMMIT="d195f4bca2110d0d88f3a44c81657d774c1756d9";
-const BUILD_DATE="2026-12-27T14:08:43Z";
+const BUILD_DATE="2026-12-27T14:22:04Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 function refFromPath(path){const p=String(path||"").split("/").filter(Boolean);return p.length>=3?p[2]:""}
@@ -573,7 +604,7 @@ async function renderStories(){projects=(await getAllProjects()).sort((a,b)=>a.c
 window.openStory=async id=>{projects=await getAllProjects();current=projects.find(p=>p.id===id);if(!current)return;
  $("storyTitle").textContent=current.title;$("storyIdea").textContent=current.idea;
  $("fullStoryView").classList.add("hidden");$("fullStoryView").innerHTML="";$("btnToggleFullStory").textContent="📖 اعرض القصة كاملة";
- renderScenes();renderPublish();renderReviewReport();await renderProd();show("story")};
+ renderScenes();renderPublish();renderReviewReport();resetAudioCheck();await renderProd();show("story")};
 async function renderProd(){if(!current)return;const c=await mediaCounts(current);
  const pct=Math.round(100*(c.img+c.aud)/(c.totalImg+c.totalAud||1));
  $("prodBar").style.width=pct+"%";
@@ -588,7 +619,8 @@ function renderScenes(){$("sceneList").innerHTML=current.scenes.map((s,i)=>
  '<span class="note" id="sceneState'+i+'"></span><br><button class="btn alt" onclick="regenSceneImages('+i+')">🔄 إعادة توليد صور هذا المشهد فقط</button></div>').join("");
  current.scenes.forEach(async(s,i)=>{let img=0;for(let sh=0;sh<3;sh++)if(await getMedia(current.id+":img:"+i+":"+sh))img++;
   const aud=await getMedia(current.id+":aud:"+i);const el=$("sceneState"+i);
-  if(el)el.textContent="الصور: "+img+"/3 — الصوت: "+(aud?"جاهز ✅":"غير جاهز")})}
+  if(el)el.textContent="الصور: "+img+"/3 — الصوت: "+(aud?"جاهز ✅":"غير جاهز")});
+ renderListenScenes()}
 window.regenSceneImages=async i=>{if(!current||producing)return;
  if(!confirm("إعادة توليد صور المشهد "+(i+1)+" فقط؟ الصوت وبقية المشاهد لا تُمس."))return;
  for(let sh=0;sh<3;sh++)await delMedia(current.id+":img:"+i+":"+sh);
@@ -603,7 +635,7 @@ $("btnExtend").onclick=async()=>{const base=current.scenes.length;
   visual:"العائلة مجتمعة ليلاً حول طاولة وعلامة جديدة من السر أمامهم",prompt:"Detailed photorealistic film still inside the same old Arab stone house at night: the family gathered around the same low wooden table, the mother in her fixed-color hijab leaning forward with one hand pressed to her chest, eyes fixed on the new clue lying in the center of the table in sharp foreground focus; the son beside her frozen mid-reach, the daughter in her hijab covering her mouth in shock, both looking at the clue, never at the camera; soft natural lamp light, neutral white balance, true-to-life colors, medium three-quarter shot at eye level, olive sofa and faded red rug behind them, no text, no watermark"})}
  await putProject(current);renderScenes();await renderProd();alert("أُضيف فصل من 3 مشاهد في آخر القصة، عدّل نصوصه ثم اضغط أنتج.")};
 $("btnDeleteStory").onclick=async()=>{if(!confirm("حذف هذه القصة ووسائطها نهائياً؟"))return;
- for(const m of await getAllMedia())if(m.id.startsWith(current.id+":"))await delMedia(m.id);
+ for(const id of await getAllMediaKeys())if(id.startsWith(current.id+":")){await delMedia(id);await yieldMain()}
  if(String(current.id).startsWith("seed")){const d=deletedSeeds();if(!d.includes(current.id)){d.push(current.id);localStorage.setItem("deletedSeeds",JSON.stringify(d))}}
  await delProject(current.id);current=null;show("home");renderHome()};
 function publishPack(p){const base=(p.publish&&p.publish.title)?p.publish:null;
@@ -955,10 +987,13 @@ function detailedShotPrompt(p,s,sh){
  "CONTINUITY: same house, same people, same wardrobe and same lighting as the reference image when one is provided; change ONLY the action and camera angle for this phrase. Do NOT add new people, rooms, furniture, props, animals, text, signs or watermarks."+
  elementLock(s)+CANDID_LOCK}
 function shotPrompt(p,s,sh){return detailedShotPrompt(p,s,sh)}
-async function blobDataUri(blob){try{const img=await loadImg(blob);const scale=Math.min(1,768/Math.max(img.width,img.height));
- const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
- c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82)}catch(_){
- return await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(blob)})}}
+async function blobDataUri(blob){let img=null;
+ try{img=await loadBitmap(blob);const scale=Math.min(1,768/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);const uri=c.toDataURL("image/jpeg",.82);
+  releaseBitmap(img);return uri}
+ catch(_){releaseBitmap(img);
+  return await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(blob)})}}
 async function referenceImages(p,i,sh){const refs=[];const seen=new Set();
  const cand=[[0,0],[i,sh-1],[i-1,2],[i,0]];
  for(const[a,b]of cand){if(a<0||b<0||(a===i&&b===sh))continue;const id=p.id+":img:"+a+":"+b;
@@ -1027,7 +1062,7 @@ async function genAudioOnce(p,i,session){throwIfProdCancelled(session);
  const rate=parseInt((part.inlineData.mimeType.match(/rate=(\d+)/)||[])[1]||"24000",10);
  await putMedia({id:p.id+":aud:"+i,blob:pcmToWav(part.inlineData.data,rate),hash:hash("tts-v3:"+text)})}
 /* ---------- production queue ---------- */
-$("btnProduce").onclick=()=>produce(current);
+$("btnProduce").onclick=()=>{try{stopListen(true);resetAudioCheck()}catch(_){}produce(current)};
 async function produce(p){if(producing||prodSession||!p)return false;
  if(otherTabProducing()){prodStatus("الإنتاج يعمل الآن في تبويب آخر من هذا المتصفح، فلم أبدأ إنتاجاً ثانياً حتى لا تتكرر الطلبات. انتظر اكتماله أو أوقفه من تبويبه.");
   return false}
@@ -1251,7 +1286,9 @@ $("btnVoiceTest").onclick=async()=>{if(!keys.gemini){alert("أدخل مفتاح 
   if(!(await getMedia("voicetest:aud:0")))
    await withProdRetry(()=>genAudio(tmp,0,null),"عيّنة صوت الراوي",null,
     msg=>{$("voiceTestMsg").textContent=msg});
-  const m=await getMedia("voicetest:aud:0");const a=new Audio(URL.createObjectURL(m.blob));await a.play();
+  const m=await getMedia("voicetest:aud:0");const vurl=URL.createObjectURL(m.blob);
+  const a=new Audio(vurl);a.onended=a.onerror=()=>revokeUrl(vurl);
+  try{await a.play()}catch(e){revokeUrl(vurl);throw e}
   $("voiceTestMsg").textContent="هذا صوت الراوي الثابت لكل الحلقات."}
  catch(e){$("voiceTestMsg").textContent=e.msg||"تعذّر توليد العيّنة."}
  finally{try{$("btnVoiceTest").disabled=false}catch(_){}}};
@@ -1259,21 +1296,59 @@ $("btnVoiceTest").onclick=async()=>{if(!keys.gemini){alert("أدخل مفتاح 
 const OFFICIAL_LINK="https://raw.githack.com/hassanalasaba7-bit/story-studio/main/index.html";
 function blobArrayBuffer(blob){if(blob.arrayBuffer)return blob.arrayBuffer();
  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsArrayBuffer(blob)})}
-function blobToB64(blob){return new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.readAsDataURL(blob)})}
-function b64ToBlob(b64,type){const bin=atob(b64);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type})}
-function textToB64(t){const bytes=new TextEncoder().encode(t);let bin="";const CH=32768;
- for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));return btoa(bin)}
+/* ترميز Base64 على شرائح صغيرة من الـBlob نفسه: لا نسخة ArrayBuffer كاملة
+   ولا سلسلة data-URL كاملة، وتنازل دوري حتى لا تتجمد الواجهة. */
+async function emitBlobB64(blob,emit){const CH=32766;let n=0;
+ for(let off=0;off<blob.size;off+=CH){const buf=await blob.slice(off,off+CH).arrayBuffer();
+  const bytes=new Uint8Array(buf);let bin="";
+  for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+  await emit(btoa(bin));if(++n%4===0)await yieldMain()}}
+/* فك Base64 على دفعات أيضاً: لا مصفوفة بحجم الملف كله دفعة واحدة */
+async function b64ToBlob(b64,type){const CH=65536,parts=[];let n=0;
+ for(let off=0;off<b64.length;off+=CH){const bin=atob(b64.slice(off,off+CH));
+  const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+  parts.push(arr);if(++n%4===0)await yieldMain()}
+ return new Blob(parts,{type})}
 function b64ToText(b64){const bin=atob(String(b64).replace(/\s/g,""));const bytes=new Uint8Array(bin.length);
  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes)}
-async function makeBackup(){const media=[];
- for(const m of await getAllMedia())media.push({id:m.id,hash:m.hash,type:m.blob.type,data:await blobToB64(m.blob)});
- return{app:"independent-studio",version:1,exportedAt:new Date().toISOString(),projects:await getAllProjects(),media}}
+/* النسخة الاحتياطية تُبنى على دفعات: وسيط واحد في الذاكرة كل مرة،
+   وتُبثّ قطعاً صغيرة إلى وجهتها (أجزاء Blob للتنزيل، أو مرمّز Base64
+   متدفق للرفع) فلا توجد نسخة JSON كاملة ولا كائن يحمل كل الوسائط معاً.
+   الصيغة نفسها كما قبل حرفياً، فالنسخ القديمة تُسترجع كما هي. */
+async function streamBackup(emit,onProgress){
+ const projects=await getAllProjects();
+ await emit('{"app":"independent-studio","version":1,"exportedAt":'+JSON.stringify(new Date().toISOString())+',"projects":'+JSON.stringify(projects)+',"media":[');
+ const ids=await getAllMediaKeys();let count=0;
+ for(const id of ids){let m=await getMedia(id);if(!m||!m.blob)continue;
+  await emit((count?",":"")+'{"id":'+JSON.stringify(m.id)+(m.hash!==undefined?',"hash":'+JSON.stringify(m.hash):"")+',"type":'+JSON.stringify(m.blob.type||"")+',"data":"');
+  await emitBlobB64(m.blob,emit);
+  await emit('"}');m=null;count++;
+  if(onProgress)onProgress(count,ids.length);
+  await yieldMain()}
+ await emit("]}");
+ return{projectCount:projects.length,mediaCount:count}}
+/* مرمّز Base64 متدفق لنص يُبثّ قطعاً (رفع GitHub): يحمل باقي 0-2 بايت
+   بين القطع فقط، ويخرج قطعاً جاهزة لأجزاء جسم الطلب دون سلسلة كاملة. */
+function b64StreamEncoder(out){let carry=new Uint8Array(0);const enc=new TextEncoder();let n=0;
+ return{async push(text){let bytes=enc.encode(text);
+   if(carry.length){const merged=new Uint8Array(carry.length+bytes.length);
+    merged.set(carry);merged.set(bytes,carry.length);bytes=merged;carry=new Uint8Array(0)}
+   const usable=bytes.length-(bytes.length%3);
+   for(let i=0;i<usable;i+=32766){const slice=bytes.subarray(i,Math.min(i+32766,usable));
+    let bin="";for(let k=0;k<slice.length;k+=8192)bin+=String.fromCharCode.apply(null,slice.subarray(k,k+8192));
+    out.push(btoa(bin));if(++n%8===0)await yieldMain()}
+   carry=bytes.slice(usable)},
+  finish(){if(carry.length){let bin="";for(const b of carry)bin+=String.fromCharCode(b);
+   out.push(btoa(bin));carry=new Uint8Array(0)}}}}
 async function applyBackup(d){if(!d||d.app!=="independent-studio"||!Array.isArray(d.projects))throw new Error("bad");
  const existing=await getAllProjects();
  for(const p of d.projects){const ex=existing.find(x=>x.id===p.id);
   if(ex&&ex.title!==p.title){p.id=p.id+"-r"+Date.now()+"-"+Math.random().toString(36).slice(2,6);await putProject(p)}
   else if(!ex)await putProject(p)}
- for(const m of (d.media||[]))await putMedia({id:m.id,hash:m.hash,blob:b64ToBlob(m.data,m.type)});
+ const media=d.media||[];
+ for(let k=0;k<media.length;k++){const m=media[k];media[k]=null; /* تحرير سلسلة Base64 فور أخذها */
+  if(m&&m.id)await putMedia({id:m.id,hash:m.hash,blob:await b64ToBlob(m.data||"",m.type)});
+  await yieldMain()}
  localStorage.setItem("seeded","1");await renderHome()}
 function clearBackupReminder(){localStorage.removeItem("pendingBackupReminder");renderBackupReminder()}
 function renderBackupReminder(){const el=$("backupReminder");if(!el)return;let r=null;
@@ -1282,10 +1357,15 @@ function renderBackupReminder(){const el=$("backupReminder");if(!el)return;let r
   $("backupReminderText").textContent="اكتمل إنتاج «"+r.title+"». نزّل نسخة احتياطية أو ارفعها لحسابك الآن حتى لا تضيع إذا تغيّر الرابط أو المتصفح."}
  else el.style.display="none"}
 async function downloadBackup(msgEl){msgEl.textContent="جارٍ تجهيز النسخة الاحتياطية…";
- const out=await makeBackup();
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));
- a.download="نسخة-استوديو-القصص.json";a.click();clearBackupReminder();
- msgEl.textContent="نزلت النسخة الاحتياطية ✅ (بدون المفاتيح). احفظ الملف عندك."}
+ try{const parts=[];
+  await streamBackup(s=>{parts.push(s)},
+   (done,total)=>{msgEl.textContent="جارٍ تجهيز النسخة الاحتياطية… وسائط "+done+"/"+total});
+  const blob=new Blob(parts,{type:"application/json"});parts.length=0;
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="نسخة-استوديو-القصص.json";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>revokeUrl(a.href),4000);clearBackupReminder();
+  msgEl.textContent="نزلت النسخة الاحتياطية ✅ (بدون المفاتيح). احفظ الملف عندك."}
+ catch(_){msgEl.textContent="تعذّر تجهيز النسخة الاحتياطية. جرّب مرة أخرى."}}
 async function restoreFromFile(file,msgEl){if(!file)return;
  try{const d=JSON.parse(await file.text());await applyBackup(d);
   msgEl.textContent="استُعيدت النسخة ✅ افتح «قصصي السابقة» وستجد قصصك."}
@@ -1330,20 +1410,28 @@ function requireGh(){const g=ghSettings();
  if(!g.owner||!g.repo||!g.token)throw new Error("أدخل حساب GitHub ومستودع النسخ الخاص والمفتاح أولاً، ثم اضغط حفظ إعدادات GitHub.");
  return g}
 async function cloudUpload(){const g=requireGh();$("backupMsg").textContent="جارٍ تجهيز النسخة ورفعها لحسابك…";
- const out=await makeBackup();const content=textToB64(JSON.stringify(out));
+ /* تُبثّ النسخة عبر مرمّز Base64 متدفق إلى أجزاء جسم الطلب مباشرة:
+    لا كائن يحمل كل الوسائط ولا سلسلة JSON/Base64 كاملة في الذاكرة */
+ const b64Parts=[];const encoder=b64StreamEncoder(b64Parts);
+ const info=await streamBackup(s=>encoder.push(s),
+  (done,total)=>{$("backupMsg").textContent="جارٍ تجهيز النسخة ورفعها لحسابك… وسائط "+done+"/"+total});
+ encoder.finish();
  const ref=await ghApi("/git/ref/heads/"+g.branch);
- if(!ref){await ghApi("/contents/"+g.path,{method:"PUT",body:JSON.stringify(
-   {message:"نسخة احتياطية استوديو القصص",content,branch:g.branch})})}
+ if(!ref){const body=new Blob(['{"message":"نسخة احتياطية استوديو القصص","content":"',...b64Parts,'","branch":'+JSON.stringify(g.branch)+'}'],{type:"application/json"});
+  b64Parts.length=0;
+  await ghApi("/contents/"+g.path,{method:"PUT",body})}
  else{const headSha=ref.object.sha;
   const head=await ghApi("/git/commits/"+headSha);
-  const blob=await ghApi("/git/blobs",{method:"POST",body:JSON.stringify({content,encoding:"base64"})});
+  const body=new Blob(['{"content":"',...b64Parts,'","encoding":"base64"}'],{type:"application/json"});
+  b64Parts.length=0;
+  const blob=await ghApi("/git/blobs",{method:"POST",body});
   const tree=await ghApi("/git/trees",{method:"POST",body:JSON.stringify({base_tree:head.tree.sha,
    tree:[{path:g.path,mode:"100644",type:"blob",sha:blob.sha}]})});
   const commit=await ghApi("/git/commits",{method:"POST",body:JSON.stringify(
    {message:"نسخة احتياطية استوديو القصص "+new Date().toISOString(),tree:tree.sha,parents:[headSha]})});
   await ghApi("/git/refs/heads/"+g.branch,{method:"PATCH",body:JSON.stringify({sha:commit.sha})})}
  localStorage.setItem("ghLastSync",new Date().toLocaleString("ar"));clearBackupReminder();renderGhSettings();
- $("backupMsg").textContent="رُفعت نسختك لحسابك في GitHub ✅ ("+out.projects.length+" قصة). تقدر تسترجعها من أي متصفح بنفس الإعدادات."}
+ $("backupMsg").textContent="رُفعت نسختك لحسابك في GitHub ✅ ("+info.projectCount+" قصة). تقدر تسترجعها من أي متصفح بنفس الإعدادات."}
 async function cloudDownload(){const g=requireGh();
  if(!confirm("استرجاع النسخة من حسابك؟ ستُضاف/تُحدّث القصص الموجودة في النسخة على هذا المتصفح."))return;
  $("backupMsg").textContent="جارٍ الاسترجاع من حسابك…";
@@ -1354,7 +1442,7 @@ async function cloudDownload(){const g=requireGh();
  const entry=(tree.tree||[]).find(x=>x.path===g.path);
  if(!entry)throw new Error("لا توجد نسخة احتياطية في المستودع بعد. ارفع نسخة أولاً.");
  const blob=await ghApi("/git/blobs/"+entry.sha);
- const d=JSON.parse(b64ToText(blob.content));await applyBackup(d);
+ let btext=b64ToText(blob.content);blob.content="";const d=JSON.parse(btext);btext=null;await applyBackup(d);
  localStorage.setItem("ghLastSync",new Date().toLocaleString("ar"));renderGhSettings();
  $("backupMsg").textContent="استُرجعت نسختك من حسابك ✅ افتح «قصصي السابقة» وستجد قصصك."}
 $("btnCloudUp").onclick=async()=>{try{await cloudUpload()}catch(e){$("backupMsg").textContent=e.message||"تعذّر الرفع، جرّب لاحقاً."}};
@@ -1400,16 +1488,234 @@ function shotFrame(frac,shotCount,sceneDur,hasNextScene){
  const nextIdx=nextShot>=0?nextShot:0;
  const nextZoom=nextIdx%2?1.05:1;
  return{shot,nextShot,local,fade,zoom,nextZoom}}
-/* سلسلة صوت واحدة: الراوي والمؤثرات عبر ضاغط أمان، والمؤثرات أخفض تحت الراوي */
+/* ===== مسارات الصوت الأربعة (بند 5) =====
+   Narration + Background Music + Sound Effects + Ambient، كل مسار
+   بمفتاح ومستوى مستقلين محفوظين على الجهاز. الموسيقى والأجواء
+   تُولّد محلياً بـ WebAudio لحظة الجدولة: لا خدمة ولا حصة ولا ملفات
+   خارجية. نفس الدوال والمزج في المعاينة والتصدير، وتُجدول مع كل
+   مشهد وتُحرَّر بعده فلا تكسر نافذة المشهدين ولا الجدولة بلا فجوات. */
+const TRACK_DEFS=[["voice","🎙️ صوت الراوي"],["music","🎵 الموسيقى"],
+ ["fx","🔔 المؤثرات"],["amb","🌙 الأجواء"]];
+const TRACK_BASE={voice:1.1,music:.8,fx:.9,amb:.7};
+const MIX_DEFAULTS={voice:{on:true,level:.9},music:{on:true,level:.6},
+ fx:{on:true,level:.8},amb:{on:true,level:.5}};
+let audioMix=JSON.parse(JSON.stringify(MIX_DEFAULTS));
+try{const saved=JSON.parse(localStorage.getItem("audioMixV1")||"null");
+ if(saved){for(const k in MIX_DEFAULTS)if(saved[k]){
+  audioMix[k].on=saved[k].on!==false;
+  const lv=Number(saved[k].level);
+  if(isFinite(lv))audioMix[k].level=Math.min(1,Math.max(0,lv))}}
+ else if(localStorage.getItem("fxOn")==="0")audioMix.fx.on=false}catch(_){}
+function saveMix(){try{localStorage.setItem("audioMixV1",JSON.stringify(audioMix));
+ localStorage.setItem("fxOn",audioMix.fx.on?"1":"0")}catch(_){}}
+function trackGainValue(name){const t=audioMix[name];
+ return t&&t.on?TRACK_BASE[name]*t.level:0}
+/* Ducking: الموسيقى تنخفض إلى 32% والأجواء إلى 45% أثناء كلام الراوي
+   الفعلي (مقاس من موجة صوته) وترتفع في الفواصل بين الجمل والمشاهد */
+const DUCK={music:.32,amb:.45,attack:.25,release:.7};
+/* سلسلة صوت واحدة: أربعة مسارات عبر ضاغط أمان، وللموسيقى والأجواء
+   عقدة خفض تلقائي مستقلة عن مستوى المسار الذي يضبطه حسن */
 function makeAudioChain(ctx,dest){
  const comp=ctx.createDynamicsCompressor();
  comp.threshold.value=-14;comp.knee.value=24;comp.ratio.value=6;
  comp.attack.value=.003;comp.release.value=.25;
  const master=ctx.createGain();master.gain.value=.95;
  comp.connect(master);master.connect(dest);
- const voice=ctx.createGain();voice.gain.value=1;voice.connect(comp);
- const fx=ctx.createGain();fx.gain.value=.45;fx.connect(comp);
- return{voice,fx}}
+ const mk=()=>{const g=ctx.createGain();g.connect(comp);return g};
+ const voice=mk(),fx=mk(),musicDuck=mk(),ambDuck=mk();
+ const music=ctx.createGain();music.connect(musicDuck);
+ const amb=ctx.createGain();amb.connect(ambDuck);
+ const chain={ctx,voice,music,fx,amb,musicDuck,ambDuck,comp,master};
+ for(const k of["voice","music","fx","amb"])chain[k].gain.value=trackGainValue(k);
+ return chain}
+function applyMix(chain){if(!chain)return;
+ for(const k of["voice","music","fx","amb"])
+  chain[k].gain.setTargetAtTime(trackGainValue(k),chain.ctx.currentTime,.05)}
+function resetDuck(chain){if(!chain)return;const t=chain.ctx.currentTime;
+ for(const g of[chain.musicDuck,chain.ambDuck]){
+  try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(1,t)}catch(_){}}}
+/* مقاطع كلام الراوي الفعلية من موجة صوته: نوافذ 80ms وRMS نسبي،
+   تُدمج الفواصل القصيرة فلا يرفرف الخفض بين الكلمات */
+function voiceSegments(buf){if(!buf||!buf.duration)return[];
+ const ch=buf.getChannelData(0),sr=buf.sampleRate,win=Math.floor(sr*.08);
+ const rms=[];let mx=0;
+ for(let i=0;i+win<=ch.length;i+=win){let sum=0,n=0;
+  for(let j=i;j<i+win;j+=2){sum+=ch[j]*ch[j];n++}
+  const r=Math.sqrt(sum/Math.max(1,n));rms.push(r);if(r>mx)mx=r}
+ if(!mx)return[];
+ const thr=Math.max(.01,mx*.16),segs=[];let start=-1;
+ for(let i=0;i<=rms.length;i++){
+  const active=i<rms.length&&rms[i]>=thr;
+  if(active&&start<0)start=i;
+  if(!active&&start>=0){segs.push({start:start*.08,end:i*.08});start=-1}}
+ const merged=[];
+ for(const sg of segs){const last=merged[merged.length-1];
+  if(last&&sg.start-last.end<=.65)last.end=sg.end;else merged.push({...sg})}
+ return merged.filter(sg=>sg.end-sg.start>=.18)
+  .map(sg=>({start:Math.max(0,sg.start-.05),
+   end:Math.min(buf.duration,sg.end+.15)}))}
+/* أتمتة الخفض لمشهد واحد: مرساة 1 عند بدايته، خفض عند كل مقطع كلام،
+   ورفع يكتمل قبل نهاية المشهد فلا تتداخل أتمتة مشهدين */
+function scheduleDucking(chain,segs,at,dur){
+ for(const[g,factor]of[[chain.musicDuck,DUCK.music],[chain.ambDuck,DUCK.amb]]){
+  g.gain.setValueAtTime(1,at);
+  for(const sg of segs){
+   const downStart=Math.max(at,sg.start+at-.18);
+   const downEnd=Math.min(at+dur,Math.max(downStart+.05,sg.start+at+DUCK.attack-.18));
+   g.gain.setValueAtTime(1,downStart);
+   g.gain.linearRampToValueAtTime(factor,downEnd);
+   const upStart=Math.min(at+dur,sg.end+at);
+   const upEnd=Math.min(at+dur,upStart+DUCK.release);
+   g.gain.setValueAtTime(factor,upStart);
+   g.gain.linearRampToValueAtTime(1,Math.max(upStart+.05,upEnd))}}}
+/* تصنيف مزاج المشهد من نصه وموضعه في القصة: كلمات مفتاحية مرجحة
+   وقوس أحداث (غموض في الافتتاح، ذروة قرب النهاية، حسم في الختام) */
+const MOOD_WORDS={
+ sad:["حزن","حزين","دموع","بكاء","يبكي","تبكي","وفاه","مات","رحل","فراق","وحده","وجع","فقد","عزاء","قبر","ذكريات","قلب مكسور","اشتاق"],
+ romantic:["حب","حبيب","عشق","ورده","زواج","خطوبه","ابتسمت له","حضن","دفء","قلبها يدق له","عيناها"],
+ mystery:["سر","غامض","لغز","مفتاح","مقفل","صندوق","رساله مجهوله","اختفي","باب صغير","دفتر","وصيه","لا يعرف احد","من الذي","صوره تصل"],
+ suspense:["فجاه","طرق","خطوات","ظلام","ترقب","انتظار","خوف","قلق","قلبه يدق","صوت عند الباب","لم يجب","سكون"],
+ tension:["خطر","تهديد","صراخ","يصرخ","هروب","مطارده","مواجهه","غضب","شجار","اتهام","شرطه","محكمه","دين","يمسك بها"],
+ calm:["صباح","شمس","هدوء","سلام","شاي","حديقه","نور","امان","طمانينه","ابتسامه","نسيم","فطور"],
+ drama:["اعتراف","الحقيقه","كشف","عائله","عوده","سامح","غفران","قرار","مصير","ابنها","امها","ابوها","اخيرا فهم"]};
+const MOOD_PRIORITY=["tension","suspense","mystery","drama","sad","romantic","calm"];
+function sceneMood(scene,idx,total){
+ const text=normAr(((scene&&scene.narration)||"")+" "+((scene&&scene.visual)||""));
+ const scores={};for(const m in MOOD_WORDS){let sc=0;
+  for(const w of MOOD_WORDS[m]){const nw=normAr(w);let pos=0;
+   while(true){const i=text.indexOf(nw,pos);if(i<0)break;
+    sc+=nw.includes(" ")?2:1;pos=i+nw.length}}
+  scores[m]=sc}
+ const prog=total>1?idx/(total-1):0;
+ if(idx===0){scores.mystery+=1.5;scores.suspense+=1}
+ if(prog>=.6&&prog<.95){scores.tension+=1;scores.drama+=1}
+ if(idx===total-1&&total>1){scores.drama+=1.5;scores.calm+=1;scores.sad+=.5}
+ let mood="mystery",best=-1;
+ for(const m of MOOD_PRIORITY)if(scores[m]>best){best=scores[m];mood=m}
+ const arc=.3+.6*Math.exp(-Math.pow(prog-.75,2)/.09);
+ const intensity=Math.min(1,Math.max(.15,
+  arc+((mood==="tension"||mood==="suspense")?.12:0)));
+ return{mood,intensity:Math.round(intensity*100)/100,scores}}
+/* مكتبة أنواع الموسيقى المحلية: تقدمات أوتار وسلالم وإيقاع لكل مزاج،
+   تُعزف برمجياً (وسادات + باص + لحن مقطوف + نبض عند التشويق/التوتر) */
+const MOOD_DEFS={
+ sad:{label:"حزين",root:220,chordDur:4.6,wave:"triangle",cutoff:850,melody:.35,
+  prog:[[0,3,7],[-4,0,3],[-2,2,5],[-5,-1,2]],scale:[0,2,3,5,7,8,10,12]},
+ romantic:{label:"رومانسي",root:261.63,chordDur:4.2,wave:"sine",cutoff:1400,melody:.55,
+  prog:[[0,4,7],[-3,0,4],[-5,-1,2],[-7,-3,0]],scale:[0,2,4,7,9,12]},
+ mystery:{label:"غموض",root:196,chordDur:5,wave:"triangle",cutoff:750,melody:.3,
+  prog:[[0,3,7],[1,4,8],[-2,1,5],[0,3,7]],scale:[0,2,3,6,7,10,12]},
+ suspense:{label:"تشويق",root:174.61,chordDur:2.6,wave:"triangle",cutoff:950,melody:.45,pulse:.55,
+  prog:[[0,3,7],[0,3,7],[1,4,7],[0,3,6]],scale:[0,1,3,7,10,12]},
+ calm:{label:"هدوء",root:293.66,chordDur:4.8,wave:"sine",cutoff:1600,melody:.5,
+  prog:[[0,4,7],[-5,-1,2],[-3,0,4],[-7,-3,0]],scale:[0,2,4,7,9,12]},
+ tension:{label:"توتر",root:164.81,chordDur:2.2,wave:"sawtooth",cutoff:650,melody:.25,pulse:.42,
+  prog:[[0,1,6],[0,1,6],[-1,2,6],[0,1,7]],scale:[0,1,6,7,12]},
+ drama:{label:"دراما",root:220,chordDur:3.4,wave:"triangle",cutoff:1150,melody:.6,
+  prog:[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]],scale:[0,2,3,5,7,9,10,12]}};
+function seededRng(seed){let a=seed>>>0||1;
+ return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function regNode(reg,node){if(!reg)return node;reg.push(node);
+ node.onended=()=>{try{node.disconnect()}catch(_){}
+  try{node.buffer=null}catch(_){}
+  const i=reg.indexOf(node);if(i>=0)reg.splice(i,1)};return node}
+/* غلاف مشهد: دخول ناعم، وخروج يمتد 1.4 ثانية بعد نهاية المشهد فيتداخل
+   مع دخول المشهد التالي (انتقال نوع سلس)، ويُحسم داخل المشهد الأخير */
+function sceneEnv(ctx,dest,at,dur,last){
+ const g=ctx.createGain(),fade=Math.min(1.4,dur/3),end=at+dur;
+ g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(1,at+fade);
+ if(last){g.gain.setValueAtTime(1,Math.max(at+fade,end-fade));
+  g.gain.linearRampToValueAtTime(0,end)}
+ else{g.gain.setValueAtTime(1,end);
+  g.gain.linearRampToValueAtTime(0,end+1.4)}
+ g.connect(dest);return{g,stopAt:last?end:end+1.4}}
+function scheduleMusic(ctx,dest,mood,intensity,at,dur,last,reg,seed){
+ const def=MOOD_DEFS[mood]||MOOD_DEFS.mystery;
+ const env=sceneEnv(ctx,dest,at,dur,last);
+ const filt=ctx.createBiquadFilter();filt.type="lowpass";
+ filt.frequency.value=def.cutoff*(0.8+intensity*.5);filt.connect(env.g);
+ const rng=seededRng(seed||7),semiF=s=>def.root*Math.pow(2,s/12);
+ let notes=0;
+ const tone=(when,freq,len,gain,type)=>{const o=ctx.createOscillator(),
+  g=ctx.createGain();o.type=type||def.wave;o.frequency.value=freq;
+  g.gain.setValueAtTime(0,when);
+  g.gain.linearRampToValueAtTime(gain,when+Math.min(.9,len*.4));
+  g.gain.setValueAtTime(gain,Math.max(when,when+len-.9));
+  g.gain.linearRampToValueAtTime(0,when+len);
+  o.connect(g);g.connect(filt);regNode(reg,o);
+  o.start(when);o.stop(when+len+.05);notes++};
+ for(let t=at,ci=0;t<env.stopAt;t+=def.chordDur,ci++){
+  const chord=def.prog[ci%def.prog.length];
+  const len=Math.min(def.chordDur+1.2,env.stopAt-t+.2);
+  for(const s of chord)tone(t,semiF(s),len,.052);
+  tone(t,semiF(chord[0]-12),len,.085,"sine")}
+ const beat=def.chordDur/4;
+ for(let t=at+beat;t<at+dur-.3;t+=beat){
+  if(rng()<def.melody*(.45+intensity)){
+   const s=def.scale[Math.floor(rng()*def.scale.length)]+12;
+   const o=ctx.createOscillator(),g=ctx.createGain();
+   o.type="triangle";o.frequency.value=semiF(s);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.075,t+.015);
+   g.gain.exponentialRampToValueAtTime(.0001,t+1.1);
+   o.connect(g);g.connect(filt);regNode(reg,o);
+   o.start(t);o.stop(t+1.15);notes++}}
+ if(def.pulse)for(let t=at;t<at+dur-.2;t+=def.pulse){
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type="sine";o.frequency.value=def.root/2;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(.10*(.55+intensity*.65),t+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,t+.2);
+  o.connect(g);g.connect(filt);regNode(reg,o);
+  o.start(t);o.stop(t+.25);notes++}
+ return{mood,label:def.label,notes,stopAt:env.stopAt}}
+/* الأجواء المحلية: طبقة مستمرة خفيفة تناسب المشهد، منفصلة عن
+   المؤثرات اللحظية، بلا ضوضاء راديو (ضوضاء مفلترة منخفضة فقط) */
+const AMB_DEFS={rain:{label:"مطر خفيف"},night:{label:"ليل هادئ"},
+ dawn:{label:"صباح هادئ"},wind:{label:"رياح خفيفة"},house:{label:"بيت هادئ"}};
+function sceneAmbience(scene,mood){
+ const text=normAr(((scene&&scene.narration)||"")+" "+((scene&&scene.visual)||""));
+ const has=ws=>ws.some(w=>text.includes(normAr(w)));
+ if(has(["مطر","ممطر","امطر"]))return"rain";
+ if(has(["رياح","عاصفه","هواء شديد"]))return"wind";
+ if(has(["صباح","فجر","شمس","شروق","عصافير"]))return"dawn";
+ if(has(["ليل","منتصف الليل","ظلام","قمر","سهر"]))return"night";
+ return(mood==="mystery"||mood==="suspense"||mood==="sad")?"night":"house"}
+function ambNoiseBuf(ctx){const dur=3,b=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate);
+ const d=b.getChannelData(0),edge=Math.floor(ctx.sampleRate*.25);
+ for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ for(let i=0;i<edge;i++){const k=i/edge;
+  d[i]=d[i]*k+d[d.length-edge+i]*(1-k)}return b}
+function scheduleAmbience(ctx,dest,type,at,dur,last,reg,seed){
+ const env=sceneEnv(ctx,dest,at,dur,last);
+ const src=ctx.createBufferSource();src.buffer=ambNoiseBuf(ctx);src.loop=true;
+ const f=ctx.createBiquadFilter(),g=ctx.createGain();
+ const cfg={rain:["lowpass",1000,.34],wind:["bandpass",500,.30],
+  night:["lowpass",320,.16],dawn:["lowpass",500,.12],
+  house:["lowpass",240,.20]}[type]||["lowpass",320,.16];
+ f.type=cfg[0];f.frequency.value=cfg[1];if(type==="wind")f.Q.value=.6;
+ g.gain.value=cfg[2];
+ src.connect(f);f.connect(g);g.connect(env.g);regNode(reg,src);
+ src.start(at);src.stop(env.stopAt+.05);
+ const rng=seededRng((seed||11)+99);let accents=0;
+ const chirp=(t,f0,f1,len,gain)=>{const o=ctx.createOscillator(),
+  og=ctx.createGain();o.type="sine";
+  o.frequency.setValueAtTime(f0,t);
+  o.frequency.exponentialRampToValueAtTime(f1,t+len);
+  og.gain.setValueAtTime(0,t);
+  og.gain.linearRampToValueAtTime(gain,t+len*.3);
+  og.gain.linearRampToValueAtTime(0,t+len);
+  o.connect(og);og.connect(env.g);regNode(reg,o);
+  o.start(t);o.stop(t+len+.05);accents++};
+ if(type==="night")for(let t=at+.8;t<at+dur-.5;t+=.9+rng()*.9)
+  for(let k=0;k<3;k++)chirp(t+k*.14,4300,4300,.05,.006);
+ if(type==="dawn")for(let t=at+1.2;t<at+dur-.6;t+=2+rng()*2.2)
+  chirp(t,2400+rng()*500,3200+rng()*500,.18,.025);
+ if(type==="wind"){const lfo=ctx.createOscillator(),lg=ctx.createGain();
+  lfo.frequency.value=.07;lg.gain.value=220;
+  lfo.connect(lg);lg.connect(f.frequency);regNode(reg,lfo);
+  lfo.start(at);lfo.stop(env.stopAt+.05)}
+ return{type,label:(AMB_DEFS[type]||{}).label||type,accents,stopAt:env.stopAt}}
 let previewChainCache=null;
 function previewChain(){const ctx=fxAudioCtx();
  if(!previewChainCache||previewChainCache.ctx!==ctx)
@@ -1484,99 +1790,636 @@ function playCue(ctx,dest,type,when){
   for(let k=0;k<3;k++){const t=when+k*.38;
    fxBurst(ctx,dest,t,.09,.55,420,1.2);fxTone(ctx,dest,t,120,65,.13,.40)}}
  else if(type==="key"){ /* صليل مفتاح معدني خفيف */
-  fxBurst(ctx,dest,when,.06,.22,5200,6);fxTone(ctx,dest,when+.05,3400,2900,.12,.11);
-  fxTone(ctx,dest,when+.16,4100,3500,.10,.10);fxBurst(ctx,dest,when+.24,.05,.18,4600,6)}
+  fxBurst(ctx,dest,when,.06,.30,5200,6);fxTone(ctx,dest,when+.05,3400,2900,.12,.16);
+  fxTone(ctx,dest,when+.16,4100,3500,.10,.15);fxBurst(ctx,dest,when+.24,.05,.24,4600,6)}
  else if(type==="steps"){ /* خطوات تقترب */
   for(let k=0;k<4;k++){const t=when+k*.45;
-   fxBurst(ctx,dest,t,.07,.13+k*.04,300,1);fxTone(ctx,dest,t,95,60,.09,.12+k*.035)}}
+   fxBurst(ctx,dest,t,.07,.20+k*.05,300,1);fxTone(ctx,dest,t,95,60,.09,.18+k*.04)}}
  else if(type==="rain"){ /* مطر خفيف يتلاشى، لا يستمر */
   const src=ctx.createBufferSource();src.buffer=fxNoiseBuf(ctx,3.2);src.loop=true;
   const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=1400;
   const g=ctx.createGain();g.gain.setValueAtTime(0,when);
-  g.gain.linearRampToValueAtTime(.045,when+.5);g.gain.setValueAtTime(.045,when+2.2);
+  g.gain.linearRampToValueAtTime(.10,when+.5);g.gain.setValueAtTime(.10,when+2.2);
   g.gain.linearRampToValueAtTime(0,when+3.1);
   src.connect(f);f.connect(g);g.connect(dest);src.start(when);src.stop(when+3.2)}
  else if(type==="cry"){ /* نشيج خفيف جداً تحت الراوي */
-  fxTone(ctx,dest,when,520,390,.5,.06,"triangle");fxTone(ctx,dest,when+.62,500,370,.55,.055,"triangle")}
+  fxTone(ctx,dest,when,520,390,.5,.16,"triangle");fxTone(ctx,dest,when+.62,500,370,.55,.15,"triangle")}
  else if(type==="creak"){ /* صرير باب خشبي */
-  fxTone(ctx,dest,when,180,320,.7,.05,"triangle");fxBurst(ctx,dest,when,.7,.015,700,4)}}
+  fxTone(ctx,dest,when,180,320,.7,.14,"triangle");fxBurst(ctx,dest,when,.7,.05,700,4)}}
 function scheduleSceneFxPreview(scene,dur,token){ /* المعاينة: بتوقيت موضع الكلمة */
- if(!fxOn)return;const cues=sceneCues(scene);if(!cues.length)return;
- for(const c of cues){const t=setTimeout(()=>{if(token!==playToken||!playing||!fxOn)return;
+ if(!audioMix.fx.on)return;const cues=sceneCues(scene);if(!cues.length)return;
+ for(const c of cues){const t=setTimeout(()=>{if(token!==playToken||!playing||!audioMix.fx.on)return;
    try{const ctx=fxAudioCtx();playCue(ctx,previewChain().fx,c.type,ctx.currentTime+.02)}catch(_){}},
   Math.max(0,dur*c.frac*1000));fxTimers.push(t)}}
 function scheduleSceneFxExport(ctx,dest,scene,startAt,dur){ /* التنزيل: نفس المؤثرات داخل الملف */
- if(!fxOn)return;for(const c of sceneCues(scene))playCue(ctx,dest,c.type,startAt+dur*c.frac)}
+ if(!audioMix.fx.on)return;for(const c of sceneCues(scene))playCue(ctx,dest,c.type,startAt+dur*c.frac)}
 function clearFxTimers(){fxTimers.forEach(clearTimeout);fxTimers=[]}
-function renderFxBtn(){$("btnFx").textContent="🔔 مؤثرات المشهد: "+(fxOn?"تشغيل":"إيقاف")}
-$("btnFx").onclick=()=>{fxOn=!fxOn;try{localStorage.setItem("fxOn",fxOn?"1":"0")}catch(_){}
- if(!fxOn)clearFxTimers();renderFxBtn()};renderFxBtn();
+/* جدولة صوت الراوي بدالة واحدة للمعاينة والتصدير ومعاينة الاستماع:
+   تلاشٍ قصير في أول الحلقة وآخرها فقط، ولا خفوت بين المشاهد */
+function scheduleVoice(ctx,chain,buf,at,dur,isFirst,isLast,reg){
+ const src=ctx.createBufferSource();src.buffer=buf;
+ const g=ctx.createGain();
+ if(isFirst){g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(1,at+.2)}
+ else g.gain.setValueAtTime(1,at);
+ if(isLast){g.gain.setValueAtTime(1,Math.max(at,at+dur-.35));
+  g.gain.linearRampToValueAtTime(0,at+dur)}
+ src.connect(g);g.connect(chain.voice);src.start(at);src.stop(at+dur+.05);
+ src.onended=()=>{try{src.disconnect()}catch(_){}try{g.disconnect()}catch(_){}
+  try{src.buffer=null}catch(_){}};
+ if(reg)reg.push(src);
+ return src}
+/* جدولة صوت مشهد كاملة بدالة واحدة للمعاينة والتصدير: مؤثرات لحظية
+   + موسيقى مزاج المشهد + أجواؤه + خفض تلقائي تحت كلام الراوي.
+   بذرة ثابتة برقم المشهد فتتطابق النغمات في المعاينة والملف. */
+function scheduleSceneAudio(chain,scene,idx,total,at,dur,buf,reg){
+ const ctx=chain.ctx,last=idx>=total-1;
+ const m=sceneMood(scene,idx,total),ambType=sceneAmbience(scene,m.mood);
+ const seed=1000+idx*131+m.mood.length*17;
+ let music=null,amb=null;const cues=sceneCues(scene);
+ if(audioMix.fx.on)for(const c of cues)playCue(ctx,chain.fx,c.type,at+dur*c.frac);
+ if(audioMix.music.on)music=scheduleMusic(ctx,chain.music,m.mood,m.intensity,at,dur,last,reg,seed);
+ if(audioMix.amb.on)amb=scheduleAmbience(ctx,chain.amb,ambType,at,dur,last,reg,seed);
+ const segs=voiceSegments(buf);
+ scheduleDucking(chain,segs,at,dur);
+ return{mood:m.mood,moodLabel:MOOD_DEFS[m.mood].label,intensity:m.intensity,
+  amb:ambType,ambLabel:AMB_DEFS[ambType].label,cues:cues.map(c=>c.type),
+  speechSegs:segs.length,music,ambInfo:amb}}
+/* واجهة المسارات الأربعة: مفتاح ومستوى لكل مسار، محفوظة على الجهاز
+   وتسري فوراً على المعاينة الجارية */
+function renderMixer(){const box=$("mixer");if(!box)return;box.innerHTML="";
+ for(const[name,label]of TRACK_DEFS){const t=audioMix[name];
+  const row=document.createElement("div");row.className="mixrow";
+  const lab=document.createElement("label");lab.textContent=label;
+  const btn=document.createElement("button");btn.className="btn alt";
+  btn.textContent=t.on?"تشغيل ✅":"إيقاف";
+  btn.onclick=()=>{t.on=!t.on;saveMix();renderMixer();
+   if(previewChainCache)applyMix(previewChainCache.chain);
+   if(name==="fx"&&!t.on)clearFxTimers()};
+  const rng=document.createElement("input");rng.type="range";
+  rng.min="0";rng.max="100";rng.value=String(Math.round(t.level*100));
+  const pct=document.createElement("span");pct.className="pct";
+  pct.textContent=Math.round(t.level*100)+"%";
+  rng.oninput=()=>{t.level=Number(rng.value)/100;
+   pct.textContent=rng.value+"%";saveMix();
+   if(previewChainCache)applyMix(previewChainCache.chain)};
+  row.append(lab,btn,rng,pct);box.appendChild(row)}}
+renderMixer();
+let testSources=[];
+function stopTestSources(){testSources.slice().forEach(x=>{try{x.stop()}catch(_){}});
+ testSources=[]}
+function ensureTrack(name,minLevel){const t=audioMix[name];t.on=true;
+ if(t.level<minLevel)t.level=minLevel;saveMix();renderMixer();
+ if(previewChainCache)applyMix(previewChainCache.chain)}
 let playToken=0;
-$("btnPlay").onclick=()=>{try{fxAudioCtx()}catch(_){}playStory()};
-$("btnFxTest").onclick=()=>{fxOn=true;try{localStorage.setItem("fxOn","1")}catch(_){}renderFxBtn();
- try{const ctx=fxAudioCtx();playCue(ctx,previewChain().fx,"knock",ctx.currentTime+.05);
- playCue(ctx,previewChain().fx,"phone",ctx.currentTime+1.5)}catch(_){}};
+$("btnPlay").onclick=()=>{try{stopListen(true);fxAudioCtx()}catch(_){}playStory()};
+$("btnFxTest").onclick=()=>{ensureTrack("fx",.65);
+ try{const ctx=fxAudioCtx(),t=ctx.currentTime+.05,ch=previewChain();
+  playCue(ctx,ch.fx,"knock",t);playCue(ctx,ch.fx,"phone",t+1.4);
+  playCue(ctx,ch.fx,"key",t+2.6);playCue(ctx,ch.fx,"steps",t+3.4);
+  $("mixMsg").textContent="تسمع الآن: طرق باب، تنبيه هاتف، مفتاح، خطوات — بمستوى المؤثرات الحالي ("+Math.round(audioMix.fx.level*100)+"%)، واضحاً وتحت صوت الراوي."}catch(_){}};
+$("btnMusicTest").onclick=()=>{ensureTrack("music",.6);stopTestSources();
+ try{const ctx=fxAudioCtx(),ch=previewChain(),t=ctx.currentTime+.05;
+  const sc=current&&current.scenes&&current.scenes[0];
+  const m=sc?sceneMood(sc,0,current.scenes.length):{mood:"mystery",intensity:.6};
+  const info=scheduleMusic(ctx,ch.music,m.mood,m.intensity,t,7,true,testSources,4242);
+  if(!playing)scheduleDucking(ch,[{start:2.2,end:4.6}],t,7);
+  $("mixMsg").textContent="تسمع الآن موسيقى «"+info.label+"» مولّدة داخل جوالك. في المنتصف تنخفض وحدها كما يحدث أثناء كلام الراوي، ثم ترتفع في الفاصل."}catch(_){}};
+$("btnAmbTest").onclick=()=>{ensureTrack("amb",.55);stopTestSources();
+ try{const ctx=fxAudioCtx(),ch=previewChain(),t=ctx.currentTime+.05;
+  const sc=current&&current.scenes&&current.scenes[0];
+  const type=sc?sceneAmbience(sc,sceneMood(sc,0,current.scenes.length).mood):"rain";
+  const info=scheduleAmbience(ctx,ch.amb,type,t,6,true,testSources,777);
+  $("mixMsg").textContent="تسمع الآن أجواء «"+info.label+"» مولّدة داخل جوالك، طبقة خفيفة منفصلة عن المؤثرات اللحظية."}catch(_){}};
+window.__studioAudio={sceneMood,sceneAmbience,voiceSegments,trackGainValue,
+ DUCK,MOOD_DEFS,AMB_DEFS,makeAudioChain,scheduleSceneAudio,scheduleDucking,
+ getMix:()=>JSON.parse(JSON.stringify(audioMix))};
+/* ===== فحص الصوت قبل الدمج + معاينة استماع (بند 6 من التدقيق) =====
+   تحليل محلي داخل المتصفح لمقطع راوٍ كل مشهد: مستوى (ذروة ومتوسط
+   كلام)، صمت طويل داخل المقطع وبين المشاهد، ضوضاء وهمهمة كهرباء،
+   انقطاع أو قِصَر شديد مقارنة بالنص، وملف تالف أو صامت تماماً.
+   يفحص مشهداً مشهداً ويحرّر كل Buffer فور انتهائه (حفاظاً على بند 4)،
+   والتقرير عربي لكل مشهد: سليم/تحذير/مشكلة مع السبب والرقم. لا يمنع
+   التصدير إلا التالف/الصامت تماماً/المفقود؛ التحذيرات لا تمنع.
+   الإصلاح من التقرير: إعادة توليد صوت مشهد واحد فقط باختيار حسن
+   الصريح، دون لمس بقية المشاهد أو الصور، والقديم يبقى حتى ينجح
+   الجديد. معاينة الاستماع تستخدم scheduleVoice وscheduleSceneAudio
+   وسلسلة المسارات الأربعة نفسها في التصدير، بنافذة مشهدين. */
+const AUDIO_CHECK={winSec:.05,silenceRms:.004,quietRmsDb:-28,
+ veryQuietRmsDb:-36,loudPeakDb:-.5,clipRatio:.0005,longSilenceSec:2.5,
+ veryLongSilenceSec:5,leadSilenceSec:2,trailSilenceSec:3,
+ gapSilenceSec:3.5,noiseWarnDb:-38,noiseBadDb:-28};
+function dbOf(x){return x>0?20*Math.log10(x):-Infinity}
+function fmtDb(x){return isFinite(x)?x.toFixed(1):"−∞"}
+function fmtSec(x){return (Math.round(x*10)/10)+" ث"}
+function expectedNarrationSec(text){
+ const clean=cleanTts(text||"").replace(/[\u064B-\u065F\u0670\u0640]/g,"");
+ const words=clean.split(/\s+/).filter(Boolean).length;
+ const chars=clean.replace(/\s/g,"").length;
+ return{words,chars,sec:Math.max(words/2.3,chars/11)}}
+function goertzelAmp(ch,start,len,sr,freq){
+ const w=2*Math.PI*freq/sr,coef=2*Math.cos(w);
+ let s0=0,s1=0,s2=0;
+ for(let i=0;i<len;i++){s0=ch[start+i]+coef*s1-s2;s2=s1;s1=s0}
+ const power=s1*s1+s2*s2-coef*s1*s2;
+ return 2*Math.sqrt(Math.max(0,power))/len}
+function finalizeAudioResult(r){
+ r.status=r.reasons.some(x=>x.level==="problem")?"problem":
+  (r.reasons.length?"warn":"ok");return r}
+function analyzeAudioData(data,text){
+ const channels=(data&&data.channels)||[],sr=(data&&data.sampleRate)||0;
+ const n=channels.length?channels[0].length:0;
+ const dur=data&&isFinite(data.duration)?data.duration:(sr?n/sr:0);
+ const exp=expectedNarrationSec(text);
+ const r={duration:dur,peak:0,peakDb:-Infinity,rmsDb:-Infinity,
+  activeRmsDb:-Infinity,noiseDb:null,humHz:0,humAmp:0,leadSilence:0,
+  trailSilence:0,longestSilence:0,silenceRatio:0,clipRatio:0,
+  expectedSec:exp.sec,words:exp.words,reasons:[],blocking:false,status:"ok"};
+ const add=(level,code,txt)=>r.reasons.push({level,code,text:txt});
+ if(!channels.length||!sr||!n||!(dur>0)){
+  add("problem","corrupt","الملف تالف أو فارغ: لا يمكن فكّه صوتاً.");
+  r.blocking=true;return finalizeAudioResult(r)}
+ let peak=0,clip=0,total=0,sumSq=0,dcSum=0,bad=0;
+ for(const ch of channels)for(let i=0;i<ch.length;i++){const v=ch[i];total++;
+  if(!isFinite(v)){bad++;continue}
+  const a=Math.abs(v);if(a>peak)peak=a;if(a>=.999)clip++;
+  sumSq+=v*v;dcSum+=v}
+ r.peak=peak;r.peakDb=dbOf(peak);
+ r.rmsDb=dbOf(Math.sqrt(sumSq/Math.max(1,total)));
+ r.clipRatio=total?clip/total:0;
+ if(bad>total*.01){add("problem","corrupt",
+  "الملف تالف: "+Math.round(100*bad/total)+"% من عيّناته غير صالحة.");
+  r.blocking=true;return finalizeAudioResult(r)}
+ const win=Math.max(1,Math.floor(sr*AUDIO_CHECK.winSec));
+ const winRms=[];
+ for(let st=0;st<n;st+=win){let ss=0,cnt=0;const e=Math.min(n,st+win);
+  for(const ch of channels)for(let i=st;i<e;i++){const v=ch[i];
+   if(isFinite(v)){ss+=v*v;cnt++}}
+  winRms.push(Math.sqrt(ss/Math.max(1,cnt)))}
+ const isSil=x=>x<AUDIO_CHECK.silenceRms;
+ const firstAct=winRms.findIndex(x=>!isSil(x));
+ let lastAct=-1;for(let i=winRms.length-1;i>=0;i--)
+  if(!isSil(winRms[i])){lastAct=i;break}
+ const silCount=winRms.filter(isSil).length;
+ r.silenceRatio=winRms.length?silCount/winRms.length:1;
+ if(firstAct<0||peak<.003){
+  r.leadSilence=dur;r.longestSilence=dur;
+  add("problem","silent","صامت تماماً: الذروة "+fmtDb(r.peakDb)+
+   " dB، لا كلام مسموع في المقطع كله ("+fmtSec(dur)+").");
+  r.blocking=true;return finalizeAudioResult(r)}
+ r.leadSilence=firstAct*AUDIO_CHECK.winSec;
+ r.trailSilence=Math.max(0,dur-(lastAct+1)*AUDIO_CHECK.winSec);
+ let run=0,longest=0;
+ for(let i=firstAct;i<=lastAct;i++){
+  if(isSil(winRms[i])){run++;if(run>longest)longest=run}else run=0}
+ r.longestSilence=longest*AUDIO_CHECK.winSec;
+ let actSq=0,actN=0;
+ for(let i=firstAct;i<=lastAct;i++)
+  if(!isSil(winRms[i])){actSq+=winRms[i]*winRms[i];actN++}
+ const activeRms=Math.sqrt(actSq/Math.max(1,actN));
+ r.activeRmsDb=dbOf(activeRms);
+ /* ضوضاء الخلفية من أهدأ نوافذ المقطع (وقفات الكلام)، إن وجدت */
+ const sorted=winRms.slice().sort((a,b)=>a-b);
+ const p10=sorted[Math.floor(sorted.length*.1)]||0;
+ const noiseFloor=(activeRms>0&&p10<activeRms*.35)?p10:null;
+ if(noiseFloor!==null)r.noiseDb=dbOf(noiseFloor);
+ /* معدل عبور الصفر في أهدأ النوافذ: الضوضاء العشوائية عالية العبور،
+    ولحظات الكلام الخافتة منخفضته، فلا نخلط بينهما */
+ const quietIdx=winRms.map((x,i)=>[x,i]).sort((a,b)=>a[0]-b[0])
+  .slice(0,Math.max(1,Math.floor(winRms.length*.15))).map(x=>x[1]);
+ let zc=0,zn=0;
+ for(const wi of quietIdx){const st=wi*win,e=Math.min(n,st+win);
+  for(let i=st+1;i<e;i++){zn++;
+   if((channels[0][i-1]<0)!==(channels[0][i]<0))zc++}}
+ r.noiseZcr=zn?zc/zn:0;
+ /* همهمة كهرباء 50/60Hz في الوقفات الهادئة */
+ const segLen=Math.floor(sr*.2);let hum50=0,hum60=0,humN=0;
+ if(segLen>0)for(let st=0;st+segLen<=n;st+=segLen){
+  let ss=0;for(let i=st;i<st+segLen;i++)ss+=channels[0][i]*channels[0][i];
+  const segRms=Math.sqrt(ss/segLen);
+  if(segRms>.002&&segRms<activeRms*.3){
+   hum50+=goertzelAmp(channels[0],st,segLen,sr,50);
+   hum60+=goertzelAmp(channels[0],st,segLen,sr,60);humN++}}
+ if(humN){hum50/=humN;hum60/=humN;
+  if(hum50>=hum60){r.humHz=50;r.humAmp=hum50}
+  else{r.humHz=60;r.humAmp=hum60}}
+ /* الأسباب بالأرقام */
+ if(r.clipRatio>=AUDIO_CHECK.clipRatio)
+  add("problem","clip","صارخ ومشبع: "+(r.clipRatio*100).toFixed(2)+
+   "% من العيّنات مقصوصة عند الحد الأقصى (ذروة "+fmtDb(r.peakDb)+
+   " dB)، سيُسمع مشوّهاً.");
+ else if(r.peakDb>=AUDIO_CHECK.loudPeakDb)
+  add("warn","loud","عالٍ جداً: الذروة "+fmtDb(r.peakDb)+
+   " dB قريبة من التشبع.");
+ if(r.activeRmsDb<AUDIO_CHECK.veryQuietRmsDb)
+  add("problem","quiet","خافت جداً: متوسط الكلام "+fmtDb(r.activeRmsDb)+
+   " dB، بالكاد يُسمع على سماعة الجوال.");
+ else if(r.activeRmsDb<AUDIO_CHECK.quietRmsDb)
+  add("warn","quiet","خافت: متوسط الكلام "+fmtDb(r.activeRmsDb)+
+   " dB (الذروة "+fmtDb(r.peakDb)+" dB).");
+ if(r.longestSilence>AUDIO_CHECK.veryLongSilenceSec)
+  add("problem","silence","صمت طويل وسط المقطع: "+
+   fmtSec(r.longestSilence)+" بلا كلام.");
+ else if(r.longestSilence>AUDIO_CHECK.longSilenceSec)
+  add("warn","silence","فراغ صمت وسط المقطع: "+
+   fmtSec(r.longestSilence)+" بلا كلام.");
+ if(r.leadSilence>AUDIO_CHECK.leadSilenceSec)
+  add("warn","lead","يبدأ بصمت "+fmtSec(r.leadSilence)+
+   " قبل أول كلمة.");
+ if(r.trailSilence>AUDIO_CHECK.trailSilenceSec)
+  add("warn","trail","ينتهي بصمت "+fmtSec(r.trailSilence)+
+   " بعد آخر كلمة.");
+ if(r.noiseDb!==null&&isFinite(r.noiseDb)&&
+   (r.noiseZcr>.18||r.humAmp>.02)){
+  const snr=r.activeRmsDb-r.noiseDb;
+  if(r.noiseDb>AUDIO_CHECK.noiseBadDb||snr<10)
+   add("problem","noise","ضوضاء خلفية عالية: "+fmtDb(r.noiseDb)+
+    " dB، والفرق عن الكلام "+fmtDb(snr)+" dB فقط.");
+  else if(r.noiseDb>AUDIO_CHECK.noiseWarnDb||snr<16)
+   add("warn","noise","ضوضاء خلفية مسموعة في الوقفات: "+
+    fmtDb(r.noiseDb)+" dB (الفرق عن الكلام "+fmtDb(snr)+" dB).")}
+ if(r.humAmp>.02&&noiseFloor!==null&&r.humAmp>noiseFloor*1.1)
+  add("warn","hum","همهمة كهرباء محتملة عند "+r.humHz+
+   "Hz في الوقفات (قوتها "+fmtDb(dbOf(r.humAmp))+" dB).");
+ const dc=total?dcSum/total:0;
+ if(Math.abs(dc)>.02)
+  add("warn","dc","انحراف ثابت في الموجة (DC "+dc.toFixed(3)+
+   ") قد يسبب طقطقة عند البدء والانتهاء.");
+ if(exp.words>=5&&dur<1)
+  add("problem","short","قصير جداً: "+fmtSec(dur)+" لنص من "+
+   exp.words+" كلمة، يبدو منقطعاً.");
+ else if(exp.words>=8&&exp.sec>0){
+  const ratio=dur/exp.sec;
+  if(ratio<.5)add("problem","short","قصير جداً مقارنة بنصه: "+
+   fmtSec(dur)+" والمتوقع نحو "+fmtSec(exp.sec)+" لـ"+exp.words+
+   " كلمة، يبدو أن الصوت انقطع قبل إكمال النص.");
+  else if(ratio<.7)add("warn","short","أقصر من المتوقع لنصه: "+
+   fmtSec(dur)+" والمتوقع نحو "+fmtSec(exp.sec)+" لـ"+exp.words+" كلمة.");
+  else if(ratio>2.1)add("warn","long","أطول بكثير من المتوقع لنصه: "+
+   fmtSec(dur)+" والمتوقع نحو "+fmtSec(exp.sec)+" لـ"+exp.words+" كلمة.")}
+ const tail=winRms.slice(-2);
+ const tailRms=tail.length?tail.reduce((a,b)=>a+b,0)/tail.length:0;
+ if(r.trailSilence<.05&&activeRms>0&&tailRms>activeRms*1.15)
+  add("warn","cut","ينتهي فجأة وهو في قوة الكلام، قد يكون مقصوصاً.");
+ return finalizeAudioResult(r)}
+function analyzeAudioBuffer(buf,text){
+ const channels=[];
+ for(let c=0;c<buf.numberOfChannels;c++)channels.push(buf.getChannelData(c));
+ return analyzeAudioData({channels,sampleRate:buf.sampleRate,
+  duration:buf.duration},text)}
+function corruptAudioResult(text,missing){
+ const exp=expectedNarrationSec(text);
+ return finalizeAudioResult({duration:0,peak:0,peakDb:-Infinity,
+  rmsDb:-Infinity,activeRmsDb:-Infinity,noiseDb:null,humHz:0,humAmp:0,
+  leadSilence:0,trailSilence:0,longestSilence:0,silenceRatio:1,
+  clipRatio:0,expectedSec:exp.sec,words:exp.words,blocking:true,
+  reasons:[{level:"problem",code:missing?"missing":"corrupt",
+   text:missing?"لا يوجد ملف صوت لهذا المشهد بعد.":
+    "الملف تالف: تعذّر فكّه صوتاً في المتصفح."}],status:"problem"})}
+/* فراغ الصمت بين مشهدين متتاليين: نهاية الأول + بداية التالي */
+function applyGapWarnings(results){
+ for(const r of results){
+  r.reasons=r.reasons.filter(x=>x.code!=="gap");finalizeAudioResult(r)}
+ for(let k=1;k<results.length;k++){
+  const prev=results[k-1],cur=results[k];
+  if(cur.i!==prev.i+1||prev.blocking||cur.blocking)continue;
+  const gap=prev.trailSilence+cur.leadSilence;
+  if(gap>AUDIO_CHECK.gapSilenceSec){
+   cur.reasons.push({level:"warn",code:"gap",
+    text:"فراغ صمت بين المشهدين "+(prev.i+1)+" و"+(cur.i+1)+": "+
+     fmtSec(gap)+" (نهاية السابق "+fmtSec(prev.trailSilence)+
+     " + بداية هذا "+fmtSec(cur.leadSilence)+")."});
+   finalizeAudioResult(cur)}}
+ return results}
+let audioChecking=false,audioCheckState=null;
+function resetAudioCheck(){
+ audioCheckState=null;
+ const rep=$("audioCheckReport");if(rep)rep.innerHTML="";
+ const msg=$("audioCheckMsg");
+ if(msg)msg.textContent="لم يُفحص الصوت بعد لهذه القصة."}
+function renderListenScenes(){
+ const sel=$("listenScene");if(!sel||!current)return;
+ const keep=sel.value;
+ sel.innerHTML=current.scenes.map((_,i)=>
+  '<option value="'+i+'">المشهد '+(i+1)+"</option>").join("");
+ if(keep&&Number(keep)<current.scenes.length)sel.value=keep}
+function renderAudioReport(p,results){
+ const box=$("audioCheckReport");if(!box)return;
+ const ok=results.filter(r=>r.status==="ok").length;
+ const warn=results.filter(r=>r.status==="warn").length;
+ const bad=results.filter(r=>r.status==="problem").length;
+ const blocking=results.filter(r=>r.blocking).length;
+ let html="<p><b>نتيجة الفحص:</b> <span class='ok'>✅ سليم "+ok+
+  "</span> — <span class='warn'>⚠️ تحذير "+warn+
+  "</span> — <span class='err'>⛔ مشكلة "+bad+"</span>"+
+  (blocking?"<br><span class='err'>"+blocking+
+   " مشهد يمنع التنزيل (تالف أو صامت تماماً أو مفقود) حتى يُصلح.</span>":
+   "<br><span class='note'>لا شيء يمنع التنزيل؛ التحذيرات اختيارك: أصلحها أو نزّل كما هو.</span>")+"</p>";
+ for(const r of results){
+  const icon=r.status==="ok"?"✅ سليم":r.status==="warn"?"⚠️ تحذير":"⛔ مشكلة";
+  const cls=r.status==="ok"?"ok":r.status==="warn"?"warn":"err";
+  html+="<div class='checkrow'><b>المشهد "+(r.i+1)+
+   "</b> — <span class='"+cls+"'>"+icon+"</span>";
+  if(r.duration>0){
+   html+="<div class='nums'>المدة "+fmtSec(r.duration)+
+    " — ذروة الصوت "+fmtDb(r.peakDb)+" dB — متوسط الكلام "+
+    fmtDb(r.activeRmsDb)+" dB — أطول صمت داخلي "+
+    fmtSec(r.longestSilence)+
+    (r.leadSilence>.3?" — صمت البداية "+fmtSec(r.leadSilence):"")+
+    (r.trailSilence>.3?" — صمت النهاية "+fmtSec(r.trailSilence):"")+
+    " — ضوضاء الخلفية "+
+    (r.noiseDb===null?"لا وقفات للحكم":
+     isFinite(r.noiseDb)?fmtDb(r.noiseDb)+" dB":"لا تُذكر")+"</div>"}
+  if(r.reasons.length)
+   html+="<ul>"+r.reasons.map(x=>"<li class='"+
+    (x.level==="problem"?"err":"warn")+"'>"+esc(x.text)+"</li>").join("")+"</ul>";
+  html+="<div class='row'>";
+  if(!r.blocking||r.duration>0)
+   html+="<button class='btn alt' onclick='listenSceneMix("+r.i+
+    ")'>🎧 اسمع هذا المشهد بالمزج</button>";
+  if(r.status!=="ok")
+   html+="<button class='btn' onclick='regenSceneAudio("+r.i+
+    ")'>🔄 أعد توليد صوت هذا المشهد فقط</button>";
+  html+="</div></div>"}
+ box.innerHTML=html}
+async function checkOneSceneAudio(p,i,decodeCtx){
+ const scene=p.scenes[i];
+ const text=(scene&&(scene.tts||scene.narration))||"";
+ const m=await getMedia(p.id+":aud:"+i);
+ if(!m||!m.blob){const r=corruptAudioResult(text,true);r.i=i;return r}
+ let buf=null;
+ try{
+  buf=await decodeCtx.decodeAudioData(await blobArrayBuffer(m.blob));
+  const r=analyzeAudioBuffer(buf,text);r.i=i;return r;
+ }catch(_){const r=corruptAudioResult(text,false);r.i=i;return r}
+ finally{buf=null} /* تحرير Buffer فور انتهاء المشهد (بند 4) */}
+async function runAudioCheck(p,indices,opts){
+ opts=opts||{};
+ while(audioChecking)await sleep(200);
+ if(!p||!indices||!indices.length)
+  return{results:[],blocking:[],warnCount:0,okCount:0};
+ audioChecking=true;
+ const msg=$("audioCheckMsg");
+ const btn=$("btnAudioCheck");if(btn)btn.disabled=true;
+ let decodeCtx=null;
+ try{
+  try{decodeCtx=new(window.OfflineAudioContext||
+   window.webkitOfflineAudioContext)(1,1,24000)}
+  catch(_){decodeCtx=fxAudioCtx()}
+  const results=[];
+  for(let k=0;k<indices.length;k++){
+   const i=indices[k];
+   if(msg)msg.textContent="جارٍ فحص صوت المشهد "+(i+1)+" من "+
+    p.scenes.length+"… ("+(k+1)+"/"+indices.length+")";
+   results.push(await checkOneSceneAudio(p,i,decodeCtx));
+   applyGapWarnings(results);
+   if(current&&current.id===p.id)renderAudioReport(p,results);
+   await yieldMain()}
+  applyGapWarnings(results);
+  audioCheckState={projectId:p.id,indices:indices.slice(),results,at:Date.now()};
+  if(current&&current.id===p.id)renderAudioReport(p,results);
+  const blocking=results.filter(r=>r.blocking);
+  const warnCount=results.filter(r=>r.status==="warn").length;
+  const okCount=results.filter(r=>r.status==="ok").length;
+  if(msg)msg.textContent="اكتمل فحص الصوت: سليم "+okCount+
+   "، تحذير "+warnCount+"، مشكلة "+
+   results.filter(r=>r.status==="problem").length+
+   (blocking.length?". التنزيل ممنوع حتى إصلاح التالف/الصامت.":
+    ". لا شيء يمنع التنزيل.");
+  return{results,blocking,warnCount,okCount};
+ }finally{audioChecking=false;if(btn)btn.disabled=false}}
+/* إصلاح منفرد: صوت مشهد واحد فقط باختيار حسن من التقرير.
+   القديم لا يُحذف قبل نجاح الجديد، وبقية المشاهد والصور لا تُمس. */
+window.regenSceneAudio=async i=>{
+ if(!current||producing||playing||exporting||audioChecking)return;
+ if(!keys.gemini){alert("أدخل مفتاح Gemini أولاً من الإعدادات والمفاتيح.");
+  show("settings");renderKeyStates();return}
+ if(!confirm("إعادة توليد صوت المشهد "+(i+1)+" فقط؟\n"+
+  "سيُستبدل صوت هذا المشهد وحده ويستهلك طلباً من حصة Gemini، "+
+  "وبقية المشاهد والصور لا تُمس. الصوت القديم يبقى حتى ينجح الجديد."))return;
+ try{stopListen(true)}catch(_){}
+ const p=current,session=beginProduction(p);if(!session)return;
+ exhaustedKeys.clear();
+ try{
+  prodStatus("جارٍ إعادة توليد صوت المشهد "+(i+1)+
+   " وحده بطلبك… بقية المشاهد لا تُمس.");
+  await withProdRetry(()=>genAudio(p,i,session),
+   "صوت المشهد "+(i+1),session);
+  prodStatus("أُعيد توليد صوت المشهد "+(i+1)+" وحده ✅ أفحصه الآن…");
+  await renderProd();renderScenes();
+  let decodeCtx=null;
+  try{decodeCtx=new(window.OfflineAudioContext||
+   window.webkitOfflineAudioContext)(1,1,24000)}
+  catch(_){decodeCtx=fxAudioCtx()}
+  const one=await checkOneSceneAudio(p,i,decodeCtx);
+  if(audioCheckState&&audioCheckState.projectId===p.id){
+   const k=audioCheckState.results.findIndex(r=>r.i===i);
+   if(k>=0)audioCheckState.results[k]=one;
+   else audioCheckState.results.push(one);
+   audioCheckState.results.sort((a,b)=>a.i-b.i);
+   applyGapWarnings(audioCheckState.results);
+   renderAudioReport(p,audioCheckState.results);
+   const msg=$("audioCheckMsg");
+   if(msg)msg.textContent="أُعيد توليد صوت المشهد "+(i+1)+
+    " وحده وفُحص: "+(one.status==="ok"?"✅ سليم الآن":
+     one.status==="warn"?"⚠️ ما زال فيه تحذير (شوف التقرير)":
+     "⛔ ما زالت فيه مشكلة (شوف التقرير)")+". بقية المشاهد لم تُمس."}
+  else await runAudioCheck(p,p.scenes.map((_,x)=>x));
+ }catch(e){
+  const m=(e&&e.msg)||"تعذّرت إعادة توليد الصوت. الصوت القديم باقٍ كما هو، وبقية المشاهد لم تُمس.";
+  prodStatus(m);alert(m)}
+ finally{endProduction(session)}};
+/* معاينة استماع بالمزج النهائي: نفس scheduleVoice وscheduleSceneAudio
+   وسلسلة المسارات الأربعة والخفض التلقائي في التصدير، بنافذة
+   مشهدين في الذاكرة (الحالي يُشغَّل والتالي يُفكّ أثناءه). */
+let listenToken=0,listening=false,listenSources=[];
+function stopListen(silent){
+ listenToken++;listening=false;
+ listenSources.slice().forEach(x=>{try{x.stop()}catch(_){}});
+ listenSources=[];
+ if(previewChainCache)resetDuck(previewChainCache.chain);
+ if(!silent){const m=$("listenMsg");
+  if(m)m.textContent="توقفت معاينة الاستماع."}}
+async function listenMix(indices,label){
+ if(!current||playing||exporting||producing||audioChecking){
+  const m=$("listenMsg");
+  if(m)m.textContent="انتظر انتهاء التشغيل أو الإنتاج أو الفحص الحالي أولاً.";
+  return false}
+ const p=current;
+ const mediaKeys=new Set(await getAllMediaKeys());
+ const missing=indices.find(i=>!mediaKeys.has(p.id+":aud:"+i));
+ const msg=$("listenMsg");
+ if(missing!==undefined){
+  if(msg)msg.textContent="صوت المشهد "+(missing+1)+
+   " غير جاهز بعد — اضغط أنتج الفيديو كاملاً أولاً.";
+  return false}
+ stopListen(true);stopTestSources();
+ const tok=++listenToken;listening=true;
+ const ctx=fxAudioCtx();try{await ctx.resume()}catch(_){}
+ const chain=previewChain();applyMix(chain);resetDuck(chain);
+ const waitUntil=async t=>{
+  while(tok===listenToken&&ctx.currentTime<t)await sleep(150);
+  return tok===listenToken};
+ try{
+  let at=ctx.currentTime+.15,asset=null;
+  const load=async i=>{
+   const m=await getMedia(p.id+":aud:"+i);
+   if(!m||!m.blob)return null;
+   const buf=await ctx.decodeAudioData(await blobArrayBuffer(m.blob));
+   return{i,buf,dur:buf.duration}};
+  asset=await load(indices[0]);
+  if(tok!==listenToken)return false;
+  if(!asset)throw new Error("corrupt");
+  for(let pos=0;pos<indices.length;pos++){
+   const a=asset,i=a.i,dur=a.dur,startAt=Math.max(at,ctx.currentTime+.05);
+   scheduleVoice(ctx,chain,a.buf,startAt,dur,pos===0,
+    i===p.scenes.length-1,listenSources);
+   scheduleSceneAudio(chain,p.scenes[i],i,p.scenes.length,
+    startAt,dur,a.buf,listenSources);
+   a.buf=null; /* المصدر يحتفظ به حتى ينتهي ثم يُحرَّر */
+   if(msg)msg.textContent="🎧 تسمع الآن "+label+" — المشهد "+(i+1)+
+    " من "+p.scenes.length+" بالمزج النهائي كما سيُصدَّر…";
+   at=startAt+dur;
+   if(pos<indices.length-1){
+    if(!await waitUntil(startAt+.05))return false;
+    asset=await load(indices[pos+1]);
+    if(tok!==listenToken)return false;
+    if(!asset)throw new Error("corrupt")}
+   else{
+    const tail=i===p.scenes.length-1?0:1.4;
+    if(!await waitUntil(at+tail))return false}}
+  if(msg)msg.textContent="انتهت معاينة الاستماع ✅ هذا هو المزج الذي سيخرج في الفيديو المنزّل.";
+  return true;
+ }catch(e){
+  if(tok===listenToken&&msg)
+   msg.textContent="تعذّرت معاينة الاستماع: مقطع صوت تالف أو غير قابل للفك. افحص الصوت فوق لتعرف المشهد المتضرر.";
+  return false;
+ }finally{
+  if(tok===listenToken){listening=false;resetDuck(chain)}}}
+window.listenSceneMix=i=>listenMix([i],"المشهد "+(i+1));
+$("btnAudioCheck").onclick=()=>{try{stopListen(true)}catch(_){}
+ if(current)runAudioCheck(current,current.scenes.map((_,i)=>i))};
+$("btnListenMix").onclick=()=>{
+ if(current)listenMix(current.scenes.map((_,i)=>i),"القصة كاملة")};
+$("btnListenScene").onclick=()=>{
+ const sel=$("listenScene");
+ if(current&&sel)listenMix([Number(sel.value)],
+  "المشهد "+(Number(sel.value)+1))};
+$("btnListenStop").onclick=()=>stopListen(false);
+Object.assign(window.__studioAudio,{analyzeAudioData,analyzeAudioBuffer,
+ expectedNarrationSec,applyGapWarnings,AUDIO_CHECK,scheduleVoice,
+ runAudioCheck,listenMix,stopListen,
+ getAudioCheck:()=>audioCheckState,isListening:()=>listening});
+
 $("btnStop").onclick=()=>stopPlay();
-function stopPlay(){playing=false;playToken++;clearFxTimers();try{stopPlaySources()}catch(_){}const a=$("narration");a.volume=0;a.pause();$("subtitle").textContent="توقف"}
+function stopPlay(){playing=false;playToken++;clearFxTimers();stopTestSources();try{stopListen(true)}catch(_){}
+ try{stopPlaySources()}catch(_){}
+ if(previewChainCache)resetDuck(previewChainCache.chain);
+ const a=$("narration");a.volume=0;a.pause();$("subtitle").textContent="توقف";
+ try{$("titleCard").style.display="none"}catch(_){}}
 async function sceneMedia(p,i){const imgs=[];for(let sh=0;sh<3;sh++){const m=await getMedia(p.id+":img:"+i+":"+sh);if(m)imgs.push(m.blob)}
  const aud=await getMedia(p.id+":aud:"+i);return{imgs,aud:aud?aud.blob:null}}
 let playSources=[];
 function stopPlaySources(){playSources.forEach(x=>{try{x.stop()}catch(_){}});playSources=[]}
+/* المعاينة على دفعات (بند 4): نافذة مشهدين فقط في الذاكرة — المشهد
+   الحالي والتالي — يُفكّ التالي ويُجدول أثناء تشغيل الحالي على ساعة
+   الصوت نفسها فلا فجوات، ويُحرَّر كل مشهد (روابط صوره وBuffer صوته)
+   فور انتهائه بدل تحميل القصة كلها قبل البدء. */
+let previewShownUrls=[];
+async function loadPreviewScene(p,i,ctx){const m=await sceneMedia(p,i);if(!m.aud)return null;
+ const buf=await ctx.decodeAudioData(await blobArrayBuffer(m.aud));
+ return{i,urls:m.imgs.map(b=>URL.createObjectURL(b)),buf,dur:buf.duration,src:null}}
+function releasePreviewAsset(a,front,back){if(!a)return;
+ const shown=new Set();
+ for(const el of[front,back]){if(el&&el.dataset&&el.dataset.k){
+  const parts=el.dataset.k.split(":").map(Number);
+  if(parts[0]===a.i&&a.urls[parts[1]])shown.add(a.urls[parts[1]])}}
+ a.urls.forEach((u,sh)=>{if(shown.has(u))previewShownUrls.push({u,k:a.i+":"+sh});else revokeUrl(u)});
+ a.urls=[];a.buf=null;
+ if(a.src){try{a.src.disconnect()}catch(_){}a.src=null}}
 async function playStory(){if(!current||playing)return;const p=current;playing=true;const tok=++playToken;
  let front=$("imgA"),back=$("imgB");
+ previewShownUrls.forEach(x=>revokeUrl(x.u));previewShownUrls=[];
  const ctx=fxAudioCtx();try{await ctx.resume()}catch(_){}
- const assets=[];
- for(let i=0;i<p.scenes.length;i++){const m=await sceneMedia(p,i);
-  if(!m.aud){$("subtitle").textContent="صوت المشهد "+(i+1)+" غير جاهز بعد — اضغط أنتج الفيديو كاملاً";playing=false;return}
-  assets.push({i,imgs:m.imgs,urls:m.imgs.map(b=>URL.createObjectURL(b)),
-   buf:await ctx.decodeAudioData(await blobArrayBuffer(m.aud))})}
- $("titleCardText").textContent=p.title;$("titleCard").style.display="flex";
- front.style.zIndex=1;back.style.zIndex=2;back.style.opacity=0;front.style.opacity=0;
- front.dataset.k="";back.dataset.k="";
- if(assets[0].urls[0]){front.src=assets[0].urls[0];front.dataset.k="0:0";
-  front.style.opacity=1;front.style.transform="scale(1)"}
- await sleep(TITLE_CARD_SEC*1000);if(tok!==playToken){playing=false;return}$("titleCard").style.display="none";
- /* جدولة كل المشاهد متصلة على ساعة صوت واحدة عبر سلسلة واحدة بضاغط أمان:
-    لا خفوت للراوي بين المشاهد، تلاشٍ قصير في أول الحلقة وآخرها فقط */
- const chain=previewChain();
- const t0=ctx.currentTime+.15;let at=t0;const spans=[];
- assets.forEach((a,ai)=>{const src=ctx.createBufferSource();src.buffer=a.buf;
-  const g=ctx.createGain();const dur=a.buf.duration;
-  if(ai===0){g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(1,at+.2)}
-  else g.gain.setValueAtTime(1,at);
-  if(ai===assets.length-1){g.gain.setValueAtTime(1,Math.max(at,at+dur-.35));
-   g.gain.linearRampToValueAtTime(0,at+dur)}
-  src.connect(g);g.connect(chain.voice);src.start(at);src.stop(at+dur+.05);
-  playSources.push(src);
-  if(fxOn)for(const c of sceneCues(p.scenes[a.i]))playCue(ctx,chain.fx,c.type,at+dur*c.frac);
-  spans.push({a,start:at-t0,dur});at+=dur});
- const total=at-t0;
- await new Promise(res=>{const tick=()=>{if(tok!==playToken){res();return}
-   const el=ctx.currentTime-t0;
-   if(el>=total){res();return}
-   let si=spans.findIndex(x=>el>=x.start&&el<x.start+x.dur);
-   if(si<0)si=el<0?0:spans.length-1;
-   const sp=spans[si];
-   const frac=Math.min(1,Math.max(0,(el-sp.start)/sp.dur));
-   const sub=subtitleAt(cleanTts(p.scenes[sp.a.i].narration),frac);
-   $("subtitle").innerHTML=sub.words.map((x,k)=>k===sub.wordIdx?'<span class="gold">'+esc(x)+"</span>":esc(x)).join(" ");
-   if(sp.a.urls.length){
-    const fr=shotFrame(frac,sp.a.urls.length,sp.dur,si<spans.length-1);
-    const key=sp.a.i+":"+fr.shot;
-    if(front.dataset.k!==key){const tmp=front;front=back;back=tmp;
-     front.src=sp.a.urls[fr.shot];front.dataset.k=key}
-    front.style.zIndex=1;back.style.zIndex=2;
-    front.style.opacity=1;front.style.transform="scale("+fr.zoom+")";
-    let nextUrl=null,nextKey="";
-    if(fr.fade>0){
-     if(fr.nextShot>=0){nextUrl=sp.a.urls[fr.nextShot];nextKey=sp.a.i+":"+fr.nextShot}
-     else if(spans[si+1]&&spans[si+1].a.urls[0]){
-      nextUrl=spans[si+1].a.urls[0];nextKey=spans[si+1].a.i+":0"}}
-    if(nextUrl){if(back.dataset.k!==nextKey){back.src=nextUrl;back.dataset.k=nextKey}
-     back.style.opacity=fr.fade;back.style.transform="scale("+fr.nextZoom+")"}
-    else back.style.opacity=0}
-   requestAnimationFrame(tick)};tick()});
- if(tok===playToken){playing=false;clearFxTimers();stopPlaySources();$("subtitle").textContent="انتهت القصة 🌙"}}
+ const loaded=new Map();const spans=[];let loaderDone=false,totalEnd=0;
+ try{
+  /* فحص الجاهزية بالمفاتيح فقط دون تحميل أي وسيط في الذاكرة */
+  const mediaKeys=new Set(await getAllMediaKeys());
+  const missing=p.scenes.findIndex((_,i)=>!mediaKeys.has(p.id+":aud:"+i));
+  if(missing>=0){$("subtitle").textContent="صوت المشهد "+(missing+1)+" غير جاهز بعد — اضغط أنتج الفيديو كاملاً";return}
+  const first=await loadPreviewScene(p,0,ctx);
+  if(!first){$("subtitle").textContent="صوت المشهد 1 غير جاهز بعد — اضغط أنتج الفيديو كاملاً";return}
+  loaded.set(0,first);
+  if(tok!==playToken)return;
+  $("titleCardText").textContent=p.title;$("titleCard").style.display="flex";
+  front.style.zIndex=1;back.style.zIndex=2;back.style.opacity=0;front.style.opacity=0;
+  front.dataset.k="";back.dataset.k="";
+  if(first.urls[0]){front.src=first.urls[0];front.dataset.k="0:0";
+   front.style.opacity=1;front.style.transform="scale(1)"}
+  await sleep(TITLE_CARD_SEC*1000);if(tok!==playToken)return;$("titleCard").style.display="none";
+  /* جدولة متصلة على ساعة صوت واحدة عبر سلسلة واحدة بضاغط أمان:
+     لا خفوت للراوي بين المشاهد، تلاشٍ قصير في أول الحلقة وآخرها فقط */
+  const chain=previewChain();applyMix(chain);resetDuck(chain);stopTestSources();
+  const t0=ctx.currentTime+.15;
+  const schedule=(a,at)=>{const dur=a.dur;
+   a.src=scheduleVoice(ctx,chain,a.buf,at,dur,a.i===0,
+    a.i===p.scenes.length-1,playSources);
+   scheduleSceneAudio(chain,p.scenes[a.i],a.i,p.scenes.length,at,dur,a.buf,playSources);
+   spans.push({a,start:at-t0,dur});totalEnd=at-t0+dur};
+  schedule(first,t0);
+  /* المحمّل: لا يحمّل المشهد التالي إلا أثناء تشغيل الحالي */
+  const loader=(async()=>{for(let i=1;i<p.scenes.length;i++){
+     while(tok===playToken&&ctx.currentTime<t0+spans[i-1].start)await sleep(200);
+     if(tok!==playToken)return;
+     for(const[idx,old]of[...loaded])if(idx<i-1){releasePreviewAsset(old,front,back);loaded.delete(idx)}
+     const a=await loadPreviewScene(p,i,ctx);
+     if(tok!==playToken){releasePreviewAsset(a,front,back);return}
+     if(!a)return;
+     loaded.set(i,a);
+     const prev=spans[i-1];
+     schedule(a,Math.max(t0+prev.start+prev.dur,ctx.currentTime+.05));
+     await yieldMain()}
+    loaderDone=true})();
+  loader.catch(()=>{loaderDone=true});
+  let lastSubKey="";
+  await new Promise(res=>{const tick=()=>{if(tok!==playToken){res();return}
+    const el=ctx.currentTime-t0;
+    if(loaderDone&&el>=totalEnd){res();return}
+    let si=spans.findIndex(x=>el>=x.start&&el<x.start+x.dur);
+    if(si<0)si=el<0?0:spans.length-1;
+    const sp=spans[si];
+    const frac=Math.min(1,Math.max(0,(el-sp.start)/sp.dur));
+    const sub=subtitleAt(cleanTts(p.scenes[sp.a.i].narration),frac);
+    const subKey=sp.a.i+"|"+sub.wordIdx+"|"+sub.words.join(" ");
+    if(subKey!==lastSubKey){lastSubKey=subKey;
+     $("subtitle").innerHTML=sub.words.map((x,k)=>k===sub.wordIdx?'<span class="gold">'+esc(x)+"</span>":esc(x)).join(" ")}
+    if(sp.a.urls.length){
+     const fr=shotFrame(frac,sp.a.urls.length,sp.dur,si<spans.length-1||sp.a.i<p.scenes.length-1);
+     const key=sp.a.i+":"+fr.shot;
+     if(front.dataset.k!==key){const tmp=front;front=back;back=tmp;
+      front.src=sp.a.urls[fr.shot];front.dataset.k=key}
+     front.style.zIndex=1;back.style.zIndex=2;
+     front.style.opacity=1;front.style.transform="scale("+fr.zoom+")";
+     let nextUrl=null,nextKey="";
+     if(fr.fade>0){
+      if(fr.nextShot>=0){nextUrl=sp.a.urls[fr.nextShot];nextKey=sp.a.i+":"+fr.nextShot}
+      else if(spans[si+1]&&spans[si+1].a.urls[0]){
+       nextUrl=spans[si+1].a.urls[0];nextKey=spans[si+1].a.i+":0"}}
+     if(nextUrl){if(back.dataset.k!==nextKey){back.src=nextUrl;back.dataset.k=nextKey}
+      back.style.opacity=fr.fade;back.style.transform="scale("+fr.nextZoom+")"}
+     else back.style.opacity=0}
+    /* تحرير المشاهد المنتهية فور تجاوزها */
+    for(const[idx,a]of[...loaded])if(idx<sp.a.i){releasePreviewAsset(a,front,back);loaded.delete(idx)}
+    /* روابط الصورة المعروضة سابقاً تُحرَّر فور انتقال العرض عنها */
+    previewShownUrls=previewShownUrls.filter(x=>{
+     if(front.dataset.k===x.k||back.dataset.k===x.k)return true;
+     revokeUrl(x.u);return false});
+    requestAnimationFrame(tick)};tick()});
+  await loader.catch(()=>{});
+  if(tok===playToken)$("subtitle").textContent="انتهت القصة 🌙";
+ }finally{
+  for(const a of loaded.values())releasePreviewAsset(a,front,back);
+  loaded.clear();
+  if(tok===playToken){playing=false;clearFxTimers();stopPlaySources()}}}
 /* ---------- export / download ---------- */
 function setDlMsg(t){$("dlMsg").textContent=t;const e=$("dlMsgPreview");if(e)e.textContent=t}
 function drawCover(ctx,img,w,h,zoom){const s=Math.max(w/img.width,h/img.height)*zoom;const dw=img.width*s,dh=img.height*s;
@@ -1584,29 +2427,62 @@ function drawCover(ctx,img,w,h,zoom){const s=Math.max(w/img.width,h/img.height)*
 function wrapText(ctx,text,x,y,maxW,lh){const words=text.split(/\s+/);let line="",yy=y;
  for(const wd of words){const test=line?line+" "+wd:wd;if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,yy);line=wd;yy+=lh}else line=test}
  if(line)ctx.fillText(line,x,yy);return yy}
-async function loadImg(blob){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(blob)})}
+async function loadImg(blob){return new Promise((res,rej)=>{const url=URL.createObjectURL(blob);
+ const img=new Image();
+ img.onload=()=>{revokeUrl(url);res(img)};
+ img.onerror=e=>{revokeUrl(url);rej(e)};
+ img.src=url})}
+/* صورة مفكوكة قابلة للإغلاق الصريح بعد مرحلتها (ImageBitmap) */
+async function loadBitmap(blob){
+ if(window.createImageBitmap){try{return await window.createImageBitmap(blob)}catch(_){}}
+ return loadImg(blob)}
+/* التصدير على دفعات (بند 4): نافذة مشهدين فقط — الحالي والتالي يُفكّ
+   أثناء تركيب الحالي ويُجدول على ساعة الصوت نفسها فلا فجوات — ويُحرَّر
+   كل مشهد (ImageBitmaps وBuffer) فور انتهائه. */
+async function loadExportScene(p,i,actx){const m=await sceneMedia(p,i);
+ if(!m.aud||!m.imgs.length)return null;
+ const imgs=[];for(const b of m.imgs){imgs.push(await loadBitmap(b));await yieldMain()}
+ const buf=await actx.decodeAudioData(await blobArrayBuffer(m.aud));
+ return{i,imgs,buf,dur:buf.duration,src:null}}
+function releaseExportAsset(a){if(!a)return;
+ for(const img of a.imgs)releaseBitmap(img);
+ a.imgs=[];a.buf=null;
+ if(a.src){try{a.src.disconnect()}catch(_){}a.src=null}}
 $("btnCancelDl").onclick=()=>{exportCancel=true};
 $("btnCancelDlPreview").onclick=()=>{exportCancel=true};
 async function exportVideo(vertical){if(!current||exporting)return;const p=current;
  const sceneIdx=vertical?p.scenes.map((_,i)=>i).slice(0,6):p.scenes.map((_,i)=>i);
- const assets=[];for(const i of sceneIdx){const m=await sceneMedia(p,i);
-  if(!m.aud||!m.imgs.length){alert("المشهد "+(i+1)+" غير جاهز بعد. اضغط أنتج الفيديو كاملاً أولاً.");return}
-  assets.push({i,imgs:await Promise.all(m.imgs.map(loadImg)),aud:m.aud})}
+ /* فحص الجاهزية بالمفاتيح فقط دون تحميل أي وسيط في الذاكرة */
+ const mediaKeys=new Set(await getAllMediaKeys());
+ for(const i of sceneIdx)
+  if(!mediaKeys.has(p.id+":aud:"+i)||![0,1,2].some(sh=>mediaKeys.has(p.id+":img:"+i+":"+sh))){
+   alert("المشهد "+(i+1)+" غير جاهز بعد. اضغط أنتج الفيديو كاملاً أولاً.");return}
+ /* فحص صوت قبل الدمج (بند 6): تقرير قبل التنزيل، ولا يمنع التنزيل
+    إلا مشكلة حقيقية (ملف تالف أو صامت تماماً أو مفقود) */
+ try{stopListen(true)}catch(_){}
+ const gate=await runAudioCheck(p,sceneIdx,{forExport:true});
+ if(gate.blocking.length){
+  alert("توقف التنزيل: صوت "+gate.blocking.map(r=>"المشهد "+(r.i+1)).join(" و")+
+   " تالف أو صامت تماماً، فالفيديو سيخرج بلا راوٍ في هذا الموضع.\n"+
+   "شوف تقرير فحص الصوت فوق، وأعد توليد صوت المشهد المتضرر وحده من التقرير، ثم نزّل.");
+  const repEl=$("audioCheckReport");
+  if(repEl&&repEl.scrollIntoView)repEl.scrollIntoView({behavior:"smooth"});
+  return}
+ if(gate.warnCount)setDlMsg("فحص الصوت قبل التنزيل: "+gate.warnCount+
+  " مشهد فيه تحذير (شوف التقرير فوق). أكمل التنزيل كما طلبت.");
  exporting=true;exportCancel=false;$("btnCancelDl").disabled=false;$("btnCancelDlPreview").disabled=false;
  const W=vertical?720:1280,H=vertical?1280:720;
  const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const ctx=canvas.getContext("2d");ctx.filter="none";
  const actx=new(window.AudioContext||window.webkitAudioContext)();try{await actx.resume()}catch(_){}
  const dest=actx.createMediaStreamDestination();
  const chain=makeAudioChain(actx,dest);
- for(const asset of assets)asset.buf=await actx.decodeAudioData(await blobArrayBuffer(asset.aud));
- const stream=new MediaStream([...canvas.captureStream(24).getVideoTracks(),...dest.stream.getAudioTracks()]);
+ const loaded=new Map();const spans=[];const sources=[];
+ const posOf=new Map(sceneIdx.map((v,k)=>[v,k]));
+ let loaderDone=false,totalEnd=0,finished=false,rec=null,recDone=null;
  const mime=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||"";
- const rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:650000,audioBitsPerSecond:64000});
- const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
- const done=new Promise(res=>rec.onstop=res);rec.start(1000);
- /* نفس خط المعاينة الزمني: ذوبان بين اللقطات والمشاهد وحركة ناعمة لكل لقطة */
+ const chunks=[];
  const drawScene=(asset,nextAsset,frac)=>{ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
-  const fr=shotFrame(frac,asset.imgs.length,asset.buf.duration,!!nextAsset);
+  const fr=shotFrame(frac,asset.imgs.length,asset.dur,!!nextAsset||posOf.get(asset.i)<sceneIdx.length-1);
   drawCover(ctx,asset.imgs[fr.shot],W,H,fr.zoom);
   if(fr.fade>0){const nx=fr.nextShot>=0?asset.imgs[fr.nextShot]:(nextAsset&&nextAsset.imgs[0]);
    if(nx){ctx.globalAlpha=fr.fade;drawCover(ctx,nx,W,H,fr.nextZoom);ctx.globalAlpha=1}}
@@ -1625,48 +2501,81 @@ async function exportVideo(vertical){if(!current||exporting)return;const p=curre
    for(const x of ln){ctx.fillStyle=x.k===sub.wordIdx?"#f2c14e":"#ffffff";
     ctx.fillText(x.wd,cx,yy);cx-=x.w+spaceW}
    yy+=lh}};
- try{ /* بطاقة عنوان قصيرة مرسومة إطاراً بإطار */
+ try{
+  const first=await loadExportScene(p,sceneIdx[0],actx);
+  if(!first){alert("المشهد "+(sceneIdx[0]+1)+" غير جاهز بعد. اضغط أنتج الفيديو كاملاً أولاً.");return}
+  loaded.set(sceneIdx[0],first);
+  const stream=new MediaStream([...canvas.captureStream(24).getVideoTracks(),...dest.stream.getAudioTracks()]);
+  rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:650000,audioBitsPerSecond:64000});
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  recDone=new Promise(res=>rec.onstop=res);rec.start(1000);
+  /* بطاقة عنوان قصيرة مرسومة إطاراً بإطار */
   const titleStart=performance.now();
   await new Promise(res=>{const drawTitle=()=>{
     const el=(performance.now()-titleStart)/1000;
     if(el>=TITLE_CARD_SEC||exportCancel){res();return}
     ctx.fillStyle="#10131f";ctx.fillRect(0,0,W,H);
-    if(assets[0].imgs[0])drawCover(ctx,assets[0].imgs[0],W,H,1+.03*easeInOut(el/TITLE_CARD_SEC));
+    if(first.imgs[0])drawCover(ctx,first.imgs[0],W,H,1+.03*easeInOut(el/TITLE_CARD_SEC));
     ctx.fillStyle="rgba(5,6,14,.55)";ctx.fillRect(0,0,W,H);ctx.textAlign="center";
     ctx.font="900 "+(vertical?58:64)+"px system-ui,Tahoma";ctx.fillStyle="#f2c14e";
     wrapText(ctx,p.title,W/2,H/2,W-100,vertical?76:82);
     requestAnimationFrame(drawTitle)};drawTitle()});
   if(!exportCancel){
-  /* جدولة الصوت والمؤثرات كلها متصلة مقدماً على ساعة واحدة عبر ضاغط أمان:
+  /* جدولة الصوت والمؤثرات متصلة على ساعة واحدة عبر ضاغط أمان:
      لا خفوت للراوي بين المشاهد، تلاشٍ قصير في أول الحلقة وآخرها فقط */
-  const spans=[];let at=actx.currentTime+.1;const t0=at;
-  assets.forEach((asset,ai)=>{const buf=asset.buf,dur=buf.duration;
-   const src=actx.createBufferSource();src.buffer=buf;
-   const vg=actx.createGain();
-   if(ai===0){vg.gain.setValueAtTime(0,at);vg.gain.linearRampToValueAtTime(1,at+.2)}
-   else vg.gain.setValueAtTime(1,at);
-   if(ai===assets.length-1){vg.gain.setValueAtTime(1,Math.max(at,at+dur-.35));
-    vg.gain.linearRampToValueAtTime(0,at+dur)}
-   src.connect(vg);vg.connect(chain.voice);src.start(at);src.stop(at+dur+.05);
-   scheduleSceneFxExport(actx,chain.fx,p.scenes[asset.i],at,dur);
-   spans.push({asset,start:at-t0,dur});at+=dur});
-  const totalDur=at-t0;let lastMsgScene=-1;
-  await new Promise(res=>{const tick=()=>{const el=actx.currentTime-t0;
-    if(el>=totalDur||exportCancel){res();return}
-    let si=spans.findIndex(x=>el>=x.start&&el<x.start+x.dur);
-    if(si<0)si=el<0?0:spans.length-1;
-    const sp=spans[si];
-    drawScene(sp.asset,spans[si+1]?spans[si+1].asset:null,
-     Math.min(1,Math.max(0,(el-sp.start)/sp.dur)));
-    if(sp.asset.i!==lastMsgScene){lastMsgScene=sp.asset.i;
-     setDlMsg("جارٍ تركيب الفيديو… المشهد "+(sp.asset.i+1)+" من "+p.scenes.length+" — لا تغلق الصفحة")}
-    requestAnimationFrame(tick)};tick()})}
- }finally{rec.stop();await done;exporting=false;$("btnCancelDl").disabled=true;$("btnCancelDlPreview").disabled=true;actx.close().catch(()=>{})}
- if(exportCancel){setDlMsg("أُلغي التنزيل.");return}
- const blob=new Blob(chunks,{type:mime.split(";")[0]||"video/webm"});
+  const t0=actx.currentTime+.1;
+  const schedule=(asset,at,ai)=>{const dur=asset.dur;
+   asset.src=scheduleVoice(actx,chain,asset.buf,at,dur,ai===0,
+    ai===sceneIdx.length-1,sources);
+   scheduleSceneAudio(chain,p.scenes[asset.i],asset.i,p.scenes.length,at,dur,asset.buf,sources);
+   spans.push({asset,start:at-t0,dur});totalEnd=at-t0+dur};
+  schedule(first,t0,0);
+  /* المحمّل: لا يحمّل المشهد التالي إلا أثناء تركيب الحالي */
+  const loader=(async()=>{for(let ai=1;ai<sceneIdx.length;ai++){
+     while(!exportCancel&&actx.currentTime<t0+spans[ai-1].start)await sleep(200);
+     if(exportCancel)return;
+     for(const[idx,old]of[...loaded])if(posOf.get(idx)<ai-1){releaseExportAsset(old);loaded.delete(idx)}
+     const a=await loadExportScene(p,sceneIdx[ai],actx);
+     if(exportCancel||!a){releaseExportAsset(a);return}
+     loaded.set(sceneIdx[ai],a);
+     const prev=spans[ai-1];
+     schedule(a,Math.max(t0+prev.start+prev.dur,actx.currentTime+.05),ai);
+     await yieldMain()}
+    loaderDone=true})();
+  loader.catch(()=>{loaderDone=true});
+  let lastMsgScene=-1,lastDraw=0;
+  await new Promise(res=>{const tick=now=>{const el=actx.currentTime-t0;
+    if(exportCancel||(loaderDone&&el>=totalEnd)){res();return}
+    /* رسم بمعدل التقاط الكانفس نفسه (24 إطاراً) لا بمعدل الشاشة:
+       نصف عمل الخيط الرئيسي تقريباً، والواجهة تبقى مستجيبة */
+    if(now-lastDraw>=1000/24){lastDraw=now;
+     let si=spans.findIndex(x=>el>=x.start&&el<x.start+x.dur);
+     if(si<0)si=el<0?0:spans.length-1;
+     const sp=spans[si];
+     drawScene(sp.asset,spans[si+1]?spans[si+1].asset:null,
+      Math.min(1,Math.max(0,(el-sp.start)/sp.dur)));
+     if(sp.asset.i!==lastMsgScene){lastMsgScene=sp.asset.i;
+      setDlMsg("جارٍ تركيب الفيديو… المشهد "+(sp.asset.i+1)+" من "+p.scenes.length+" — لا تغلق الصفحة")}
+     /* تحرير المشاهد المنتهية فور تجاوزها */
+     for(const[idx,a]of[...loaded])if(posOf.get(idx)<si){releaseExportAsset(a);loaded.delete(idx)}}
+    requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+  await loader.catch(()=>{});
+  }
+  finished=true;
+ }finally{
+  if(rec){try{rec.stop()}catch(_){}await recDone}
+  for(const a of loaded.values())releaseExportAsset(a);
+  loaded.clear();
+  for(const src of sources){try{src.stop()}catch(_){}}
+  exporting=false;$("btnCancelDl").disabled=true;$("btnCancelDlPreview").disabled=true;
+  actx.close().catch(()=>{})}
+ if(!finished)return;
+ if(exportCancel){chunks.length=0;setDlMsg("أُلغي التنزيل.");return}
+ const blob=new Blob(chunks,{type:mime.split(";")[0]||"video/webm"});chunks.length=0;
  const ext=blob.type.includes("mp4")?"mp4":"webm";
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download=p.title+(vertical?"-عمودي":"")+"."+ext;a.click();
+ setTimeout(()=>revokeUrl(a.href),4000);
  setDlMsg("نزل الفيديو ✅ حجمه "+(blob.size/1048576).toFixed(1)+" ميجابايت")}
 $("btnDlMain").onclick=()=>exportVideo(false);
 $("btnDlTeaser").onclick=()=>exportVideo(true);
@@ -1675,12 +2584,17 @@ $("btnDlTeaserPreview").onclick=()=>exportVideo(true);
 $("btnThumb").onclick=async()=>{if(!current)return;const m=await sceneMedia(current,0);
  const canvas=document.createElement("canvas");canvas.width=1280;canvas.height=720;const ctx=canvas.getContext("2d");
  ctx.fillStyle="#10131f";ctx.fillRect(0,0,1280,720);
- if(m.imgs[0])drawCover(ctx,await loadImg(m.imgs[0]),1280,720,1);
+ if(m.imgs[0]){const img=await loadBitmap(m.imgs[0]);drawCover(ctx,img,1280,720,1);releaseBitmap(img)}
  ctx.fillStyle="rgba(5,6,14,.5)";ctx.fillRect(0,0,1280,720);ctx.textAlign="center";
  const pkT=publishPack(current);ctx.fillStyle="rgba(5,6,14,.72)";ctx.fillRect(0,470,1280,250);
  ctx.font="900 104px system-ui,Tahoma";ctx.lineWidth=10;ctx.strokeStyle="#000";ctx.fillStyle="#ffd23e";
  const tt=pkT.thumbText||current.title;wrapText(ctx,tt,640,600,1160,120);
- const a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="صورة-مصغرة-"+current.title+".png";a.click()};
+ const save=blob=>{if(!blob)return;const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="صورة-مصغرة-"+current.title+".png";a.click();
+  setTimeout(()=>revokeUrl(a.href),4000)};
+ if(canvas.toBlob)canvas.toBlob(save,"image/png");
+ else{const a=document.createElement("a");a.href=canvas.toDataURL("image/png");
+  a.download="صورة-مصغرة-"+current.title+".png";a.click()}};
 /* ---------- invent idea / suggestions / paste ---------- */
 const IDEA_BANK=[
  "أم تصلها كل ليلة رسالة صوتية من رقم زوجها الراحل، وفي كل رسالة كلمة واحدة فقط",
@@ -2063,7 +2977,7 @@ $("btnBundle").onclick=()=>{if(!current)return;const pk=publishPack(current);con
   shorts:{videoFile:slug+"/video-9x16.mp4",caption:pk.title+" "+pk.tags},
   scenes:current.scenes.length,createdAt:new Date().toISOString()};
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:"application/json"}));
- a.download=slug+"-publish-bundle.json";a.click()};
+ a.download=slug+"-publish-bundle.json";a.click();setTimeout(()=>revokeUrl(a.href),4000)};
 /* ---------- init ---------- */
 (async()=>{try{try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(_){}
  await seedIfNeeded();await renderHome();renderBackupReminder();

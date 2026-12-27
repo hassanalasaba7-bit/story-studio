@@ -225,12 +225,12 @@ details.drawer[open] summary{margin-bottom:10px;border-bottom:1px solid var(--bo
 #playerWrap img.show{opacity:1}
 #subtitle{
  z-index:3;position:absolute;left:4%;right:4%;bottom:5%;text-align:center;
- font-size:clamp(16px,4.3vw,26px);font-weight:800;
+ font-size:clamp(21px,5.6vw,34px);font-weight:900;line-height:1.35;
  text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 4px #000;
- background:rgba(7,9,18,.5);backdrop-filter:blur(4px);
+ background:rgba(7,9,18,.72);backdrop-filter:blur(4px);
  border-radius:14px;padding:7px 12px;transition:top .2s ease,bottom .2s ease;
 }
-#playerWrap.vertical-mode #subtitle{bottom:auto;top:14%;font-size:clamp(16px,4.4vw,22px)}
+#playerWrap.vertical-mode #subtitle{bottom:auto;top:14%;font-size:clamp(21px,5.8vw,30px)}
 #subtitle .gold{color:var(--gold)}
 #titleCard{z-index:3;position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:rgba(5,6,14,.62);padding:20px}
 #titleCard div{font-size:clamp(24px,7vw,46px);font-weight:900;color:var(--gold);text-shadow:0 4px 18px #000}
@@ -545,7 +545,7 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
    <h3>🎞️ المشاهد واللقطات (قابلة للتحرير)</h3>
    <p class="note">اضغط على أي صورة مصغّرة لتكبيرها. تعديل مشهد واحد يحفظ تشكيل وصوت بقية المشاهد دون إعادتها.</p>
    <div class="row" style="margin-bottom:8px">
-    <button class="btn alt sm" id="btnFillVisuals">🖼️ أصلح أوصاف الصور: وصف مختلف لكل مشهد وبرومبت إنجليزي مفصل</button>
+    <button class="btn alt sm" id="btnFillVisuals">🖼️ أصلح أوصاف الصور: برومبت إنجليزي مفصل مختلف لكل مشهد</button>
    </div>
    <p class="note" id="fillVisualsMsg"></p>
    <div id="sceneList"></div>
@@ -1359,7 +1359,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v2.9 — حجم بسقف فعلي وصور متحركة وانتقالات بلا تشويش — 2026-12-27";
+const APP_VERSION="v3.0 — برومبت إنجليزي لكل مشهد وصور تتغير وانتقالات نظيفة — 2026-12-27";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -1371,8 +1371,8 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    هو آخر commit معروف وقت تحرير هذه النسخة، وBUILD_DATE وقت تحريرها؛
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
-const BUILD_COMMIT="e182c2a93025d0a78a27a49945a9ddb15c6aea20";
-const BUILD_DATE="2026-12-27T18:40:00Z";
+const BUILD_COMMIT="dba5c320df5f73be8f6a676e4b07fd79fcfbabf5";
+const BUILD_DATE="2026-12-27T18:55:00Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 let UPDATE_DEFER_POLL_MS=4000;
@@ -1595,6 +1595,7 @@ async function renderStories(){
   if(await deleteStoryById(el.dataset.deleteId)){await renderStories();await renderHome();showToast("حُذفت القصة ووسائطها ✅ وبقية قصصك كما هي")}})}
 /* ---------- story open/render ---------- */
 window.openStory=async id=>{projects=await getAllProjects();current=projects.find(p=>p.id===id);if(!current)return;
+ try{if(repairSceneVisuals(current.scenes,current))await putProject(current)}catch(_){}
  $("storyTitle").textContent=sanitizeSecrets(current.title);$("storyIdea").textContent=sanitizeSecrets(current.idea);
  $("fullStoryView").classList.add("hidden");$("fullStoryView").innerHTML="";$("btnToggleFullStory").textContent="📖 اعرض القصة كاملة";
  const fb=$("storyFormatBadge");if(fb)fb.textContent=(current.scenes.length<=5?"📱 ريلز ":"🎬 قصة ")+current.scenes.length+" مشاهد";
@@ -1713,7 +1714,7 @@ function renderScenes(){
  '<div class="scene"><b>المشهد '+(i+1)+'</b>'+
  '<div class="shot-strip" id="sceneStrip'+i+'"><div class="shot-thumb">لقطة 1</div><div class="shot-thumb">لقطة 2</div><div class="shot-thumb">لقطة 3</div></div>'+
  '<label>نص الراوي</label><textarea rows="3" id="nar'+i+'">'+esc(s.narration)+'</textarea>'+
- '<label>وصف الصورة (مختلف لكل مشهد ومربوط بنصه)</label><textarea rows="3" id="vis'+i+'">'+esc(s.visual)+'</textarea>'+
+ '<label>Image prompt — English, different for every scene</label><textarea dir="ltr" style="text-align:left" rows="4" id="vis'+i+'">'+esc(s.visual)+'</textarea>'+
  '<span class="note" id="sceneState'+i+'"></span><div id="sceneCheck'+i+'"></div><p class="note" id="sceneCheckMsg'+i+'"></p>'+
  '<div class="row"><button class="btn sm" onclick="evaluateSceneImages('+i+')">🖼️ قيّم الصور</button>'+
  '<button class="btn alt sm" onclick="regenSceneImages('+i+')">🔄 أعد صور هذا المشهد</button></div></div>').join("");
@@ -1743,8 +1744,8 @@ $("btnSaveScenes").onclick=async()=>{const changed=[];
   const newVisual=$("vis"+i).value.trim(),newNarration=$("nar"+i).value.trim();
   const visDiff=newVisual!==oldVisual,narDiff=newNarration!==oldNarration;
   if(visDiff||narDiff)changed.push(i);
-  if(visDiff){s.prevVisual=oldVisual;s.prevPrompt=String(s.prompt||"");s.prompt=buildSceneEnglishPrompt({narration:newNarration},current,i)}
-  s.narration=newNarration;s.visual=newVisual;
+  if(visDiff){s.prevVisual=oldVisual;s.prevPrompt=String(s.prompt||"");s.prompt=isDetailedEnglish(newVisual)?newVisual:buildSceneEnglishPrompt({narration:newNarration},current,i)}
+  s.narration=newNarration;s.visual=isDetailedEnglish(newVisual)?newVisual:(s.prompt||buildSceneEnglishPrompt({narration:newNarration},current,i));
   if(narDiff||!s.tts)s.tts=newNarration});
  await putProject(current);
  for(const i of changed)for(let sh=0;sh<3;sh++){const m=await getMedia(current.id+":img:"+i+":"+sh);
@@ -1767,7 +1768,7 @@ try{$("btnExportSingleStory").onclick=async()=>{if(!current)return;
 $("btnExtend").onclick=async()=>{const base=current.scenes.length;
  for(let k=0;k<3;k++){const n=base+k+1;current.scenes.push({narration:"وفي المشهد "+n+" اقترب السر خطوة جديدة، ولم يعد أحد في البيت ينام كما كان.",
   tts:"وَفِي الْمَشْهَدِ التَّالِي اقْتَرَبَ السِّرُّ خُطْوَةً جَدِيدَةً، وَلَمْ يَعُدْ أَحَدٌ فِي الْبَيْتِ يَنَامُ كَمَا كَانَ.",
-  visual:"العائلة مجتمعة ليلاً حول طاولة وعلامة جديدة من السر أمامهم",prompt:"Detailed photorealistic film still inside the same old Arab stone house at night: the family gathered around the same low wooden table, the mother in her fixed-color hijab leaning forward with one hand pressed to her chest, eyes fixed on the new clue lying in the center of the table in sharp foreground focus; the son beside her frozen mid-reach, the daughter in her hijab covering her mouth in shock, both looking at the clue, never at the camera; soft natural lamp light, neutral white balance, true-to-life colors, medium three-quarter shot at eye level, olive sofa and faded red rug behind them, no text, no watermark"})}
+  visual:"Detailed photorealistic film still inside the same old Arab stone house at night: the family gathered around the same low wooden table, the mother in her fixed-color hijab leaning forward with one hand pressed to her chest, eyes fixed on the new clue lying in the center of the table in sharp foreground focus; the son beside her frozen mid-reach, the daughter in her hijab covering her mouth in shock, both looking at the clue, never at the camera; soft natural lamp light, neutral white balance, true-to-life colors, medium three-quarter shot at eye level, olive sofa and faded red rug behind them, no text, no watermark",prompt:"Detailed photorealistic film still inside the same old Arab stone house at night: the family gathered around the same low wooden table, the mother in her fixed-color hijab leaning forward with one hand pressed to her chest, eyes fixed on the new clue lying in the center of the table in sharp foreground focus; the son beside her frozen mid-reach, the daughter in her hijab covering her mouth in shock, both looking at the clue, never at the camera; soft natural lamp light, neutral white balance, true-to-life colors, medium three-quarter shot at eye level, olive sofa and faded red rug behind them, no text, no watermark"})}
  await putProject(current);markQualityGateStale(current);renderScenes();await renderProd();alert("أُضيف فصل من 3 مشاهد في آخر القصة، عدّل نصوصه ثم اضغط أنتج.")};
 try{$("btnPurgeStoryMedia").onclick=async()=>{
  if(!current||producing||exporting||playing)return;
@@ -2130,7 +2131,7 @@ function bibleShotPrompt(p,s,sh){return candidShotPrompt(p,s,sh)+
  " CONTINUITY RULES: same house, same room layout, same furniture positions, same characters, same wardrobe, same time-of-day lighting as the reference image when one is provided. Change ONLY the action and camera angle needed for this exact phrase. Do NOT add new people, new rooms, new furniture, new props, animals, text, signs, or any element not named in the phrase or the house/people bibles. If the phrase mentions an object, that object is the visual center."}
 function isDetailedEnglish(x){const s=String(x||"");const latin=(s.match(/[A-Za-z]/g)||[]).length;
  return s.length>=160&&latin/s.length>0.55}
-function detailedShotPrompt(p,s,sh){
+function legacyDetailedShotPrompt(p,s,sh){
  const phrase=phraseForShot(s,sh);
  const direction=isDetailedEnglish(s.prompt)?cleanScenePrompt(s.prompt):
   "No detailed English direction was stored for this scene, so build the picture ONLY from the exact Arabic narration phrase and Arabic visual note below, translating their event literally and precisely. Arabic visual note: «"+String(s.visual||"").trim()+"». Do not invent a different event, person, object or place.";
@@ -2168,6 +2169,29 @@ function prevDetailedShotPrompt(p,s,sh){
  "8) STYLE: photorealistic live-action film still, real people, real fabric and stone textures, cinematic composition, 16:9. "+
  "CONTINUITY: same house, same people, same wardrobe and same lighting as the reference image when one is provided; change ONLY the action and camera angle for this phrase. Do NOT add new people, rooms, furniture, props, animals, text, signs or watermarks."+
  elementLock(s)+CANDID_LOCK}
+function detailedShotPrompt(p,s,sh){
+ /* v3.0: البرومبت المرسل إنجليزي فقط ومربوط بحدث هذا المشهد حرفياً.
+    لا نص عربي، لا بيت مرجعي يفرض نفس الغرفة والوضعية: العنصر الأساسي
+    (صحن/مائدة/مطر/عجوز...) في المقدمة والمكان والفعل يتغيران كل مشهد،
+    والثبات للوجوه والحجاب فقط. */
+ const direction=isDetailedEnglish(s.prompt)?cleanScenePrompt(s.prompt):
+  (isDetailedEnglish(s.visual)?cleanScenePrompt(s.visual):buildSceneEnglishPrompt(s,p,0));
+ const cameras=[
+  "CAMERA: wide shot, 35mm lens feel, eye-level three-quarter side angle; the key object and the people's reactions are both clearly visible.",
+  "CAMERA: medium shot from a clearly different side angle, 50mm lens feel, eye-level; waist-up framing with hands, faces and the key object in one frame.",
+  "CAMERA: close-up, 85mm lens feel, shallow depth of field; the key object or the hands performing the action fill the foreground in sharp focus, faces softly visible behind."];
+ return HIJAB+"DETAILED PHOTOREALISTIC IMAGE PROMPT — follow every numbered line exactly. "+
+ "1) SCENE DIRECTION (English, this scene only): "+direction+" "+
+ "2) EXACT ACTION NOW: "+sceneActionEn(s)+" Show precisely this action with hands and body language, at this second of the story and no other moment. "+
+ "3) KEY OBJECT IN FOREGROUND, large, sharp and unmistakable: "+sceneElements(s).map(e=>e[2]).join(", ")+". It must be present and central; an image without it is wrong. "+
+ "4) PLACE (changes with the story): "+sceneSettingEn(s)+" Same house materials and family identity as the other scenes, but a NEW composition: do NOT copy any reference room layout, sofa position, doorway framing or standing pose from another scene. "+
+ "5) PEOPLE: "+scenePeopleEn(p,s)+" Same faces, ages, clothes and fixed hijab colors in every scene; every woman in a fully covering modest hijab and modest loose clothing. "+
+ "6) FACES AND GAZE: "+sceneEmotionEn(s)+" Eyes look at each other or at the key object, never at the camera. "+
+ "7) "+cameras[sh]+" "+
+ styleLightingLine(p)+
+ "8) STYLE: photorealistic live-action film still, real people, real fabric and stone textures, cinematic composition, 16:9. "+
+ "DIFFERENT-FROM-OTHER-SCENES RULE: this image must visibly differ from every other scene image in place, action, pose and key object. No repeated living-room lineup, no one merely standing and staring. Do NOT add text, signs, watermarks, cartoon or illustration."+
+ elementLock(s)+CANDID_LOCK}
 function shotPrompt(p,s,sh){return detailedShotPrompt(p,s,sh)}
 async function blobDataUri(blob){let img=null;
  try{img=await loadBitmap(blob);const scale=Math.min(1,768/Math.max(img.width,img.height));
@@ -2196,7 +2220,7 @@ async function blobDataUri(blob){let img=null;
    automatic references (manual "أنشئ المراجع الثابتة" only). References
    travel in backup/GitHub sync as ordinary media + project metadata; old
    backups without them restore and work as before. */
-var VISUAL_REFS={maxCharacters:4,maxTotal:5,maxPerRun:5,maxPerDay:40,maxSentPerShot:4};
+var VISUAL_REFS={maxCharacters:4,maxTotal:5,maxPerRun:5,maxPerDay:40,maxSentPerShot:2};
 let visualRefManualBusy=false,visualRefRenderToken=0,visualRefThumbUrls=[];
 const visualRefUriCache=new Map();
 function sanitizeVisualRefMeta(x){if(!x||typeof x!=="object")return null;
@@ -2242,17 +2266,12 @@ function storyCharacters(p){const listed=normalizeCharacters(p&&p.characters);
   look:String((p&&p.consistency)||"the same Arab family member in modest clothing").slice(0,500)}]}
 function visualRefPlan(p){
  if(p&&p.visualRefs&&Array.isArray(p.visualRefs.items)&&p.visualRefs.items.length){
-  const items=p.visualRefs.items.map(sanitizeVisualRefMeta).filter(Boolean).slice(0,VISUAL_REFS.maxTotal);
-  if(items.length&&!items.some(x=>x.kind==="house"))
-   items.push({key:"house",kind:"house",name:"البيت",label:"البيت وغرفه الأساسية",
-    desc:HOUSE_BIBLE,status:"missing",attempts:0});
+  const items=p.visualRefs.items.map(sanitizeVisualRefMeta).filter(x=>x&&x.kind==="character").slice(0,VISUAL_REFS.maxTotal);
   if(items.length)return items}
  const items=storyCharacters(p||{}).map((c,i)=>({key:"char"+i,kind:"character",name:c.name,
   label:"شخصية "+c.name,age:c.age||0,relation:c.relation||"",
   desc:[c.name,c.age?c.age+" years old":"",c.relation,c.look].filter(Boolean).join(", "),
   status:"missing",attempts:0}));
- items.push({key:"house",kind:"house",name:"البيت",label:"البيت وغرفه الأساسية",
-  desc:HOUSE_BIBLE,status:"missing",attempts:0});
  return items.slice(0,VISUAL_REFS.maxTotal)}
 function syncVisualRefPlan(p){const items=visualRefPlan(p);
  p.visualRefs={version:1,items:items,updatedAt:Date.now()};return items}
@@ -2429,14 +2448,11 @@ async function referenceImagesDetailed(p,i,sh){
  const chars=items.filter(x=>x.kind==="character");
  let relevant=chars.filter(x=>[x.name,x.label,x.relation].filter(Boolean)
   .some(n=>String(n).length>1&&text.includes(String(n).toLowerCase())));
- if(!relevant.length)relevant=chars.slice(0,2);
+ relevant=relevant.slice(0,2);
+ /* v3.0: لا مرجع بيت ولا لقطة سابقة — كانا يفرضان نفس الغرفة والوضعية
+    على كل مشهد. مراجع الشخصيات فقط، للوجه والحجاب، وبحد أقصى اثنين. */
  const cand=[];
- const house=items.find(x=>x.kind==="house");
- if(house)cand.push({id:visualRefMediaId(p,house),label:"البيت الثابت وغرفه الأساسية",kind:"house",fixed:true});
- for(const c of relevant)cand.push({id:visualRefMediaId(p,c),label:"شخصية "+c.name,kind:"character",fixed:true});
- for(const[a,b]of[[i,sh-1],[i-1,2],[i,0],[0,0]]){
-  if(a<0||b<0||(a===i&&b===sh))continue;
-  cand.push({id:p.id+":img:"+a+":"+b,label:"لقطة سابقة من نفس القصة للاستمرارية",kind:"shot"})}
+ for(const c of relevant)cand.push({id:visualRefMediaId(p,c),label:"character identity reference",kind:"character",fixed:true});
  const refs=[],seen=new Set();
  for(const c of cand){if(seen.has(c.id))continue;seen.add(c.id);
   const m=await getMedia(c.id);if(!m||!m.blob)continue;
@@ -2452,9 +2468,7 @@ async function genImage(p,i,sh,session,opts){
 async function genImageOnce(p,i,sh,session,opts){throwIfProdCancelled(session);
  const s=p.scenes[i];const prompt=(opts&&opts.prompt)||shotPrompt(p,s,sh);
  const refs=await referenceImagesDetailed(p,i,sh);throwIfProdCancelled(session);
- const refPrefix=refs.length?("REFERENCE IMAGES IN ORDER: "+
-  refs.map((r,n)=>(n+1)+") "+r.label).join("؛ ")+
-  ". Use the house reference as the exact same house, rooms, walls, doors, windows and furniture; use each character reference as that exact same person (same face, age, clothes and hijab color) and do not copy its plain background or pose; use a previous-shot reference only for continuity of place and people. Keep every fixed detail identical and create only the next storytelling moment: "):"";
+ const refPrefix=refs.length?("CHARACTER IDENTITY REFERENCES ONLY ("+refs.length+"): copy ONLY each person's face, age, clothes and hijab color. IGNORE the reference background, room, furniture, framing and pose completely — the new scene's place, action, pose and key object come from the prompt below and must differ from the reference image: "):"";
  const body={model:"agnes-image-2.5-flash",prompt:refPrefix+prompt,size:"1K",ratio:"16:9",return_base64:true,extra_body:{response_format:"b64_json"}};
  if(refs.length)body.extra_body.image=refs.map(r=>r.uri);
  let d;try{d=await agnes("/images/generations",body,null,{session:session})}catch(e){
@@ -2535,7 +2549,7 @@ function imageCheckPrompt(p,i,sh){const s=p.scenes[i];
  "المشهد رقم "+(i+1)+"، اللقطة الفرعية رقم "+(sh+1)+" ("+shotKind+").\n"+
  "عبارة اللقطة المطلوب تصويرها حرفياً: «"+phraseForShot(s,sh)+"»\n"+
  "نص المشهد كاملاً للسياق: «"+String(s.narration||"").slice(0,600)+"»\n"+
- "وصف الصورة العربي: «"+String(s.visual||"").slice(0,300)+"»\n"+
+ "برومبت الصورة الإنجليزي: «"+String(s.visual||"").slice(0,300)+"»\n"+
  "الشخصيات والملابس الثابتة في كل الصور: "+String(p.consistency||"نفس العائلة العربية").slice(0,700)+"\n"+
  "البيت الثابت في كل الصور: "+HOUSE_BIBLE+"\n"+
  (elementLock(s)?"العنصر الأساسي الذي يجب أن يظهر بوضوح لأنه مذكور في النص:"+elementLock(s)+"\n":"")+
@@ -2875,7 +2889,7 @@ async function produce(p){if(producing||prodSession||!p)return false;
     const prevScene=(p.scenes[i].prevVisual!==undefined||p.scenes[i].prevPrompt!==undefined)?
      Object.assign({},p.scenes[i],{visual:p.scenes[i].prevVisual||"",prompt:p.scenes[i].prevPrompt||""}):null;
     const hashOk=ex&&(ex.hash===hash(shotPrompt(p,p.scenes[i],sh))||
-     (prevScene&&(ex.hash===hash(shotPrompt(p,prevScene,sh))||ex.hash===hash(prevDetailedShotPrompt(p,prevScene,sh))||ex.hash===hash(bibleShotPrompt(p,prevScene,sh))||ex.hash===hash(candidShotPrompt(p,prevScene,sh))))||ex.hash===hash(prevDetailedShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(bibleShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(candidShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(elementShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(prevShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(naturalShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(legacyShotPrompt(p,p.scenes[i],sh)));
+     (prevScene&&(ex.hash===hash(shotPrompt(p,prevScene,sh))||ex.hash===hash(legacyDetailedShotPrompt(p,prevScene,sh))||ex.hash===hash(prevDetailedShotPrompt(p,prevScene,sh))||ex.hash===hash(bibleShotPrompt(p,prevScene,sh))||ex.hash===hash(candidShotPrompt(p,prevScene,sh))))||ex.hash===hash(legacyDetailedShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(prevDetailedShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(bibleShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(candidShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(elementShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(prevShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(naturalShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(legacyShotPrompt(p,p.scenes[i],sh)));
     const checkState=ex&&ex.imageCheck&&ex.imageCheck.status;
     if(hashOk&&checkState!=="pending"&&checkState!=="retry-pending")continue;
     throwIfProdCancelled(session);
@@ -3888,8 +3902,11 @@ function makeAudioChain(ctx,dest){
  const vPres=ctx.createBiquadFilter();vPres.type="peaking";vPres.frequency.value=2900;vPres.Q.value=1;vPres.gain.value=2.2;
  voice.connect(vHp);vHp.connect(vPres);vPres.connect(comp);
  const fx=ctx.createGain();
- const fxDry=ctx.createGain();fxDry.gain.value=.84;fx.connect(fxDry);fxDry.connect(comp);
- if(reverbIn){const fxWet=ctx.createGain();fxWet.gain.value=.12;fx.connect(fxWet);fxWet.connect(reverbIn)}
+ /* مرشح منخفض على مسار المؤثرات كله: لا حدة ولا تشويش عالي التردد */
+ const fxLp=ctx.createBiquadFilter();fxLp.type="lowpass";fxLp.frequency.value=3200;fxLp.Q.value=.5;
+ fx.connect(fxLp);
+ const fxDry=ctx.createGain();fxDry.gain.value=.8;fxLp.connect(fxDry);fxDry.connect(comp);
+ if(reverbIn){const fxWet=ctx.createGain();fxWet.gain.value=.1;fxLp.connect(fxWet);fxWet.connect(reverbIn)}
  const musicDuck=ctx.createGain();
  const mDry=ctx.createGain();mDry.gain.value=.74;musicDuck.connect(mDry);mDry.connect(comp);
  if(reverbIn){const mWet=ctx.createGain();mWet.gain.value=.2;musicDuck.connect(mWet);mWet.connect(reverbIn)}
@@ -4105,10 +4122,10 @@ function scheduleAmbience(ctx,dest,type,at,dur,last,reg,seed){
  const rng=seededRng((seed||11)+99);let accents=0;
  const chirp=(t,f0,f1,len,gain)=>{const o=ctx.createOscillator(),
   og=ctx.createGain();o.type="sine";
-  o.frequency.setValueAtTime(f0,t);
-  o.frequency.exponentialRampToValueAtTime(f1,t+len);
+  o.frequency.setValueAtTime(Math.min(f0,1800),t);
+  o.frequency.exponentialRampToValueAtTime(Math.min(f1,1800),t+len);
   og.gain.setValueAtTime(0,t);
-  og.gain.linearRampToValueAtTime(gain,t+len*.3);
+  og.gain.linearRampToValueAtTime(Math.min(gain,.012),t+len*.3);
   og.gain.linearRampToValueAtTime(0,t+len);
   o.connect(og);og.connect(env.g);regNode(reg,o);
   o.start(t);o.stop(t+len+.05);accents++};
@@ -4297,18 +4314,24 @@ let fxCtx=null,fxTimers=[];
 function fxAudioCtx(){if(!fxCtx)fxCtx=new(window.AudioContext||window.webkitAudioContext)();
  if(fxCtx.state==="suspended")fxCtx.resume().catch(()=>{});return fxCtx}
 function fxNoiseBuf(ctx,dur){const b=ctx.createBuffer(1,Math.max(1,ctx.sampleRate*dur),ctx.sampleRate);
- const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+ /* ضجيج وردي ناعم لا أبيض: الأبيض كان يُسمع تشويشاً حاداً */
+ const d=b.getChannelData(0);let lp=0;
+ for(let i=0;i<d.length;i++){lp=lp*.82+(Math.random()*2-1)*.18;d[i]=lp*2.4}return b}
 function fxTone(ctx,dest,when,f0,f1,dur,gain,type,reg){const o=ctx.createOscillator(),g=ctx.createGain();
- o.type=type||"sine";o.frequency.setValueAtTime(f0,when);
- if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),when+dur);
- g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(gain,when+.012);
+ const cap=Math.min(gain,.22),hi=Math.min(f0,2800);
+ o.type=type||"sine";o.frequency.setValueAtTime(hi,when);
+ if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,Math.min(f1,2800)),when+dur);
+ const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;lp.Q.value=.5;
+ g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(cap,when+.025);
  g.gain.exponentialRampToValueAtTime(.0001,when+dur);
- o.connect(g);g.connect(dest);regNode(reg,o);o.start(when);o.stop(when+dur+.05)}
+ o.connect(lp);lp.connect(g);g.connect(dest);regNode(reg,o);o.start(when);o.stop(when+dur+.05)}
 function fxBurst(ctx,dest,when,dur,gain,freq,q,type,reg){const src=ctx.createBufferSource();src.buffer=fxNoiseBuf(ctx,dur+.05);
- const f=ctx.createBiquadFilter();f.type=type||"bandpass";f.frequency.value=freq;f.Q.value=q||1;
+ const f=ctx.createBiquadFilter();f.type=(type==="highpass")?"bandpass":(type||"bandpass");
+ f.frequency.value=Math.min(freq,2400);f.Q.value=Math.min(q||1,2.5);
+ const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3000;lp.Q.value=.5;
  const g=ctx.createGain();g.gain.setValueAtTime(0,when);
- g.gain.linearRampToValueAtTime(gain,when+.008);g.gain.exponentialRampToValueAtTime(.0001,when+dur);
- src.connect(f);f.connect(g);g.connect(dest);regNode(reg,src);src.start(when);src.stop(when+dur+.05)}
+ g.gain.linearRampToValueAtTime(Math.min(gain,.22),when+.02);g.gain.exponentialRampToValueAtTime(.0001,when+dur);
+ src.connect(f);f.connect(lp);lp.connect(g);g.connect(dest);regNode(reg,src);src.start(when);src.stop(when+dur+.05)}
 function playCue(ctx,dest,type,when,reg){
  if(type==="phone"){
   fxTone(ctx,dest,when,988,988,.14,.16,"sine",reg);fxTone(ctx,dest,when+.13,1318,1318,.26,.18,"sine",reg);
@@ -4444,18 +4467,21 @@ function scheduleSceneFxExport(ctx,dest,scene,startAt,dur){ /* التنزيل: �
 function clearFxTimers(){fxTimers.forEach(clearTimeout);fxTimers=[]}
 /* جدولة صوت الراوي بدالة واحدة للمعاينة والتصدير ومعاينة الاستماع:
    تلاشٍ قصير في أول الحلقة وآخرها فقط، ولا خفوت بين المشاهد */
+const VOICE_XFADE=.1;
 function scheduleVoice(ctx,chain,buf,at,dur,isFirst,isLast,reg){
  const src=ctx.createBufferSource();src.buffer=buf;
  const g=ctx.createGain();
- /* تلاشٍ دقيق 40ms عند كل حد مشهد يزيل طقة/هسيس الانتقال دون
-    قصّ أي كلمة، وتلاشٍ أطول في أول الحلقة وآخرها فقط. */
- g.gain.setValueAtTime(0,at);
- g.gain.linearRampToValueAtTime(1,at+(isFirst?.2:.04));
+ /* تداخل فعلي 100ms بين صوتي مشهدين متتاليين: المشهد التالي يبدأ
+    قبل حده بـ100ms ويصعد تدريجياً بينما السابق يهبط في آخر 100ms،
+    فلا طقطقة قصّ عند الحدود. أول الحلقة وآخرها تلاشٍ أطول. */
+ const startAt=isFirst?at:at-VOICE_XFADE;
+ g.gain.setValueAtTime(0,startAt);
+ g.gain.linearRampToValueAtTime(1,isFirst?at+.2:at);
  if(isLast){g.gain.setValueAtTime(1,Math.max(at,at+dur-.35));
   g.gain.linearRampToValueAtTime(0,at+dur)}
- else{g.gain.setValueAtTime(1,Math.max(at+.04,at+dur-.04));
+ else{g.gain.setValueAtTime(1,Math.max(at,at+dur-VOICE_XFADE));
   g.gain.linearRampToValueAtTime(0,at+dur)}
- src.connect(g);g.connect(chain.voice);src.start(at);src.stop(at+dur+.05);
+ src.connect(g);g.connect(chain.voice);src.start(startAt);src.stop(at+dur+.05);
  src.onended=()=>{try{src.disconnect()}catch(_){}try{g.disconnect()}catch(_){}
   try{src.buffer=null}catch(_){}};
  if(reg)reg.push(src);
@@ -4514,7 +4540,7 @@ function scheduleSceneAudio(chain,scene,idx,total,at,dur,buf,reg,customMusicBuf,
  let music=null,amb=null;const cues=sceneCues(scene);
  if(audioMix.fx.on)for(const c of cues){const cb=customSfxBuffers[c.type];
   if(cb){try{const src=ctx.createBufferSource();src.buffer=cb;
-   const g=ctx.createGain();g.gain.value=.9;src.connect(g);g.connect(chain.fx);
+   const g=ctx.createGain();g.gain.value=.5;src.connect(g);g.connect(chain.fx);
    src.start(at+dur*c.frac);if(reg)reg.push(src)}catch(_){playCue(ctx,chain.fx,c.type,at+dur*c.frac,reg)}}
   else playCue(ctx,chain.fx,c.type,at+dur*c.frac,reg)}
  if(audioMix.music.on){
@@ -5855,8 +5881,8 @@ async function exportVideo(vertical,retryScale){if(!current||exporting)return;co
    ctx.fillStyle="rgba(245,242,234,.58)";ctx.shadowColor="rgba(0,0,0,.85)";ctx.shadowBlur=8;
    ctx.textAlign="right";ctx.fillText(prefs.watermark,W-28,vertical?58:42);ctx.restore()}
   const sub=subtitleAt(cleanTts(p.scenes[asset.i].narration),subFrac);
-  ctx.font="800 "+Math.round((vertical?38:34)*W/(vertical?720:1280))+"px Cairo,system-ui,Tahoma";
-  const maxW=W-(vertical?92:110)*W/(vertical?720:1280),lh=Math.round((vertical?54:46)*W/(vertical?720:1280)),spaceW=ctx.measureText(" ").width;
+  ctx.font="900 "+Math.round((vertical?52:54)*W/(vertical?720:1280))+"px Cairo,system-ui,Tahoma";
+  const maxW=W-(vertical?72:90)*W/(vertical?720:1280),lh=Math.round((vertical?72:74)*W/(vertical?720:1280)),spaceW=ctx.measureText(" ").width;
   const lines=[];let line=[],lineW=0;
   sub.words.forEach((wd,k)=>{const w=ctx.measureText(wd).width;
    if(line.length&&lineW+spaceW+w>maxW){lines.push(line);line=[];lineW=0}
@@ -5870,7 +5896,7 @@ async function exportVideo(vertical,retryScale){if(!current||exporting)return;co
    else boxY=H-boxH-44}
   ctx.save();
   if(prefs.subStyle==="glass"){
-   ctx.fillStyle="rgba(7,10,20,.48)";
+   ctx.fillStyle="rgba(7,10,20,.72)";
    const bx=vertical?32:40,bw=W-bx*2,rad=18;
    ctx.beginPath();ctx.moveTo(bx+rad,boxY);ctx.arcTo(bx+bw,boxY,bx+bw,boxY+boxH,rad);
    ctx.arcTo(bx+bw,boxY+boxH,bx,boxY+boxH,rad);ctx.arcTo(bx,boxY+boxH,bx,boxY,rad);
@@ -6387,81 +6413,100 @@ function storyGenreValue(){try{return($("storyGenre")&&$("storyGenre").value)||"
 const STORY_RULES="قواعد ثابتة لا تُكسر أبداً: (1) غموض عائلي واقعي مؤثر داخل بيت عائلة عربية، بأسلوب قصصي سينمائي حي (مشاهد ملموسة، حوارات قصيرة نابضة، تفاصيل حسية: نظرة، يد ترتجف، صمت، كوب شاي) لا أسلوب تقرير إخباري ولا إنشاء مدرسي. (2) ممنوع منعاً باتاً: المقدمات الخطابية مثل «هل تعلم أن…» أو «في هذه القصة»، والأسئلة الاستعراضية للمشاهد مثل «كيف سيتعامل أفراد الأسرة؟» أو «هل تؤكد السجلات؟ نعم»، وعبارات كسر السرد مثل «أنهيتُ القصة» أو «العبرة واضحة:» أو «وبهذا نثبت». (3) ممنوع السرد البيروقراطي الجاف (مكاتب سجل عقاري، أرقام ملفات 123/2023، اجتماعات تقسيم غرف، محاضرات قانونية): السر إنساني عاطفي عميق ومفاجئ يمس القلب (تضحية مخفية، رسائل مؤجلة، أمانة محفوظة، سوء فهم قديم يُكشف بحقيقة مؤثرة). (4) ممنوع الرعب والعظام والجثث والدماء والأشباح والجن والقتل والانتحار والعنف، وممنوع أي سر يفضح أو يجرح الشرف (ابنة/ابن قبل الزواج، حمل خارج الزواج، تبنٍّ لإخفاء وصمة). (5) شجرة العائلة والعلاقات صلبة لا تتناقض أبداً: لكل شخصية صلة قرابة واحدة ثابتة بالراوي من أول كلمة لآخرها (لا تتحول ابنة الجد إلى ابنة الأب فجأة!). (6) تسلسل المعرفة والزمن منطقي تماماً: لا يذكر أحد حقيقة (مثل تسجيل وصية أو سبب اختفاء) قبل أن يكتشفها فعلياً في الأحداث. (7) كل النساء محجبات بحجاب ساتر وملابس محتشمة، وكل شخصية مؤثرة تُقدَّم باسمها وعلاقتها في البداية، والعنصر الافتتاحي يُستعمل فعلياً قبل النهاية، وقبل الكشف عقبة إنسانية حقيقية. (8) أول جملة خطّاف قصصي يرمي المستمع مباشرة في قلب اللحظة الغامضة (مثال: «في الليلة التي دفنّا فيها أبي، سمعنا صوت مفتاح يدور داخل غرفته المقفلة... من الداخل.»)، وآخر جملة خاتمة إنسانية دافئة ومؤثرة دون كلمة «العبرة» أو «القصة».";
 function stripTashkeel(t){return String(t||"").replace(/[ً-ٰٟ]/g,"").replace(/\s+/g," ").trim()}
 /* مولّد أوصاف صور احتياطي محلي حتى لا يبقى أي مربع «وصف الصورة» فارغاً أبداً */
-function buildFallbackVisual(scene,p){
- const nar=String((scene&&scene.narration)||"").replace(/\s+/g," ").trim();
- const first=nar.split(/(?<=[.!؟…])\s+/)[0]||nar;
- const chars=storyCharacters(p||{}).map(c=>c.name).filter(n=>n&&nar.includes(n));
- const who=chars.length?("تظهر "+chars.join(" و")+" داخل البيت: "):"لقطة سينمائية واقعية داخل بيت العائلة: ";
- return (who+first).slice(0,180)}
-/* إصلاح أوصاف الصور (شكوى حسن 2026-12-27): اللصق كان يضع وصفاً عربياً
-   واحداً مكرراً لكل المشاهد وبرومبتاً فارغاً أو مكرراً. الآن كل مشهد
-   وصف عربي مفصل مختلف مربوط بنصه حرفياً + برومبت إنجليزي مفصل مختلف،
-   يُبنى محلياً بلا حصة، وزر الإصلاح يعيد بناء الفارغ/المكرر في
-   القصص المحفوظة دون إعادة توليد أي صورة جاهزة (بصمة قديمة مقبولة). */
+function buildFallbackVisual(scene,p){return buildSceneEnglishPrompt(scene,p,0)}
+/* v3.0 (شكوى حسن 2026-12-27): وصف الصورة المعروض والمرسل إنجليزي مفصل
+   مختلف لكل مشهد ومربوط بحدثه حرفياً — العنصر الأساسي (صحن/مائدة/مطر/
+   عجوز...) في المقدمة والمكان والفعل من نص المشهد نفسه. لا وصف عربي
+   ولا مكرر أبداً، وزر الإصلاح يعيد بناء أوصاف القصص المحفوظة كلها
+   بالإنجليزية دون إعادة توليد صورة جاهزة (بصمة قديمة مقبولة). */
 const REPEATED_VISUAL="مشهد غموض عائلي واقعي مطابق للنص، بيت عربي قديم، إضاءة دافئة";
+/* [كلمة في النص, العنصر بالإنجليزية, الفعل بالإنجليزية, المكان بالإنجليزية] */
 const SCENE_ELEMENTS=[
- ["صحن","الصحن الخامس على المائدة","the fifth plate on the dining table"],
- ["مائدة","مائدة الغداء والكرسي الفارغ","the lunch table and the empty chair"],
- ["كرسي","الكرسي الفارغ","the empty chair"],
- ["منديل","المنديل الأبيض المطوي","the folded white napkin"],
- ["شوربة","صحن الشوربة","the bowl of soup"],
- ["باب","الباب الخشبي","the wooden door"],
- ["طرق","الطرق الخفيف على الباب","knocking softly on the door"],
- ["درج","الدرج بين الشقتين","the staircase between the flats"],
- ["عصا","عصا الحاج رشيد","the old man's walking cane"],
- ["تمر","علبة التمر","the box of dates"],
- ["مطر","المطر على النافذة","rain on the window"],
- ["ركبة","ركبة الأم المتورمة","the mother's swollen knee"],
- ["مفتاح","المفتاح القديم","the old brass key"],
- ["قفل","القفل","the lock"],
- ["هاتف","الهاتف المضيء في يدها","the glowing smartphone in her hand"],
- ["رسالة","الرسالة أو الظرف","the letter or envelope"],
- ["صورة","الصورة القديمة","the old photograph"],
- ["صندوق","الصندوق الخشبي","the wooden chest"],
- ["خزانة","الخزانة القديمة","the old wardrobe"],
- ["مطبخ","المطبخ","the kitchen"],
- ["شاي","كوب الشاي","the cup of tea"],
- ["دموع","الدموع في العينين","tears in the eyes"],
- ["نافذة","النافذة المقوسة","the arched window"],
- ["غرفة","غرفة البيت","the room of the house"],
- ["سقيفة","السقيفة","the attic"],
- ["دفتر","الدفتر القديم","the old notebook"],
- ["ذهب","الذهب والأساور","the gold bracelets"],
- ["حديقة","الحديقة","the garden"],
- ["ليل","أجواء الليل الهادئة","the quiet night mood"],
- ["صباح","ضوء الصباح","the morning light"]];
+ ["صحن","the fifth plate, steam rising from the food on it","a hand sets the fifth plate down at the empty place while everyone watches it in silence","the family dining table with one empty chair"],
+ ["مائدة","the lunch table with dishes and the empty chair","the family sits around the lunch table, eyes fixed on the empty chair and the untouched plate","the family dining area"],
+ ["طاولة","the wooden table with the key object on it","hands reach toward the object on the table while the family leans in","beside the wooden table"],
+ ["كرسي","the empty chair","someone touches the back of the empty chair and looks at it with grief","the dining area, the empty chair in the foreground"],
+ ["منديل","the folded white napkin","fingers fold and smooth the white napkin beside the plate","close to the dining table"],
+ ["شوربة","the steaming bowl of soup","a ladle pours soup into the bowl, steam curling up","the kitchen counter"],
+ ["عجوز","the elderly blind man with white beard and walking cane","the elderly blind man stands at his door holding his cane, head tilted as he listens","the doorway of the elderly man's small flat"],
+ ["رشيد","the elderly blind neighbour with white beard and walking cane","the elderly blind neighbour grips his cane and turns his ear toward the voice","the doorway of the neighbour's flat"],
+ ["حاج","the elderly man with white beard and cane","the elderly man raises his cane slightly and listens with dignity","the doorway of his flat"],
+ ["مطر","rain streaming down the window glass","rain hammers the window while a hand presses against the cold wet glass","beside the rain-streaked arched window"],
+ ["باب","the dark wooden door","a hand hovers over the brass handle of the wooden door, hesitating","the hallway in front of the wooden door"],
+ ["طرق","knuckles knocking on the wooden door","knuckles knock three times on the wooden door and everyone freezes","the front doorway"],
+ ["درج","the worn stone staircase between the flats","feet climb the stone staircase carrying the covered plate carefully with both hands","the staircase landing between the two flats"],
+ ["سلم","the stone staircase","someone climbs the staircase holding the rail, looking up","the staircase between the flats"],
+ ["عصا","the old wooden walking cane","the cane taps the floor as the old man feels his way forward","the narrow hallway"],
+ ["تمر","the open box of dates","hands offer the open box of dates as a gift","the doorway, the box of dates in the foreground"],
+ ["ركبة","the mother's swollen knee wrapped in cloth","the mother sits holding her swollen knee, wincing as she tries to stand","the living room beside the sofa"],
+ ["مفتاح","the old brass key","fingers turn the old brass key slowly in the lock","close to the locked wooden door"],
+ ["قفل","the heavy old lock","hands struggle with the heavy lock until it clicks open","close to the locked door"],
+ ["هاتف","the glowing smartphone in her hand","she stares at the glowing phone screen, thumb frozen above it","the dim room, phone light on her face"],
+ ["رسالة","the old letter and envelope","trembling hands unfold the old letter and read it","beside the window light"],
+ ["صورة","the faded old photograph","fingers trace the faces in the faded photograph","close to the photograph in both hands"],
+ ["صندوق","the dusty wooden chest","hands lift the lid of the dusty wooden chest as light falls inside","the attic corner with the wooden chest"],
+ ["خزانة","the old wooden wardrobe","the wardrobe door creaks open revealing folded clothes and a hidden box","the bedroom beside the old wardrobe"],
+ ["مطبخ","the small kitchen with pale tiles","hands work at the kitchen counter among pots and steam","the small tiled kitchen"],
+ ["شاي","the glass of hot tea","tea is poured into a small glass, steam rising","the kitchen table"],
+ ["دموع","tears welling in the eyes","tears well up and a hand wipes them away quickly","a close emotional moment indoors"],
+ ["بكاء","a face breaking into tears","shoulders shake with quiet crying while another hand comforts","a close emotional moment indoors"],
+ ["نافذة","the arched window with cream curtains","someone stands at the arched window looking out, curtain in hand","beside the arched window"],
+ ["سقيفة","the dusty attic with old boxes","a flashlight beam sweeps the dusty attic boxes","the attic under the sloped roof"],
+ ["دفتر","the old worn notebook","pages of the old notebook turn slowly under a fingertip","close to the notebook on the table"],
+ ["ذهب","gold bracelets glinting","gold bracelets slide from a cloth bundle into an open palm","close to the table"],
+ ["حديقة","the small garden with green plants","hands water the garden plants in soft light","the small house garden"],
+ ["سرير","the bed with folded blankets","someone sits on the edge of the bed, head in hands","the quiet bedroom"],
+ ["مصباح","the warm brass lamp","a hand lights the brass lamp and warm light spreads","the dim hallway"],
+ ["سراج","the old oil lantern flame","the lantern flame flickers as it is carried through darkness","the dark hallway with the lantern"],
+ ["بئر","the deep stone well","a man leans over the deep well, rope in his hands","the village yard beside the well"],
+ ["قمر","the full moon through the window","moonlight falls across the room through the window","the night room in moonlight"],
+ ["ليل","the quiet night street outside","a figure walks the quiet night street under dim lamps","the night street outside the house"],
+ ["صباح","morning light through the curtains","morning light spills in as curtains are drawn open","the room in early morning light"],
+ ["شارع","the narrow old street","someone hurries along the narrow street carrying a covered dish","the narrow street outside the house"],
+ ["غرفة","the locked room door","everyone stands before the locked room door, listening","the hallway before the locked room"]];
 function sceneElements(scene){const nar=String((scene&&scene.narration)||"");
  const found=SCENE_ELEMENTS.filter(e=>nar.includes(e[0]));
- return found.length?found.slice(0,4):[["","العنصر الأساسي المذكور في نص هذا المشهد","the key object named in this scene's narration"]]}
-function sceneSentences(scene){return String((scene&&scene.narration)||"").replace(/\s+/g," ").trim()
- .split(/(?<=[.!؟…])\s+/).filter(Boolean)}
-function buildSceneVisual(scene,p,i){
- const nar=String((scene&&scene.narration)||"").replace(/\s+/g," ").trim();
- const sents=sceneSentences(scene);
- const moment=(sents.slice(0,2).join(" ")||nar).slice(0,260);
- const chars=storyCharacters(p||{}).map(c=>c.name)
-  .filter(n=>n&&n!=="الشخصية الرئيسية"&&nar.includes(n));
- const who=chars.length?chars.join(" و"):"أفراد العائلة المذكورون في النص";
- const els=sceneElements(scene).map(e=>e[1]).join(" و");
- return "المشهد "+((i||0)+1)+" داخل نفس بيت العائلة: يظهر "+who+
-  " في لحظة هذا المشهد حرفياً: «"+moment+"» العنصر البصري الأساسي في مقدمة الإطار: "+els+
-  "، بأيدٍ وتعبيرات ونظرات تطابق إحساس النص وتنظر لبعضها أو للعنصر الأساسي لا للكاميرا، "+
-  "والنساء محجبات بحجاب ساتر ثابت اللون وملابس محتشمة، إضاءة طبيعية واقعية وألوان حقيقية."}
+ return found.length?found.slice(0,4):
+  [["","the key object named in this scene's narration","the people perform this scene's exact action around the key object","the specific place where this scene happens"]]}
+function sceneActionEn(scene){return sceneElements(scene).map(e=>e[2]).join("; ")+"."}
+function sceneSettingEn(scene){const els=sceneElements(scene);
+ return "Inside the same old Arab stone house, at "+els[0][3]+
+  " — stone walls, arched windows, dark walnut doors, natural lived-in detail."}
+function sceneEmotionEn(scene){const nar=String((scene&&scene.narration)||"");
+ if(/دموع|بكاء|يبكي|تبكي|حزن|وجع/.test(nar))return "Faces carry grief and held-back tears.";
+ if(/خوف|ارتجف|يرتجف|قلق|رعب|ظلام/.test(nar))return "Faces carry fear and tense anticipation.";
+ if(/ابتسم|فرح|ضحك|سعادة|احتفل/.test(nar))return "Faces soften into relief and quiet joy.";
+ if(/غضب|صرخ|يصرخ|شجار/.test(nar))return "Faces carry anger and confrontation.";
+ if(/انتظار|صمت|سكون|ترقب/.test(nar))return "Faces carry suspense and waiting silence.";
+ return "Faces match this scene's emotion in the narration."}
+function scenePeopleEn(p,scene){
+ const nar=String((scene&&scene.narration)||"");
+ const cons=cleanScenePrompt((p&&p.consistency)||"");
+ if(isDetailedEnglish(cons)&&cons.length>60)return cons+".";
+ const parts=[];
+ if(/أمي|الأم|والدتي|نعيمة|مريم|نورة/.test(nar))parts.push("the mother, an older Arab woman in a fully covering deep green hijab and modest loose long dress");
+ if(/أختي|الأخت|هبة|ليلى|سارة/.test(nar))parts.push("the daughter, a young Arab woman in a fully covering burgundy hijab and modest loose long dress");
+ if(/أبي|الأب|والدي|محمود|أحمد/.test(nar))parts.push("the father, an older Arab man with a grey beard in simple traditional clothes");
+ if(/عجوز|رشيد|حاج|كفيف|أعمى/.test(nar))parts.push("the elderly blind neighbour, white beard, holding a wooden cane, in simple traditional clothes");
+ if(/ابن|سامر|كريم|طفل|صغير/.test(nar))parts.push("the son, an Arab man in his thirties with a short beard in a plain sweater");
+ if(!parts.length)parts.push("the Arab family members named in this scene, the women in fully covering fixed-color hijabs and modest loose clothing");
+ return parts.join("; ")+"."}
 function buildSceneEnglishPrompt(scene,p,i){
- const els=sceneElements(scene).map(e=>e[2]).join(", ");
- const people=cleanScenePrompt((p&&p.consistency)||
-  "the same Arab family in the same old stone house; the mother in a deep green hijab and modest clothing, the daughter in a burgundy hijab and modest clothing");
- return "Detailed photorealistic film still for scene "+((i||0)+1)+" only, inside the same old Arab stone house. "+
-  "PEOPLE AND WARDROBE: "+people+"; the exact same faces, ages, clothes and fixed hijab colors in every image, every woman in a fully covering modest hijab and modest loose clothing. "+
-  "EXACT ACTION: the people present perform precisely the event of scene "+((i||0)+1)+" and no other moment: their hands, body language and positions show this scene's action around "+els+", in story order, with nothing from earlier or later scenes. "+
-  "FACES AND GAZE: expressions match this scene's emotion in the narration; eyes look at each other or at "+els+", never at the camera, no selfie pose, no posing. "+
+ const els=sceneElements(scene).map(e=>e[2-1]).join(", ");
+ return "Detailed photorealistic film still for scene "+((i||0)+1)+" only. "+
+  "PEOPLE AND WARDROBE: "+scenePeopleEn(p,scene)+" The exact same faces, ages, clothes and fixed hijab colors in every image; every woman in a fully covering modest hijab and modest loose clothing. "+
+  "EXACT ACTION IN THIS SCENE: "+sceneActionEn(scene)+" Hands, body language and positions show precisely this moment and no other. "+
   "KEY OBJECTS IN FOREGROUND, large and clearly readable: "+els+". "+
-  "SETTING: the same house and same room as the other scenes — stone walls, arched windows with cream curtains, dark walnut doors, the same olive sofa, low wooden table and faded red rug; no new rooms, furniture, people or props. "+
-  "CAMERA: cinematic three-quarter side angle at eye level, main subject slightly right of center, room depth behind them. "+
-  "LIGHT AND COLOR: soft natural light matching the scene's time of day, neutral white balance, true-to-life colors, realistic skin tones, no oversaturation and no color grading. "+
+  "SETTING: "+sceneSettingEn(scene)+" A new composition for this scene: do not repeat another scene's room layout or standing pose. "+
+  "FACES AND GAZE: "+sceneEmotionEn(scene)+" Eyes look at each other or at the key object, never at the camera, no selfie pose, no posing. "+
+  "CAMERA: cinematic three-quarter side angle at eye level, main subject slightly right of center, depth behind them. "+
+  "LIGHT AND COLOR: soft natural light matching this scene's time of day, neutral white balance, true-to-life colors, realistic skin tones, no oversaturation and no color grading. "+
   "STYLE: photorealistic live-action film still, real fabric and stone textures, 16:9, no text, no watermark, no cartoon, no illustration."}
-function isBadVisual(v){const t=String(v||"").trim();return !t||t===REPEATED_VISUAL||t.length<40}
-function isBadPrompt(v){const t=String(v||"").trim();return !isDetailedEnglish(t)}
+function buildSceneVisual(scene,p,i){return buildSceneEnglishPrompt(scene,p,i)}
+function isBadVisual(v){const t=String(v||"").trim();
+ return !isDetailedEnglish(t)||/[\u0600-\u06FF]/.test(t)}
+function isBadPrompt(v){const t=String(v||"").trim();
+ return !isDetailedEnglish(t)||/[\u0600-\u06FF]/.test(t)}
 function repairSceneVisuals(scenes,p){
  const list=Array.isArray(scenes)?scenes:[];
  const vCount={},pCount={};
@@ -6474,20 +6519,20 @@ function repairSceneVisuals(scenes,p){
   if(!badV&&!badP)return;
   if(s.prevVisual===undefined)s.prevVisual=v;
   if(s.prevPrompt===undefined)s.prevPrompt=q;
-  if(badV)s.visual=buildSceneVisual(s,p,i);
-  if(badP)s.prompt=buildSceneEnglishPrompt(s,p,i);
+  const en=buildSceneEnglishPrompt(s,p,i);
+  s.visual=en;s.prompt=en;
   changed++});
  return changed}
 /* توليد أوصاف الصور (عربي واضح للمربع + توجيه إنجليزي قصير لمحرك الصور) لـ 12 أو 5 أو 3 مشاهد في طلب واحد */
 async function generateSceneVisuals(p,scenes,onProgress,session,manual){
  const chars=storyCharacters(p||{});
  const prompt="أنت مخرج تصوير لقصص عائلية عربية واقعية. لكل مشهد من المشاهد التالية، اكتب:\n"+
-  "1) visual: وصف عربي بصري قصير وواضح (12 إلى 24 كلمة) يظهر للمستخدم في مربع «وصف الصورة» ويذكر الشخصيات الظاهرة (مع لون حجاب كل امرأة إن وُجدت)، والمكان داخل البيت، والفعل الدقيق، والعنصر الأساسي في اللقطة.\n"+
+  "1) visual: برومبت إنجليزي مفصل فقط (90 إلى 140 كلمة، بلا أي حرف عربي) يظهر في مربع وصف الصورة ويذكر الشخصيات الظاهرة مع لون حجاب كل امرأة، والمكان الدقيق لهذا المشهد، والفعل الدقيق بأيديهم، والعنصر الأساسي في مقدمة الإطار.\n"+
   "2) prompt: برومبت إنجليزي مفصل ومختلف لكل مشهد (90 إلى 140 كلمة) يصف الشخصيات وملابسها وحجاب كل امرأة، والفعل الدقيق بأيديهم وأجسادهم، وتعبيرات وجوههم واتجاه نظرهم نحو العنصر الأساسي أو بعضهم (لا للكاميرا)، والعنصر الأساسي في مقدمة الإطار، والمكان داخل نفس البيت، وزاوية الكاميرا، والإضاءة الطبيعية والألوان الواقعية. ممنوع تكرار نفس الوصف أو نفس البرومبت لمشهدين.\n"+
   "الشخصيات الثابتة والبيت: "+String((p&&p.consistency)||"")+"\n"+
   (chars.length?"قائمة الشخصيات: "+JSON.stringify(chars)+"\n":"")+
   "المشاهد:\n"+scenes.map((x,i)=>"المشهد "+(i+1)+": "+String((x&&x.narration)||"").trim()).join("\n")+
-  '\nأعد JSON بهذا الشكل فقط، بنفس عدد المشاهد ('+scenes.length+'): {"scenes":[{"visual":"وصف عربي واضح للمشهد","prompt":"Concise English cinematic action description for this exact moment"}]}';
+  '\nأعد JSON بهذا الشكل فقط، بنفس عدد المشاهد ('+scenes.length+'): {"scenes":[{"visual":"Detailed English image prompt for this exact scene only","prompt":"Detailed English image prompt for this exact scene only"}]}';
  const res=await llmJson(prompt,.25,onProgress,session,manual?{preferNot:[]}:undefined);
  if(!res||!Array.isArray(res.scenes)||res.scenes.length!==scenes.length)
   throw{kind:"invalid",msg:"رجع وصف صور ناقص العدد"};
@@ -6662,7 +6707,7 @@ async function aiStory(idea,n,invent,onProgress,session,resume){n=[3,5,12].inclu
    editorFixes:editorFixes||[],legacy:legacyReviewed,
    localCheck:{passed:true,repaired:localRepaired,scenes:n},at:Date.now()},targetScenes:n,
   scenes:finalScenes.map((x,i)=>({narration:String(x.narration).trim(),tts:ttsList[i],
-   visual:(visualList[i]&&visualList[i].visual)||buildFallbackVisual(x,pseudoProj),
+   visual:(visualList[i]&&visualList[i].visual)||buildSceneEnglishPrompt(x,pseudoProj,i),
    prompt:(visualList[i]&&visualList[i].prompt)||""}))}}
 /* زر تعبئة أوصاف الصور الفارغة للقصص المحفوظة مسبقاً دون المساس بالنص أو التشكيل أو الصور الجاهزة */
 try{$("btnFillVisuals").onclick=async()=>{
@@ -6670,17 +6715,17 @@ try{$("btnFillVisuals").onclick=async()=>{
  const msg=$("fillVisualsMsg"),btn=$("btnFillVisuals");
  btn.disabled=true;
  try{
-  /* إصلاح محلي فوري بلا حصة: الفارغ والمكرر يُعاد بناؤه من نص كل مشهد،
-     وصف عربي مفصل مختلف + برومبت إنجليزي مفصل مختلف لكل مشهد.
-     الصور الجاهزة لا تُعاد: بصمة الوصف القديم تبقى مقبولة في الإنتاج. */
+  /* إصلاح محلي فوري بلا حصة: كل وصف عربي أو مكرر أو قصير يُعاد بناؤه
+     برومبتاً إنجليزياً مفصلاً مختلفاً من نص مشهده. الصور الجاهزة لا
+     تُعاد: بصمة الوصف القديم تبقى مقبولة في الإنتاج. */
   const changed=repairSceneVisuals(current.scenes,current);
   if(changed)await putProject(current);
   renderScenes();renderSceneAudioMap();
   const stillBad=current.scenes.some((s,i,arr)=>
    arr.filter(x=>String(x.visual||"").trim()===String(s.visual||"").trim()).length>1);
   if(msg)msg.textContent=changed?
-   "أُصلحت أوصاف الصور في "+changed+" مشهداً ✅ صار لكل مشهد وصف مختلف مربوط بنصه وبرومبت إنجليزي مفصل، والصور الجاهزة لم تُمس ولن تُعاد.":
-   "أوصاف الصور سليمة أصلاً: كل مشهد وصفه مختلف وبرومبته الإنجليزي مفصل ✅";
+   "أُصلحت أوصاف الصور في "+changed+" مشهداً ✅ صار لكل مشهد برومبت إنجليزي مفصل مختلف مربوط بحدثه، والصور الجاهزة لم تُمس ولن تُعاد. أعد توليد صور المشاهد التي تريد تغييرها فقط.":
+   "أوصاف الصور سليمة أصلاً: كل مشهد برومبته الإنجليزي مفصل ومختلف ✅";
   if(stillBad&&msg)msg.textContent+=" تنبيه: ما زال وصف مكرر، راجعه يدوياً.";
   showToast(changed?"أُصلحت أوصاف الصور ✅":"الأوصاف سليمة ✅")}
  catch(e){if(msg)msg.textContent=errText(e,"تعذّر إصلاح أوصاف الصور الآن.")}

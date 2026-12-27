@@ -1365,7 +1365,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v3.1 — قصة تجريبية دقيقة واحدة — 2026-12-27";
+const APP_VERSION="v3.2 — تجريبية دقيقة فعلاً وصورة واحدة كاملة وصوت نظيف — 2026-12-27";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -1377,8 +1377,8 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    هو آخر commit معروف وقت تحرير هذه النسخة، وBUILD_DATE وقت تحريرها؛
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
-const BUILD_COMMIT="01fa5eda5879a6f75594ca39b65ffd9842ab6d5c";
-const BUILD_DATE="2026-12-27T19:00:00Z";
+const BUILD_COMMIT="3608cf39702a01050f7866c5e940fc252833eb29";
+const BUILD_DATE="2026-12-27T19:42:00Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 let UPDATE_DEFER_POLL_MS=4000;
@@ -2186,7 +2186,9 @@ function detailedShotPrompt(p,s,sh){
   "CAMERA: wide shot, 35mm lens feel, eye-level three-quarter side angle; the key object and the people's reactions are both clearly visible.",
   "CAMERA: medium shot from a clearly different side angle, 50mm lens feel, eye-level; waist-up framing with hands, faces and the key object in one frame.",
   "CAMERA: close-up, 85mm lens feel, shallow depth of field; the key object or the hands performing the action fill the foreground in sharp focus, faces softly visible behind."];
- return HIJAB+"DETAILED PHOTOREALISTIC IMAGE PROMPT — follow every numbered line exactly. "+
+ return HIJAB+"SINGLE FULL-FRAME IMAGE ONLY: exactly ONE continuous photograph filling the entire 16:9 frame, one single moment, one single camera view. Absolutely NO collage, NO grid, NO split screen, NO panels, NO montage, NO multiple frames, NO storyboard, NO contact sheet, NO diptych, NO triptych, NO inset pictures, NO borders, NO dividers, NO repeated copies of the same person. "+
+ "EVENT FIRST — this exact event fills the frame: "+sceneActionEn(s)+" "+
+ "DETAILED PHOTOREALISTIC IMAGE PROMPT — follow every numbered line exactly. "+
  "1) SCENE DIRECTION (English, this scene only): "+direction+" "+
  "2) EXACT ACTION NOW: "+sceneActionEn(s)+" Show precisely this action with hands and body language, at this second of the story and no other moment. "+
  "3) KEY OBJECT IN FOREGROUND, large, sharp and unmistakable: "+sceneElements(s).map(e=>e[2]).join(", ")+". It must be present and central; an image without it is wrong. "+
@@ -2196,7 +2198,7 @@ function detailedShotPrompt(p,s,sh){
  "7) "+cameras[sh]+" "+
  styleLightingLine(p)+
  "8) STYLE: photorealistic live-action film still, real people, real fabric and stone textures, cinematic composition, 16:9. "+
- "DIFFERENT-FROM-OTHER-SCENES RULE: this image must visibly differ from every other scene image in place, action, pose and key object. No repeated living-room lineup, no one merely standing and staring. Do NOT add text, signs, watermarks, cartoon or illustration."+
+ "SINGLE-FRAME RULE REPEATED: one full-frame photograph only; never a collage, grid, split screen, panels, montage or storyboard. "+"DIFFERENT-FROM-OTHER-SCENES RULE: this image must visibly differ from every other scene image in place, action, pose and key object. No repeated living-room lineup, no one merely standing and staring. Do NOT add text, signs, watermarks, cartoon or illustration."+
  elementLock(s)+CANDID_LOCK}
 function shotPrompt(p,s,sh){return detailedShotPrompt(p,s,sh)}
 async function blobDataUri(blob){let img=null;
@@ -2447,6 +2449,9 @@ async function cachedRefDataUri(id,blob,stamp){
  if(uri){if(visualRefUriCache.size>=8)visualRefUriCache.clear();visualRefUriCache.set(ck,uri)}
  return uri}
 async function referenceImagesDetailed(p,i,sh){
+ /* v3.2: لا مرجع شخصية يُرسل أبداً — كان يجمّد الوضعية والغرفة في كل
+    مشهد. الهوية بالوصف النصي الإنجليزي الثابت والحدث أولاً. */
+ return [];
  const scene=p.scenes[i]||{};
  const text=(String(scene.narration||"")+" "+String(scene.visual||"")+" "+
   phraseForShot(scene,sh)+" "+String(scene.prompt||"")).toLowerCase();
@@ -2881,7 +2886,7 @@ async function produce(p){if(producing||prodSession||!p)return false;
   let refSummary=null;
   const hasRefPlan=!!(p.visualRefs&&Array.isArray(p.visualRefs.items)&&p.visualRefs.items.length);
   const readyShotKeys=(await getAllMediaKeys()).filter(id=>id.startsWith(p.id+":img:"));
-  if(hasRefPlan||!readyShotKeys.length){
+  if(false){ /* v3.2: لا توليد مراجع تلقائياً ولا إرسالها */
    refSummary=await ensureVisualRefs(p,session,{});
    if(refSummary.missing){/* a reference quota/key failure must not by
       itself block the shots: give the shots their own attempt on the text
@@ -3863,15 +3868,18 @@ function shotFrame(frac,shotCount,sceneDur,hasNextScene){
 const TRACK_DEFS=[["voice","🎙️ صوت الراوي"],["music","🎵 الموسيقى"],
  ["fx","🔔 المؤثرات"],["amb","🌙 الأجواء"]];
 const TRACK_BASE={voice:1.1,music:.8,fx:.9,amb:.7};
-const MIX_DEFAULTS={voice:{on:true,level:.9},music:{on:true,level:.6},
- fx:{on:true,level:.8},amb:{on:true,level:.5}};
+const MIX_DEFAULTS={voice:{on:true,level:.9},music:{on:true,level:.45},
+ fx:{on:false,level:.35},amb:{on:false,level:.25}};
 let audioMix=JSON.parse(JSON.stringify(MIX_DEFAULTS));
 try{const saved=JSON.parse(localStorage.getItem("audioMixV1")||"null");
  if(saved){for(const k in MIX_DEFAULTS)if(saved[k]){
   audioMix[k].on=saved[k].on!==false;
   const lv=Number(saved[k].level);
   if(isFinite(lv))audioMix[k].level=Math.min(1,Math.max(0,lv))}}
- else if(localStorage.getItem("fxOn")==="0")audioMix.fx.on=false}catch(_){}
+ else if(localStorage.getItem("fxOn")==="0")audioMix.fx.on=false;
+ if(localStorage.getItem("audioMixV32")!=="1"){audioMix.fx.on=false;audioMix.amb.on=false;
+  audioMix.fx.level=Math.min(audioMix.fx.level,.35);audioMix.amb.level=Math.min(audioMix.amb.level,.25);
+  localStorage.setItem("audioMixV32","1");saveMix()}}catch(_){}
 function saveMix(){try{localStorage.setItem("audioMixV1",JSON.stringify(audioMix));
  localStorage.setItem("fxOn",audioMix.fx.on?"1":"0")}catch(_){}}
 function trackGainValue(name){const t=audioMix[name];
@@ -4205,6 +4213,14 @@ function normAr(t){return String(t||"").replace(/[\u064B-\u065F\u0670\u0640]/g,"
    ثم إن بقي الفشل إيقاف مع حفظ جزئي وأسباب، لا حفظ قصة معيبة كسليمة.
    بوابة الجودة تستعمل الفحص نفسه فلا «سليم ✅» لقصة معيبة. */
 const REQUIRED_SCENES=12;
+/* v3.2 سقف مدة فعلي: الراوي العربي نحو 1.7 كلمة/ثانية، فالتجريبية
+   4 مشاهد بسقف 104 كلمات إجمالاً (~61 ثانية). */
+function wordRangeFor(n){n=Number(n);
+ if(n===3)return{min:16,max:24,totalMax:72};
+ if(n===4)return{min:18,max:26,totalMax:104};
+ if(n===5)return{min:20,max:30,totalMax:150};
+ return{min:42,max:62,totalMax:744}}
+function countWords(t){return String(t||"").trim().split(/\s+/).filter(Boolean).length}
 const SENSITIVE_PATTERNS=[
  {re:/(ابنه|ابن|طفل|طفله|حمل|حامل)[^.!؟]{0,40}قبل الزواج/,label:"ابنة/ابن أو حمل قبل الزواج"},
  {re:/قبل الزواج[^.!؟]{0,40}(ابنه|ابن|طفل|حمل)/,label:"ابنة/ابن أو حمل قبل الزواج"},
@@ -4274,8 +4290,17 @@ function localStoryCheck(scenes,extraText,expectedCount){
  if(list.length!==reqN)issues.push({scene:0,type:"عدد المشاهد",
   problem:"عدد المشاهد "+list.length+" وليس "+reqN+" بالضبط",
   fix:"أعد النص "+reqN+" مشهداً بالضبط: أكمل المشاهد الناقصة بأحداث حقيقية من الحبكة إن نقصت، أو ادمج الزائدة إن زادت، دون حشو أو تكرار"});
+ const wr=wordRangeFor(reqN);
+ const totalWords=list.reduce((a,sc)=>a+countWords(sc&&sc.narration),0);
+ if(reqN!==12&&totalWords>wr.totalMax)issues.push({scene:0,type:"مدة أطول من المطلوب",
+  problem:"مجموع كلمات القصة "+totalWords+" يتجاوز سقف "+wr.totalMax+" كلمة لهذا الطول (نحو "+Math.round(totalWords/1.7)+" ثانية)",
+  fix:"اختصر النص كله إلى "+wr.totalMax+" كلمة كحد أقصى، كل مشهد بين "+wr.min+" و"+wr.max+" كلمة، مع بقاء الحدث والنهاية كاملين دون حشو"});
  list.forEach((sc,i)=>{
   const t=String((sc&&sc.narration)||"").trim();
+  const wc=countWords(t);
+  if(reqN!==12&&wc>wr.max)issues.push({scene:i+1,type:"مشهد أطول من المطلوب",
+   problem:"المشهد "+(i+1)+" فيه "+wc+" كلمة والسقف "+wr.max+" كلمة لهذا الطول",
+   fix:"اختصر المشهد "+(i+1)+" إلى "+wr.min+"-"+wr.max+" كلمة بجمل تامة، واحذف الحشو مع بقاء حدثه واضحاً"});
   const norm=normAr(t);
   const end=sceneEndingProblem(t,i===list.length-1);
   if(end)issues.push({scene:i+1,type:"جملة ناقصة",problem:end,
@@ -4307,10 +4332,13 @@ function sceneCues(scene){ /* [{type,frac,label}] بحد أقصى 4 مؤثرات
     if(tk===nw||tk.startsWith(nw)){if(best<0||ti<best)best=ti;break}}}
   if(best>=0)found.push({type:def.type,label:def.label||def.type,frac:Math.min(.88,Math.max(.05,best/total))})}
  found.sort((a,b)=>a.frac-b.frac);
+ const NOISE_FX=new Set(["rain","windgust","whisper","reveal","fire","camera","glass","thunder","car"]);
+ const cleanFound=found.filter(c=>!NOISE_FX.has(c.type));
+ found.length=0;found.push(...cleanFound);
  const out=[];const seen=new Set();
  for(const c of found){if(seen.has(c.type))continue;seen.add(c.type);
   if(out.length&&c.frac-out[out.length-1].frac<.14)c.frac=Math.min(.9,out[out.length-1].frac+.14);
-  out.push(c);if(out.length>=4)break}
+  out.push(c);if(out.length>=2)break}
  return out}
 function elementLock(scene){ /* ربط صورة المشهد بالعنصر المرئي المذكور (المؤثرات الثمانية الأصلية حفاظاً على توافق بصمات الصور) */
  const cues=sceneCues(scene);if(!cues.length)return "";
@@ -4331,7 +4359,7 @@ function fxTone(ctx,dest,when,f0,f1,dur,gain,type,reg){const o=ctx.createOscilla
  g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(cap,when+.025);
  g.gain.exponentialRampToValueAtTime(.0001,when+dur);
  o.connect(lp);lp.connect(g);g.connect(dest);regNode(reg,o);o.start(when);o.stop(when+dur+.05)}
-function fxBurst(ctx,dest,when,dur,gain,freq,q,type,reg){const src=ctx.createBufferSource();src.buffer=fxNoiseBuf(ctx,dur+.05);
+function fxBurst(ctx,dest,when,dur,gain,freq,q,type,reg){gain=Math.min(gain,.07);freq=Math.min(freq||900,1500);const src=ctx.createBufferSource();src.buffer=fxNoiseBuf(ctx,dur+.05);
  const f=ctx.createBiquadFilter();f.type=(type==="highpass")?"bandpass":(type||"bandpass");
  f.frequency.value=Math.min(freq,2400);f.Q.value=Math.min(q||1,2.5);
  const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3000;lp.Q.value=.5;
@@ -4473,7 +4501,7 @@ function scheduleSceneFxExport(ctx,dest,scene,startAt,dur){ /* التنزيل: �
 function clearFxTimers(){fxTimers.forEach(clearTimeout);fxTimers=[]}
 /* جدولة صوت الراوي بدالة واحدة للمعاينة والتصدير ومعاينة الاستماع:
    تلاشٍ قصير في أول الحلقة وآخرها فقط، ولا خفوت بين المشاهد */
-const VOICE_XFADE=.1;
+const VOICE_XFADE=.25;
 function scheduleVoice(ctx,chain,buf,at,dur,isFirst,isLast,reg){
  const src=ctx.createBufferSource();src.buffer=buf;
  const g=ctx.createGain();
@@ -5136,7 +5164,7 @@ async function computeQualityGate(p,opts){
   if(!String(p.title||"").trim()){if(status==="ok")status="warn";detail+="؛ بلا عنوان"}
   /* فحص محلي صارم: لا «سليم» إن لم تكن 12 مشهداً بالضبط أو وُجدت
      جمل مكسورة أو موضوع حساس/محظور، مهما قال تقرير المدقق */
-  const reqScenes=p.targetScenes||([3,5].includes(scenes.length)?scenes.length:REQUIRED_SCENES);
+  const reqScenes=p.targetScenes||([3,4,5].includes(scenes.length)?scenes.length:REQUIRED_SCENES);
   const localIssues=localStoryCheck(scenes,String(p.title||"")+" "+String(p.idea||""),reqScenes);
   if(localIssues.length){status="problem";
    detail="فحص محلي صارم وجد "+localIssues.length+" مشكلة: "+
@@ -5244,11 +5272,8 @@ async function computeQualityGate(p,opts){
   let status="ok";
   let detail="مراجع ثابتة جاهزة "+ready.length+" من "+plan.length+
    (ready.length?" ("+ready.join("، ")+")":"");
-  if(missingRefs.length){status="problem";
-   detail+="؛ ناقص: "+missingRefs.map(x=>x.label).join("، ")+
-    "، فثبات الوجه/البيت يعتمد على الوصف النصي وحده في اللقطات الجديدة";
-   fixes.push({action:"createRefs",arg:0,
-    label:"🖼️ أنشئ المرجع الناقص فقط ("+missingRefs.length+")"})}
+  if(missingRefs.length){status="ok";
+   detail+="؛ المراجع المصورة لا تُرسل عمداً حتى لا تجمّد الوضعية والغرفة، والهوية بالوصف النصي الإنجليزي الثابت والحدث أولاً"}
   items.push(gateItem("refs","ثبات الشخصيات والبيت (المراجع الثابتة)",status,detail,fixes,
    {ready:ready.length,total:plan.length,missing:missingRefs.map(x=>x.key)}));
  }
@@ -6548,7 +6573,7 @@ async function generateSceneVisuals(p,scenes,onProgress,session,manual){
  const holder=out.map((v,i)=>({narration:scenes[i]&&scenes[i].narration,visual:v.visual,prompt:v.prompt}));
  repairSceneVisuals(holder,p);
  return holder.map(v=>({visual:v.visual,prompt:v.prompt}))}
-async function aiStory(idea,n,invent,onProgress,session,resume){n=[3,4,5,12].includes(Number(n))?Number(n):REQUIRED_SCENES;const minLen=Math.min(6,Math.max(2,n));const avoid=usedIdeas().slice(-20).map(x=>sanitizeSecrets(x)).join("؛ ");
+async function aiStory(idea,n,invent,onProgress,session,resume){n=[3,4,5,12].includes(Number(n))?Number(n):REQUIRED_SCENES;const wr=wordRangeFor(n);const minLen=Math.min(6,Math.max(2,n));const avoid=usedIdeas().slice(-20).map(x=>sanitizeSecrets(x)).join("؛ ");
  const say=m=>{throwIfCancelled(session);if(onProgress)onProgress(m,"stage")};
  const mode=invent?"invent":"idea";
  const partial=(resume&&resume.mode===mode&&String(resume.idea||"")===String(idea||"")&&resume.n===n)?resume:null;
@@ -6590,8 +6615,8 @@ async function aiStory(idea,n,invent,onProgress,session,resume){n=[3,4,5,12].inc
   JSON.stringify(outline)+
   " "+STORY_RULES+
   "\nأسلوب الكتابة المطلوب (اقتدِ بهذا المستوى تماماً): «في الليلة التي دفنّا فيها أبي، جلسنا صامتين في الصالة... وفجأة سمعنا صوت مفتاح يدور ببطء داخل غرفته المقفلة. من الداخل. نظرت أمي إلى الباب وقالت بصوت مرتجف: أبوكم رجع؟»\n"+
-  "تجنّب الأسلوب التقريري الميت: لا تكتب «هل تعلم»، لا تكتب «تدخلت كوسيط»، لا تكتب أسئلة للمشاهد مثل «كيف سيتعامل أفراد الأسرة؟»، لا تسأل وتجيب نفسك («هل…؟ نعم»)، ولا تكتب في النهاية «أنهيت القصة» أو «العبرة واضحة». استعمل جملاً قصيرة مصوّرة، وحوارات منطوقة قصيرة، وتفاصيل ملموسة (يد ترتجف، صمت، كوب شاي دافئ، مفتاح يلمع). كل مشهد بين 42 و62 كلمة، ينتهي بجملة عربية تامة منقّطة وتفصيلة مشوّقة، والمشهد الأخير يختم بمشهد دافئ وإنساني مؤثر. اكتب النص فقط بدون تشكيل ولا عناوين مشاهد. أعد JSON بهذا الشكل فقط: "+
-  '{"scenes":[{"narration":"نص المشهد 42-62 كلمة"}]}'+
+  "تجنّب الأسلوب التقريري الميت: لا تكتب «هل تعلم»، لا تكتب «تدخلت كوسيط»، لا تكتب أسئلة للمشاهد مثل «كيف سيتعامل أفراد الأسرة؟»، لا تسأل وتجيب نفسك («هل…؟ نعم»)، ولا تكتب في النهاية «أنهيت القصة» أو «العبرة واضحة». استعمل جملاً قصيرة مصوّرة، وحوارات منطوقة قصيرة، وتفاصيل ملموسة (يد ترتجف، صمت، كوب شاي دافئ، مفتاح يلمع). كل مشهد بين "+wr.min+" و"+wr.max+" كلمة (ومجموع القصة كلها لا يتجاوز "+wr.totalMax+" كلمة أبداً)، ينتهي بجملة عربية تامة منقّطة وتفصيلة مشوّقة، والمشهد الأخير يختم بمشهد دافئ وإنساني مؤثر. اكتب النص فقط بدون تشكيل ولا عناوين مشاهد. أعد JSON بهذا الشكل فقط: "+
+  '{"scenes":[{"narration":"نص المشهد "+wr.min+"-"+wr.max+" كلمة"}]}'+
   " عدد المشاهد "+n+" بالضبط.",.6,onProgress,session);
  draft=draftRes.data;writerEngine=draftRes.engine;
  if(!draft||!Array.isArray(draft.scenes)||draft.scenes.length<minLen)throw{kind:"invalid",msg:"رجع نص قصة غير صالح (مشاهد ناقصة جداً)."};
@@ -6631,13 +6656,13 @@ async function aiStory(idea,n,invent,onProgress,session,resume){n=[3,4,5,12].inc
  else{say("المرحلة 4 من 5: محرر أدبي مستقل يصلح التناقضات ويرفع السرد لأسلوب سينمائي حي…");
  const editRes=await llmJsonMeta(
   "أنت محرر أدبي سينمائي مستقل لقصص غموض عائلي واقعي. طبّق كل تصحيحات المدقق المنطقي التالية بالكامل، ثم أعد صقل الجمل الجافة أو التقريرية لتصبح سرداً قصصياً حياً قريباً من القلب فيه حوارات قصيرة وتفاصيل ملموسة ولغة عربية فصحى سليمة بلا أي خطأ نحوي أو إملائي (تطابق التذكير والتأنيث، لا كلمات محرّفة، لا جمل ناقصة). "+
-  "تأكّد تماماً من حذف أي عبارة مثل «هل تعلم» أو «أنهيت القصة» أو «العبرة واضحة» أو أسئلة خطابية للمشاهد أو إجابات آلية («هل…؟ نعم»). عدد المشاهد النهائي "+n+" بالضبط، كل مشهد بين 42 و62 كلمة وينتهي بجملة تامة منقّطة، والمشهد الأخير خاتمة إنسانية دافئة محسومة. "+
+  "تأكّد تماماً من حذف أي عبارة مثل «هل تعلم» أو «أنهيت القصة» أو «العبرة واضحة» أو أسئلة خطابية للمشاهد أو إجابات آلية («هل…؟ نعم»). عدد المشاهد النهائي "+n+" بالضبط، كل مشهد بين "+wr.min+" و"+wr.max+" كلمة (ومجموع القصة كلها لا يتجاوز "+wr.totalMax+" كلمة أبداً) وينتهي بجملة تامة منقّطة، والمشهد الأخير خاتمة إنسانية دافئة محسومة. "+
   "المخطط المعتمد: "+JSON.stringify(outline)+
   " تقرير المدقق المنطقي: "+JSON.stringify(audit)+
   " النص الحالي: "+JSON.stringify(draft)+
   " "+STORY_RULES+
   " أعد النص النهائي كاملاً وملخصاً عربياً قصيراً لما صلّحته فعلاً، JSON بهذا الشكل فقط: "+
-  '{"scenes":[{"narration":"النص النهائي 42-62 كلمة"}],"fixes":["ما صلّحته باختصار"]}',
+  '{"scenes":[{"narration":"النص النهائي "+wr.min+"-"+wr.max+" كلمة"}],"fixes":["ما صلّحته باختصار"]}',
   .25,onProgress,session,{preferNot:[writerEngine,auditorEngine]});
  const edited=editRes.data;
  if(!edited||!Array.isArray(edited.scenes)||edited.scenes.length<minLen||
@@ -6663,8 +6688,8 @@ async function aiStory(idea,n,invent,onProgress,session,resume){n=[3,4,5,12].inc
    " المخطط المعتمد: "+JSON.stringify(outline)+
    " النص الحالي: "+JSON.stringify({scenes:finalScenes})+
    " "+STORY_RULES+
-   " أعد النص كاملاً "+n+" مشهداً بالضبط، كل مشهد بين 42 و62 كلمة وينتهي بجملة عربية تامة منقّطة، بلا أي عبارة ناقصة (مثل «وبينما...»)، وبلا «هل تعلم» أو «أنهيت القصة» أو «العبرة واضحة» أو أسئلة خطابية، والمشهد الأخير خاتمة إنسانية دافئة محسومة. أعد JSON بهذا الشكل فقط: "+
-   '{"title":"العنوان النهائي","idea":"الفكرة في جملة","scenes":[{"narration":"النص النهائي 42-62 كلمة"}],"fixes":["ما صلّحته فعلاً باختصار"]}',
+   " أعد النص كاملاً "+n+" مشهداً بالضبط، كل مشهد بين "+wr.min+" و"+wr.max+" كلمة (ومجموع القصة كلها لا يتجاوز "+wr.totalMax+" كلمة أبداً) وينتهي بجملة عربية تامة منقّطة، بلا أي عبارة ناقصة (مثل «وبينما...»)، وبلا «هل تعلم» أو «أنهيت القصة» أو «العبرة واضحة» أو أسئلة خطابية، والمشهد الأخير خاتمة إنسانية دافئة محسومة. أعد JSON بهذا الشكل فقط: "+
+   '{"title":"العنوان النهائي","idea":"الفكرة في جملة","scenes":[{"narration":"النص النهائي "+wr.min+"-"+wr.max+" كلمة"}],"fixes":["ما صلّحته فعلاً باختصار"]}',
    .2,onProgress,session,{preferNot:[writerEngine,auditorEngine]});
   const repaired=repairRes.data;
   if(repaired&&Array.isArray(repaired.scenes)&&repaired.scenes.length>=minLen&&

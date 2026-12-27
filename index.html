@@ -420,7 +420,7 @@ const keys={get agnesList(){return keyList("agnes")},get geminiList(){return key
 let lastKeyNote="";const exhaustedKeys=new Set();
 function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="2026-12-26 — مؤثرات مسموعة وصور مرجعية ثابتة";
+const APP_VERSION="2026-12-26 — صيغة قصص ناجحة: خطاف وعناوين ومصغرة أقوى";
 let fxOn=true;try{fxOn=localStorage.getItem("fxOn")!=="0"}catch(_){}
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 try{$("btnForceUpdate").onclick=()=>{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}}catch(_){}
@@ -487,11 +487,21 @@ $("btnDeleteStory").onclick=async()=>{if(!confirm("حذف هذه القصة وو
  for(const m of await getAllMedia())if(m.id.startsWith(current.id+":"))await delMedia(m.id);
  if(String(current.id).startsWith("seed")){const d=deletedSeeds();if(!d.includes(current.id)){d.push(current.id);localStorage.setItem("deletedSeeds",JSON.stringify(d))}}
  await delProject(current.id);current=null;show("home");renderHome()};
-function publishPack(p){if(p.publish&&p.publish.title)return p.publish;
- return{title:p.title+" | قصة غموض عائلي",desc:p.idea+"\n\nقصة غموض عائلي واقعي: سرّ داخل بيت، ونهاية لم يتوقعها أحد.\nهل توقعت النهاية؟ اكتب في التعليقات.\nتنبيه: محتوى مُنتج بمساعدة الذكاء الاصطناعي.",
- tags:"#قصص #غموض #قصة_عائلية #حكايات #قصص_مؤثرة #سر_العائلة"}}
+function publishPack(p){const base=(p.publish&&p.publish.title)?p.publish:null;
+ const hook=p.hook||(p.scenes&&p.scenes[0]?p.scenes[0].narration.split(/[.!؟]/)[0]:"");
+ const titles=[p.title+" | قصة غموض عائلي واقعي 😱",hook?hook.slice(0,70)+"… فما السر؟":p.title,"سرّ داخل هذا البيت غيّر العائلة كلها | "+p.title];
+ const chapters=(p.scenes||[]).map((sc,i)=>{const t=i*22;const mm=String(Math.floor(t/60)).padStart(2,"0"),ss=String(t%60).padStart(2,"0");
+  return mm+":"+ss+" "+(sc.narration||"").replace(/[ً-ٰٟ]/g,"").split(/\s+/).slice(0,5).join(" ")+"…"}).join("\n");
+ const desc=(base?base.desc:(p.idea+"\n\nقصة غموض عائلي واقعي: سرّ داخل بيت، ونهاية لم يتوقعها أحد."))+
+  "\n\n⏱ فصول القصة (عدّل الأوقات بعد الرفع إن اختلفت):\n"+chapters+
+  "\n\n🔔 اشترك وفعّل الجرس لتصلك قصة جديدة، واكتب في التعليقات: هل توقعت النهاية؟"+
+  (p.nextTeaser?"\n👀 الحلقة القادمة: "+p.nextTeaser:"")+
+  "\nتنبيه: محتوى مُنتج بمساعدة الذكاء الاصطناعي، والشخصيات خيالية.";
+ return{title:titles[0],titles,desc,tags:(base?base.tags:"#قصص #غموض #قصة_عائلية #حكايات #قصص_مؤثرة #سر_العائلة"),
+  pinned:"هل توقعت النهاية؟ اكتب توقعك قبل آخر مشهد 👇 وأجمل تعليق نثبّته.",
+  thumbText:p.thumbText||p.title.split(/\s+/).slice(0,4).join(" ")}}
 function renderPublish(){const pk=publishPack(current);
- $("publishPack").innerHTML=["العنوان|"+pk.title,"الوصف|"+pk.desc,"الهاشتاغات|"+pk.tags].map((x,i)=>{
+ $("publishPack").innerHTML=["العنوان|"+pk.title,"عناوين بديلة للاختبار|"+(pk.titles||[]).join("\n"),"نص المصغرة (3-5 كلمات)|"+(pk.thumbText||""),"الوصف|"+pk.desc,"تعليق مثبّت|"+(pk.pinned||""),"الهاشتاغات|"+pk.tags].map((x,i)=>{
   const[label,val]=x.split(/\|([\s\S]*)/);return "<label>"+label+'</label><div class="copybox" id="pk'+i+'">'+esc(val)+'</div><button class="btn alt" onclick="copyBox(\'pk'+i+'\')">نسخ</button>'}).join("")}
 window.copyBox=async id=>{await navigator.clipboard.writeText($(id).textContent);alert("نُسخ ✅")};
 /* ---------- errors ---------- */
@@ -649,14 +659,14 @@ $("btnCreate").onclick=async()=>{const idea=$("idea").value.trim();const n=parse
   try{const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:.8,max_tokens:8000,messages:[
    {role:"system",content:"أنت كاتب قصص غموض عائلي واقعي بالعربية. أعد JSON فقط بدون أي شرح."},
    {role:"user",content:"اكتب قصة غموض عائلي واقعي من "+n+" مشهداً حول: "+idea+
-    ". خطّاف مشوّق من أول جملة، تصعيد كل مشهد، نهاية مفاجئة مؤثرة. كل النساء محجبات. أعد JSON بهذا الشكل فقط: "+
-    '{"title":"العنوان","consistency":"وصف إنجليزي ثابت للشخصيات والمكان مع لون حجاب ثابت لكل امرأة","scenes":[{"narration":"نص راوٍ عربي 40-60 كلمة","tts":"النص نفسه مشكّلاً بالكامل لصحة النطق","visual":"وصف عربي قصير للصورة","prompt":"English cinematic image prompt"}]}'}]});
+    ". البنية: أول مشهد خطّاف يطرح السر والسؤال في أول جملة بدون مقدمات، وكل مشهد ينتهي بسؤال مفتوح أو كشف صغير يشد للمشهد التالي، وتصعيد حتى كشف كبير في الثلث الأخير ونهاية مفاجئة مؤثرة مع عبرة. كل النساء محجبات. أعد JSON بهذا الشكل فقط: "+
+    '{"title":"عنوان فضولي لا يكشف النهاية","hook":"جملة الخطاف الأولى","thumbText":"نص مصغرة 3-5 كلمات لا يكرر العنوان","nextTeaser":"تشويق سطر واحد لحلقة قادمة مختلفة","consistency":"وصف إنجليزي ثابت للشخصيات والمكان مع لون حجاب ثابت لكل امرأة","scenes":[{"narration":"نص راوٍ عربي 40-60 كلمة","tts":"النص نفسه مشكّلاً بالكامل لصحة النطق","visual":"وصف عربي قصير للصورة","prompt":"English cinematic image prompt"}]}'}]});
    const txt=d.choices[0].message.content;story=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1));
    if(!story.scenes||!story.scenes.length)throw new Error("bad");
   }catch(e){$("createMsg").textContent="تعذّرت الكتابة بالذكاء الاصطناعي ("+(e.msg||"خطأ")+"). استُخدم القالب المحلي، عدّله بنفسك."}}
  if(!story)story=localStory(idea,n);
  const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:story.title||"قصة جديدة",idea,consistency:story.consistency||"",
-  scenes:story.scenes.slice(0,20),publish:null,created:Date.now(),waiting:""};
+  scenes:story.scenes.slice(0,20),hook:story.hook||"",thumbText:story.thumbText||"",nextTeaser:story.nextTeaser||"",publish:null,created:Date.now(),waiting:""};
  await putProject(p);$("btnCreate").disabled=false;openStory(p.id)};
 /* ---------- notifications ---------- */
 function notifySettings(){try{return Object.assign({enabled:true,browser:true,telegram:false,whatsapp:false,tgToken:"",tgChat:"",waWebhook:"",email:""},JSON.parse(localStorage.getItem("notifySettings")||"{}"))}catch(_){return{enabled:true,browser:true,telegram:false,whatsapp:false,tgToken:"",tgChat:"",waWebhook:"",email:""}}}
@@ -1095,7 +1105,9 @@ $("btnThumb").onclick=async()=>{if(!current)return;const m=await sceneMedia(curr
  ctx.fillStyle="#10131f";ctx.fillRect(0,0,1280,720);
  if(m.imgs[0])drawCover(ctx,await loadImg(m.imgs[0]),1280,720,1);
  ctx.fillStyle="rgba(5,6,14,.5)";ctx.fillRect(0,0,1280,720);ctx.textAlign="center";
- ctx.font="900 76px system-ui,Tahoma";ctx.fillStyle="#f2c14e";wrapText(ctx,current.title,640,380,1120,96);
+ const pkT=publishPack(current);ctx.fillStyle="rgba(5,6,14,.72)";ctx.fillRect(0,470,1280,250);
+ ctx.font="900 104px system-ui,Tahoma";ctx.lineWidth=10;ctx.strokeStyle="#000";ctx.fillStyle="#ffd23e";
+ const tt=pkT.thumbText||current.title;wrapText(ctx,tt,640,600,1160,120);
  const a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="صورة-مصغرة-"+current.title+".png";a.click()};
 /* ---------- invent idea / suggestions / paste ---------- */
 const IDEA_BANK=[
@@ -1122,13 +1134,13 @@ async function aiStory(idea,n,invent){const avoid=usedIdeas().slice(-20).join("�
   {role:"system",content:"أنت كاتب قصص غموض عائلي واقعي بالعربية. أعد JSON فقط بدون أي شرح."},
   {role:"user",content:(invent?"اخترع فكرة غموض عائلي واقعي جديدة تماماً (سرّ داخل بيت عائلة عربية) واكتب":"اكتب")+
    " قصة من "+n+" مشهداً"+(invent?"": " حول: "+idea)+
-   ". خطّاف مشوّق من أول جملة، تصعيد كل مشهد، نهاية مفاجئة مؤثرة. كل النساء محجبات بحجاب ساتر. لا تكرر هذه الأفكار السابقة: "+avoid+
+   ". البنية: أول مشهد خطّاف يطرح السر والسؤال في أول جملة بدون مقدمات، وكل مشهد ينتهي بسؤال مفتوح أو كشف صغير يشد للمشهد التالي، وتصعيد حتى كشف كبير في الثلث الأخير ونهاية مفاجئة مؤثرة مع عبرة. كل النساء محجبات بحجاب ساتر. لا تكرر هذه الأفكار السابقة: "+avoid+
    ". أعد JSON بهذا الشكل فقط: "+
-   '{"title":"العنوان","idea":"الفكرة في جملة","consistency":"وصف إنجليزي ثابت للشخصيات والمكان مع لون حجاب ثابت لكل امرأة","scenes":[{"narration":"نص راوٍ عربي 40-60 كلمة","tts":"النص نفسه مشكّلاً بالكامل لصحة النطق","visual":"وصف عربي قصير للصورة","prompt":"English cinematic image prompt"}]}'}]});
+   '{"title":"عنوان فضولي لا يكشف النهاية","idea":"الفكرة في جملة","hook":"جملة الخطاف الأولى","thumbText":"نص مصغرة 3-5 كلمات لا يكرر العنوان","nextTeaser":"تشويق سطر واحد لحلقة قادمة مختلفة","consistency":"وصف إنجليزي ثابت للشخصيات والمكان مع لون حجاب ثابت لكل امرأة","scenes":[{"narration":"نص راوٍ عربي 40-60 كلمة","tts":"النص نفسه مشكّلاً بالكامل لصحة النطق","visual":"وصف عربي قصير للصورة","prompt":"English cinematic image prompt"}]}'}]});
  const txt=d.choices[0].message.content;const story=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1));
  if(!story.scenes||!story.scenes.length)throw new Error("bad");return story}
 async function saveStory(story,idea){const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:story.title||"قصة جديدة",idea:story.idea||idea||"",
- consistency:story.consistency||"",scenes:story.scenes.slice(0,20),publish:null,created:Date.now(),waiting:""};
+ consistency:story.consistency||"",scenes:story.scenes.slice(0,20),hook:story.hook||"",thumbText:story.thumbText||"",nextTeaser:story.nextTeaser||"",publish:null,created:Date.now(),waiting:""};
  markIdea(p.idea);markIdea(p.title);await putProject(p);openStory(p.id);return p}
 async function inventFlow(){const n=parseInt($("sceneCount").value,10);
  $("btnInvent").disabled=true;$("createMsg").textContent="جارٍ اختراع فكرة وكتابة قصة كاملة…";
@@ -1162,7 +1174,7 @@ $("btnPaste").onclick=async()=>{const text=$("pasteStory").value.trim();
   scenes:splitPasted(body)},"قصة جاهزة ملصوقة")};
 $("btnBundle").onclick=()=>{if(!current)return;const pk=publishPack(current);const slug=current.id;
  const bundle={app:"independent-studio-publish-bundle",version:1,storyId:slug,title:current.title,idea:current.idea,
-  youtube:{title:pk.title,description:pk.desc,hashtags:pk.tags,videoFile:slug+"/video-16x9.mp4",thumbnailFile:slug+"/thumbnail.png"},
+  youtube:{title:pk.title,titleOptions:pk.titles,thumbnailText:pk.thumbText,pinnedComment:pk.pinned,description:pk.desc,hashtags:pk.tags,videoFile:slug+"/video-16x9.mp4",thumbnailFile:slug+"/thumbnail.png"},
   shorts:{videoFile:slug+"/video-9x16.mp4",caption:pk.title+" "+pk.tags},
   scenes:current.scenes.length,createdAt:new Date().toISOString()};
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:"application/json"}));

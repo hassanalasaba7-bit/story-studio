@@ -435,6 +435,15 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
     </select>
    </div>
    <div>
+    <label>قالب نوع القصة</label>
+    <select id="storyGenre">
+     <option value="family_mystery" selected>غموض عائلي واقعي مؤثر (الافتراضي)</option>
+     <option value="human_drama">دراما إنسانية وعبرة اجتماعية</option>
+     <option value="poetic_short">خاطرة وحكاية قصيرة مكثفة</option>
+     <option value="wise_tale">حكاية تراثية وحكمة إنسانية</option>
+    </select>
+   </div>
+   <div>
     <label>الطابع البصري والإضاءة</label>
     <select id="visualStyle">
      <option value="natural" selected>واقعي طبيعي نقي (موصى به)</option>
@@ -536,6 +545,7 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
    </div>
    <div class="row" style="margin-top:8px">
     <button class="btn alt sm" id="btnExportSingleStory">💾 تصدير هذه القصة وحدها (JSON)</button>
+    <button class="btn alt sm" id="btnPurgeStoryMedia">🧹 حذف الوسائط بعد النشر (توفير مساحة)</button>
     <button class="btn danger sm" id="btnDeleteStory">🗑️ حذف القصة نهائياً</button>
    </div>
   </div>
@@ -820,6 +830,33 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
   <p class="note">يفحص Gemini وGroq وOpenRouter وAgnes بطلب صغير جداً لكل مفتاح حتى ينجح واحد، ويبين هل المفتاح موجود والمحرك يعمل أو مزدحم أو حصته منتهية أو مفتاحه مرفوض، بدون إظهار أي مفتاح وبدون كتابة قصة.</p>
   <button class="btn" id="btnCheckWriteKeys">🔍 افحص مفاتيح الكتابة</button>
   <p class="note" id="writeKeysCheckMsg"></p>
+ </div>
+ <div class="card">
+  <h3>🎛️ أولوية الكاتب وصوت الراوي</h3>
+  <p class="note">تختار أي محرك يكتب ويدقق ويحرر أولاً. Agnes ممنوع من كتابة أو تحرير العربية إلا إذا سمحت له بنفسك هنا، أو غابت مفاتيح كل المحركات الأقوى فلا يبقى غيره.</p>
+  <div class="grid2">
+   <div>
+    <label>أولوية محرك الكتابة والتحرير</label>
+    <select id="writerPrioritySel">
+     <option value="auto" selected>تلقائي: الأقوى أولاً (Gemini ← Groq ← OpenRouter)</option>
+     <option value="Gemini">Gemini أولاً</option>
+     <option value="Groq">Groq أولاً</option>
+     <option value="OpenRouter">OpenRouter أولاً</option>
+    </select>
+   </div>
+   <div>
+    <label>صوت الراوي للقصص الجديدة (Gemini TTS)</label>
+    <select id="narratorVoiceSel">
+     <option value="Charon" selected>Charon (عميق ووقور — الافتراضي)</option>
+     <option value="Orus">Orus (حازم ودرامي)</option>
+     <option value="Fenrir">Fenrir (هادئ وحميمي)</option>
+     <option value="Aoede">Aoede (نسائي ناعم)</option>
+     <option value="Puck">Puck (شبابي سريع)</option>
+    </select>
+   </div>
+  </div>
+  <label style="cursor:pointer"><input type="checkbox" id="allowAgnesWrite" style="width:auto"> السماح لـ Agnes بكتابة أو تحرير القصص كخيار أخير (غير موصى به للعربية)</label>
+  <p class="note" id="writerPrefsMsg"></p>
  </div>
  </div>
  <div class="tab-panel hidden" data-spanel="quality">
@@ -1299,7 +1336,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v2.3 — مخطط تفاعلي وجسر كتابة وحزمة مونتاج — 2026-12-27";
+const APP_VERSION="v2.4 — قوالب نوع وأولوية كاتب وصوت مقفل وحذف وسائط — 2026-12-27";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -1311,8 +1348,8 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    هو آخر commit معروف وقت تحرير هذه النسخة، وBUILD_DATE وقت تحريرها؛
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
-const BUILD_COMMIT="e3b984231162b6a89f22e8c34cc94031b326696b";
-const BUILD_DATE="2026-12-27T17:27:01Z";
+const BUILD_COMMIT="a708cb616db42e69bece7071a24d1f3b6e3ae8ee";
+const BUILD_DATE="2026-12-27T17:41:00Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 function refFromPath(path){const p=String(path||"").split("/").filter(Boolean);return p.length>=3?p[2]:""}
@@ -1606,6 +1643,14 @@ $("btnExtend").onclick=async()=>{const base=current.scenes.length;
   tts:"وَفِي الْمَشْهَدِ التَّالِي اقْتَرَبَ السِّرُّ خُطْوَةً جَدِيدَةً، وَلَمْ يَعُدْ أَحَدٌ فِي الْبَيْتِ يَنَامُ كَمَا كَانَ.",
   visual:"العائلة مجتمعة ليلاً حول طاولة وعلامة جديدة من السر أمامهم",prompt:"Detailed photorealistic film still inside the same old Arab stone house at night: the family gathered around the same low wooden table, the mother in her fixed-color hijab leaning forward with one hand pressed to her chest, eyes fixed on the new clue lying in the center of the table in sharp foreground focus; the son beside her frozen mid-reach, the daughter in her hijab covering her mouth in shock, both looking at the clue, never at the camera; soft natural lamp light, neutral white balance, true-to-life colors, medium three-quarter shot at eye level, olive sofa and faded red rug behind them, no text, no watermark"})}
  await putProject(current);markQualityGateStale(current);renderScenes();await renderProd();alert("أُضيف فصل من 3 مشاهد في آخر القصة، عدّل نصوصه ثم اضغط أنتج.")};
+try{$("btnPurgeStoryMedia").onclick=async()=>{
+ if(!current||producing||exporting||playing)return;
+ if(!confirm("حذف الصور والأصوات الثقيلة لهذه القصة لتوفير مساحة الجوال بعد النشر؟ نص القصة وعنوانها ومشاهدها تبقى محفوظة، وتقدر تعيد إنتاجها لاحقاً إن شئت."))return;
+ let n=0;
+ for(const id of await getAllMediaKeys())if(id.startsWith(current.id+":")){await delMedia(id);n++;await yieldMain()}
+ current.publishedPurgedAt=Date.now();markQualityGateStale(current);await putProject(current);
+ renderScenes();try{renderVisualRefs()}catch(_){}await renderProd();
+ showToast("تم تفريغ "+n+" ملف وسيط وتوفير المساحة ✅ (نص القصة محفوظ)")}}catch(_){}
 $("btnDeleteStory").onclick=async()=>{if(!confirm("حذف هذه القصة ووسائطها نهائياً؟"))return;
  for(const id of await getAllMediaKeys())if(id.startsWith(current.id+":")){await delMedia(id);await yieldMain()}
  if(String(current.id).startsWith("seed")){const d=deletedSeeds();if(!d.includes(current.id)){d.push(current.id);localStorage.setItem("deletedSeeds",JSON.stringify(d))}}
@@ -2625,8 +2670,18 @@ function cleanTts(t){let x=String(t||"");
  x=x.replace(/^\s*\d+\s*[\-–—.)]\s*/,"");
  x=x.replace(/\[(?:[^\]]*(?:صوت|مؤثر|تعليق|إرشاد|توجيه)[^\]]*)\]/g,"");
  return x.replace(/\s{2,}/g," ").trim()}
-function audioHashOk(ex,scene){if(!ex)return false;const orig=(scene.tts||scene.narration),clean=cleanTts(orig);
- return ex.hash===hash("tts-v3:"+clean)||(clean===String(orig).trim()&&ex.hash===hash("tts-v2:"+orig))}
+function narratorVoiceName(p){const pv=p&&p.voiceFingerprint&&p.voiceFingerprint.voiceName;
+ if(pv)return pv;try{return localStorage.getItem("narratorVoice")||"Charon"}catch(_){return"Charon"}}
+function lockNarratorVoice(p){if(p&&!p.voiceFingerprint){
+ p.voiceFingerprint={voiceName:narratorVoiceName(p),provider:"gemini-tts",lockedAt:Date.now()};
+ try{putProject(p)}catch(_){}}return narratorVoiceName(p)}
+function audioHashOk(ex,scene,p){if(!ex)return false;const orig=(scene.tts||scene.narration),clean=cleanTts(orig);
+ const vn=narratorVoiceName(p);
+ if(ex.hash===hash("tts-v4:"+vn+":"+clean))return true;
+ /* الصوت القديم الجاهز بصوت Charon يبقى صالحاً لقصته ولا يُعاد أبداً،
+    حتى لو غيّر حسن صوت القصص الجديدة لاحقاً */
+ return ex.hash===hash("tts-v3:"+clean)||
+  (clean===String(orig).trim()&&ex.hash===hash("tts-v2:"+orig))}
 async function genAudio(p,i,session,opts){
  return dedupeProd(p.id+":aud:"+i,()=>genAudioOnce(p,i,session||prodSession,opts))}
 async function genAudioOnce(p,i,session,opts){throwIfProdCancelled(session);
@@ -2637,7 +2692,7 @@ async function genAudioOnce(p,i,session,opts){throwIfProdCancelled(session);
   const out=await fetchProd("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent",
    {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":list[k]},
     body:JSON.stringify({contents:[{parts:[{text,speechMetadata:{style:"Deep, calm, suspenseful Arabic story narrator. Slow, clear delivery with natural pauses at punctuation."}}]}],generationConfig:{responseModalities:["AUDIO"],
-     speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Charon"}}}}})},
+     speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:lockNarratorVoice(p)}}}}})},
    PROD_TIMEOUTS.audio,"Gemini لصوت الراوي",session,r=>r.json(),"audio",!!(opts&&opts.manual));
   if(out.ok){if(!out.data){const msg="رجع رد غير صالح من Gemini لصوت الراوي. أوقفت هذه القطعة، والجاهز محفوظ.";
     throw{kind:"invalid",msg:msg,message:msg}}
@@ -2650,7 +2705,7 @@ async function genAudioOnce(p,i,session,opts){throwIfProdCancelled(session);
  const part=(((d.candidates||[])[0]||{}).content||{}).parts?.find(x=>x.inlineData);
  if(!part)throw{kind:"other",msg:"لم يرجع صوت من Gemini."};
  const rate=parseInt((part.inlineData.mimeType.match(/rate=(\d+)/)||[])[1]||"24000",10);
- await putMedia({id:p.id+":aud:"+i,blob:pcmToWav(part.inlineData.data,rate),hash:hash("tts-v3:"+text)})}
+ await putMedia({id:p.id+":aud:"+i,blob:pcmToWav(part.inlineData.data,rate),hash:hash("tts-v4:"+narratorVoiceName(p)+":"+text)})}
 /* ---------- production queue ---------- */
 $("btnProduce").onclick=()=>{try{stopListen(true);resetAudioCheck()}catch(_){}produce(current)};
 async function produce(p){if(producing||prodSession||!p)return false;
@@ -2664,6 +2719,11 @@ async function produce(p){if(producing||prodSession||!p)return false;
  beat();const beatTimer=setInterval(beat,3000);
  acquireWakeLock();
  try{await putProject(p);
+  /* قفل صوت الراوي لهذه القصة مرة واحدة: قصة قديمة فيها صوت جاهز
+     تُقفل على Charon صوتها الأصلي، والجديدة على اختيار حسن الحالي */
+  if(!p.voiceFingerprint){const mk=await getAllMediaKeys();
+   p.voiceFingerprint={voiceName:mk.some(id=>id.startsWith(p.id+":aud:"))?"Charon":narratorVoiceName(),
+    provider:"gemini-tts",lockedAt:Date.now()};await putProject(p)}
   /* Fixed visual references first, once: automatically only for a story
      with no ready shots yet (new production) or one whose references were
      already started (resume completes the missing). An old ready story
@@ -2696,7 +2756,7 @@ async function produce(p){if(producing||prodSession||!p)return false;
     p.lastProgress="صور المشهد "+(i+1)+" لقطة "+(sh+1);await putProject(p);await renderProd()}
    throwIfProdCancelled(session);
    const aid=p.id+":aud:"+i;const aex=await getMedia(aid);
-   if(!audioHashOk(aex,p.scenes[i])){throwIfProdCancelled(session);
+   if(!audioHashOk(aex,p.scenes[i],p)){throwIfProdCancelled(session);
     prodStatus("جارٍ توليد صوت المشهد "+(i+1)+"… (مهلة الطلب "+Math.round(PROD_TIMEOUTS.audio/1000)+" ثانية، وتقدر تلغي بأي وقت)");
     await withProdRetry(()=>genAudio(p,i,session),"صوت المشهد "+(i+1),session);
     p.lastProgress="صوت المشهد "+(i+1);await putProject(p);await renderProd()}}
@@ -2943,7 +3003,7 @@ $("btnVoiceTest").onclick=async()=>{if(!keys.gemini){alert("أدخل مفتاح 
   const m=await getMedia("voicetest:aud:0");const vurl=URL.createObjectURL(m.blob);
   const a=new Audio(vurl);a.onended=a.onerror=()=>revokeUrl(vurl);
   try{await a.play()}catch(e){revokeUrl(vurl);throw e}
-  $("voiceTestMsg").textContent="هذا صوت الراوي الثابت لكل الحلقات."}
+  $("voiceTestMsg").textContent="هذا صوت الراوي المختار ("+narratorVoiceName()+")، ويُقفل لكل قصة جديدة عند إنشائها."}
  catch(e){$("voiceTestMsg").textContent=errText(e,"تعذّر توليد العيّنة.")}
  finally{try{$("btnVoiceTest").disabled=false}catch(_){}}};
 /* ---------- backup / restore / GitHub sync ---------- */
@@ -5894,17 +5954,31 @@ const WRITE_ENGINES=["Gemini","Groq","OpenRouter","Agnes"];
 function writeEngineHasKey(engine){
  return engine==="Gemini"?keys.geminiList.length>0:engine==="Groq"?keys.groqList.length>0:
   engine==="OpenRouter"?keys.openrouterList.length>0:keys.agnesList.length>0}
+function writerPriorityPref(){try{return localStorage.getItem("writerPriority")||"auto"}catch(_){return"auto"}}
+function allowAgnesWritePref(){try{return localStorage.getItem("allowAgnesWrite")==="1"}catch(_){return false}}
 function writeEngineOrder(preferNot){
- /* Agnes آخر خيار دائماً في التدقيق والتحرير: لا يتقدم على الكاتب أو
-    المدقق لمجرد تجنّبهما (هذا ما جعل Agnes يدقق قصة كتبها Groq رغم
-    وجود مفتاح Groq). الترتيب: غير المتجنَّب من Gemini/Groq/OpenRouter،
-    ثم المتجنَّب منها (الكاتب/المدقق)، ثم Agnes أخيراً — ولا يُستعمل
-    Agnes للتدقيق/التحرير إلا إذا فشل أو غاب كل من قبله. */
+ /* أولوية حسن أولاً بين الأقوياء، ثم تجنّب الكاتب/المدقق في التدقيق
+    والتحرير حتى لا يدقق المحرك نفسه عمله إن وُجد بديل. Agnes ممنوع من
+    الكتابة والتحرير إلا بسماح حسن الصريح في الإعدادات، أو إذا غابت
+    مفاتيح كل الأقوياء فلا يبقى غيره (حتى لا تتوقف الكتابة بلا سبب). */
+ const pref=writerPriorityPref();
+ let strong=WRITE_ENGINES.filter(e=>e!=="Agnes");
+ if(pref!=="auto"&&strong.includes(pref))strong=[pref,...strong.filter(e=>e!==pref)];
  const avoid=(preferNot||[]).filter(Boolean);
- const strong=WRITE_ENGINES.filter(e=>e!=="Agnes");
- return strong.filter(e=>!avoid.includes(e))
-  .concat(strong.filter(e=>avoid.includes(e)))
-  .concat(["Agnes"])}
+ const ordered=strong.filter(e=>!avoid.includes(e))
+  .concat(strong.filter(e=>avoid.includes(e)));
+ const noStrongKeys=!strong.some(writeEngineHasKey);
+ return(allowAgnesWritePref()||noStrongKeys)?ordered.concat(["Agnes"]):ordered}
+try{
+ const wp=$("writerPrioritySel"),nv=$("narratorVoiceSel"),aw=$("allowAgnesWrite"),wm=$("writerPrefsMsg");
+ if(wp){wp.value=writerPriorityPref();wp.onchange=()=>{try{localStorage.setItem("writerPriority",wp.value)}catch(_){}
+  if(wm)wm.textContent="حُفظت أولوية محرك الكتابة ✅";showToast("حُفظت أولوية محرك الكتابة ✅")}}
+ if(nv){nv.value=narratorVoiceName();nv.onchange=()=>{try{localStorage.setItem("narratorVoice",nv.value)}catch(_){}
+  if(wm)wm.textContent="حُفظ صوت الراوي ("+nv.value+") ✅ يسري على القصص الجديدة، وكل قصة تحتفظ بصوتها المقفل.";
+  showToast("تم اختيار صوت الراوي: "+nv.value+" ✅")}}
+ if(aw){aw.checked=allowAgnesWritePref();aw.onchange=()=>{try{localStorage.setItem("allowAgnesWrite",aw.checked?"1":"0")}catch(_){}
+  if(wm)wm.textContent=aw.checked?"تم السماح لـ Agnes بالكتابة كخيار أخير.":"تم منع Agnes من كتابة أو تحرير العربية ✅"}}}
+catch(_){}
 async function tryWriteEngine(engine,prompt,temperature,onProgress,session,next,record){
  if(engine==="Gemini"){
   for(let attempt=0;;attempt++){
@@ -6015,6 +6089,11 @@ async function checkWriteKeys(){
   return lines}
  finally{if(btn)btn.disabled=false}}
 try{$("btnCheckWriteKeys").onclick=checkWriteKeys}catch(_){}
+function storyGenrePrompt(){try{const g=($("storyGenre")&&$("storyGenre").value)||"family_mystery";
+ return{family_mystery:"غموض عائلي واقعي مؤثر داخل بيت عربي",human_drama:"دراما إنسانية مؤثرة وعبرة اجتماعية عميقة",
+ poetic_short:"حكاية إنسانية قصيرة ومكثفة بلغة شاعرية واضحة",wise_tale:"حكاية تراثية وحكمة إنسانية أصيلة"}[g]
+ ||"غموض عائلي واقعي مؤثر"}catch(_){return"غموض عائلي واقعي مؤثر"}}
+function storyGenreValue(){try{return($("storyGenre")&&$("storyGenre").value)||"family_mystery"}catch(_){return"family_mystery"}}
 const STORY_RULES="قواعد ثابتة لا تُكسر أبداً: (1) غموض عائلي واقعي مؤثر داخل بيت عائلة عربية، بأسلوب قصصي سينمائي حي (مشاهد ملموسة، حوارات قصيرة نابضة، تفاصيل حسية: نظرة، يد ترتجف، صمت، كوب شاي) لا أسلوب تقرير إخباري ولا إنشاء مدرسي. (2) ممنوع منعاً باتاً: المقدمات الخطابية مثل «هل تعلم أن…» أو «في هذه القصة»، والأسئلة الاستعراضية للمشاهد مثل «كيف سيتعامل أفراد الأسرة؟» أو «هل تؤكد السجلات؟ نعم»، وعبارات كسر السرد مثل «أنهيتُ القصة» أو «العبرة واضحة:» أو «وبهذا نثبت». (3) ممنوع السرد البيروقراطي الجاف (مكاتب سجل عقاري، أرقام ملفات 123/2023، اجتماعات تقسيم غرف، محاضرات قانونية): السر إنساني عاطفي عميق ومفاجئ يمس القلب (تضحية مخفية، رسائل مؤجلة، أمانة محفوظة، سوء فهم قديم يُكشف بحقيقة مؤثرة). (4) ممنوع الرعب والعظام والجثث والدماء والأشباح والجن والقتل والانتحار والعنف، وممنوع أي سر يفضح أو يجرح الشرف (ابنة/ابن قبل الزواج، حمل خارج الزواج، تبنٍّ لإخفاء وصمة). (5) شجرة العائلة والعلاقات صلبة لا تتناقض أبداً: لكل شخصية صلة قرابة واحدة ثابتة بالراوي من أول كلمة لآخرها (لا تتحول ابنة الجد إلى ابنة الأب فجأة!). (6) تسلسل المعرفة والزمن منطقي تماماً: لا يذكر أحد حقيقة (مثل تسجيل وصية أو سبب اختفاء) قبل أن يكتشفها فعلياً في الأحداث. (7) كل النساء محجبات بحجاب ساتر وملابس محتشمة، وكل شخصية مؤثرة تُقدَّم باسمها وعلاقتها في البداية، والعنصر الافتتاحي يُستعمل فعلياً قبل النهاية، وقبل الكشف عقبة إنسانية حقيقية. (8) أول جملة خطّاف قصصي يرمي المستمع مباشرة في قلب اللحظة الغامضة (مثال: «في الليلة التي دفنّا فيها أبي، سمعنا صوت مفتاح يدور داخل غرفته المقفلة... من الداخل.»)، وآخر جملة خاتمة إنسانية دافئة ومؤثرة دون كلمة «العبرة» أو «القصة».";
 function stripTashkeel(t){return String(t||"").replace(/[ً-ٰٟ]/g,"").replace(/\s+/g," ").trim()}
 /* مولّد أوصاف صور احتياطي محلي حتى لا يبقى أي مربع «وصف الصورة» فارغاً أبداً */
@@ -6063,7 +6142,7 @@ async function aiStory(idea,n,invent,onProgress,session,resume){n=[3,5,12].inclu
  if(outline)say("المخطط جاهز من المحاولة السابقة، أكمل من حيث توقفت بدون إعادة المرحلة 1…");
  else{say("المرحلة 1 من 5: أبني مخطط القصة والشخصيات وشجرة العائلة والسر والنهاية…");
  const outlineRes=await llmJsonMeta(
-  (invent?"اخترع فكرة غموض عائلي واقعي مؤثر جديدة تماماً (سرّ إنساني دافئ ومفاجئ داخل بيت عائلة عربية) وابنِ مخططها":"ابنِ مخطط قصة غموض عائلي واقعي مؤثر حول هذه الفكرة: "+idea)+
+  (invent?"اخترع فكرة جديدة تماماً ومؤثرة (بأسلوب: "+storyGenrePrompt()+") وابنِ مخططها":"ابنِ مخطط قصة بأسلوب ("+storyGenrePrompt()+") حول هذه الفكرة: "+idea)+
   " من "+n+" مشهداً. "+STORY_RULES+
   (invent?" لا تكرر هذه الأفكار السابقة: "+avoid+".":"")+
   " ابنِ حبكة سينمائية حقيقية لا تقريراً إدارياً: صمّم شجرة عائلة بسيطة (3 إلى 4 شخصيات فقط) محددة القرابة بدقة لكي لا تتناقض أبداً، واجعل السر إنسانياً صادماً ومؤثراً (ليس مجرد تقسيم ميراث أو إجراءات محكمة)، وضَع جملة خطّاف تبدأ بالحدث الغامض مباشرة (ممنوع «هل تعلم» أو تعريف النفس الممل «وأنا فلان»). أعد JSON بهذا الشكل فقط: "+
@@ -6235,7 +6314,8 @@ try{$("btnFillVisuals").onclick=async()=>{
 async function saveStory(story,idea){const vs=($("visualStyle")&&$("visualStyle").value)||"natural";
  const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:story.title||"قصة جديدة",idea:story.idea||idea||"",
  consistency:story.consistency||"",characters:normalizeCharacters(story.characters),scenes:story.scenes.slice(0,20),
- targetScenes:story.targetScenes||story.scenes.length||12,visualStyle:vs,
+ targetScenes:story.targetScenes||story.scenes.length||12,visualStyle:vs,genre:storyGenreValue(),
+ voiceFingerprint:{voiceName:narratorVoiceName(),provider:"gemini-tts",lockedAt:Date.now()},
  hook:story.hook||"",thumbText:story.thumbText||"",nextTeaser:story.nextTeaser||"",reviewReport:story.reviewReport||null,publish:null,created:Date.now(),waiting:""};
  markIdea(p.idea);markIdea(p.title);await putProject(p);openStory(p.id);return p}
 async function inventFlow(){const n=parseInt($("sceneCount").value,10);
@@ -6316,7 +6396,7 @@ try{$("btnBpCancel").onclick=()=>{if(!blueprintResolver)return;
  reject({kind:"cancelled",msg:"ألغيت الكتابة عند مراجعة المخطط، ولم يُحفظ شيء جديد."})}}catch(_){}
 /* 2) جسر الكتابة الاحترافية: برومبت جاهز للنسخ + استيراد JSON */
 function buildMasterChatPrompt(idea,n){
- return "اكتب لي قصة غموض عائلي واقعي مؤثرة جداً بالعربية الفصحى السلسة القريبة من القلب، من "+n+" مشهداً بالضبط"+
+ return "اكتب لي قصة ("+storyGenrePrompt()+") مؤثرة جداً بالعربية الفصحى السلسة القريبة من القلب، من "+n+" مشهداً بالضبط"+
  (idea?" حول الفكرة التالية: «"+idea+"»":" بفكرة جديدة تماماً ومؤثرة")+".\n\nالشروط الصارمة:\n"+
  "- أسلوب سينمائي حي بحوارات قصيرة وتفاصيل ملموسة (يد ترتجف، صمت، كوب شاي، نظرة) — ممنوع «هل تعلم» و«العبرة واضحة» وأسئلة المذيع للمشاهد.\n"+
  "- شجرة عائلة من 3 إلى 4 شخصيات فقط بدون أي تناقض في العلاقات أو الضمائر، وكل شخصية مؤثرة تُقدَّم باسمها وعلاقتها من البداية.\n"+

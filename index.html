@@ -1336,7 +1336,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v2.4 — قوالب نوع وأولوية كاتب وصوت مقفل وحذف وسائط — 2026-12-27";
+const APP_VERSION="v2.5 — قصصي الأحدث أولاً وحذف من القائمة — 2026-12-27";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -1348,8 +1348,8 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    هو آخر commit معروف وقت تحرير هذه النسخة، وBUILD_DATE وقت تحريرها؛
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
-const BUILD_COMMIT="a708cb616db42e69bece7071a24d1f3b6e3ae8ee";
-const BUILD_DATE="2026-12-27T17:41:00Z";
+const BUILD_COMMIT="4e24f33f3e681069f94e9f181e5c9f2a3701d21e";
+const BUILD_DATE="2026-12-27T17:50:39Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 function refFromPath(path){const p=String(path||"").split("/").filter(Boolean);return p.length>=3?p[2]:""}
@@ -1448,6 +1448,19 @@ document.querySelectorAll("#bottomNav .bnav-btn").forEach(b=>b.onclick=async()=>
 });
 document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{stopPlay();show("home");renderHome()});
 function deletedSeeds(){try{return JSON.parse(localStorage.getItem("deletedSeeds")||"[]")}catch(_){return[]}}
+/* قصصي: الأحدث أولاً دائماً (آخر قصة فوق) في المكتبة والرئيسية */
+function sortNewestFirst(list){return list.sort((a,b)=>((b&&b.created)||0)-((a&&a.created)||0))}
+/* حذف قصة واحدة ووسائطها فقط، بعد تأكيد؛ حذف المزروعة يُحترم في deletedSeeds فلا ترجع وحدها */
+async function deleteStoryById(id){
+ const all=await getAllProjects();const p=all.find(x=>x.id===id);if(!p)return false;
+ if(producing&&current&&current.id===id){alert("هذه القصة قيد الإنتاج الآن. أوقف الإنتاج أولاً ثم احذفها.");return false}
+ if(!confirm("حذف قصة «"+sanitizeSecrets(p.title||"")+"» ووسائطها نهائياً؟ بقية قصصك لا تُمس."))return false;
+ for(const mid of await getAllMediaKeys())if(mid.startsWith(id+":")){await delMedia(mid);await yieldMain()}
+ if(String(id).startsWith("seed")){const d=deletedSeeds();if(!d.includes(id)){d.push(id);localStorage.setItem("deletedSeeds",JSON.stringify(d))}}
+ await delProject(id);
+ if(current&&current.id===id)current=null;
+ projects=sortNewestFirst(await getAllProjects());
+ return true}
 async function ensureSeed(i,force){const s=SEED[i],id="seed"+(i+1);projects=await getAllProjects();
  if(projects.some(p=>p.id===id||p.title===s.title))return false;
  if(!force&&deletedSeeds().includes(id))return false;
@@ -1465,9 +1478,9 @@ async function mediaCounts(p){let img=0,aud=0,checkPass=0,checkFail=0,checkUneva
  return{img,totalImg,aud,totalAud:p.scenes.length,checkPass,checkFail,checkUneval,checkPending}}
 let homeCoverUrl=null,storyCardUrls=[];
 async function renderHome(){
- projects=(await getAllProjects()).sort((a,b)=>a.created-b.created);
+ projects=sortNewestFirst(await getAllProjects());
  revokeUrl(homeCoverUrl);homeCoverUrl=null;
- const latest=projects.length?projects[projects.length-1]:null;
+ const latest=projects.length?projects[0]:null;
  if(latest){
   const c=await mediaCounts(latest);
   const pct=Math.round(100*(c.img+c.aud)/(c.totalImg+c.totalAud||1));
@@ -1501,11 +1514,11 @@ $("btnRestoreEp1").onclick=async()=>{const added=await ensureSeed(0,true);await 
  $("restoreEp1Msg").textContent=added?"رجعت الحلقة الأولى ✅ افتحها من القائمة فوق.":"الحلقة الأولى موجودة أصلاً في قصصك ✅"};
 $("btnNew").onclick=()=>show("new");
 $("btnSettings").onclick=()=>{renderKeyStates();renderNotifySettings();renderGhSettings();renderImageCheckSettings();renderReqCounter();renderSiteVersionsCard();refreshStorageInfo();switchSettingsTab("keys");show("settings")};
-$("btnWatch").onclick=async()=>{projects=(await getAllProjects()).sort((a,b)=>a.created-b.created);
- if(projects.length)openStory(projects[projects.length-1].id);else show("new")};
+$("btnWatch").onclick=async()=>{projects=sortNewestFirst(await getAllProjects());
+ if(projects.length)openStory(projects[0].id);else show("new")};
 async function renderStories(){
  storyCardUrls.forEach(revokeUrl);storyCardUrls=[];
- projects=(await getAllProjects()).sort((a,b)=>b.created-a.created);
+ projects=sortNewestFirst(await getAllProjects());
  if(!projects.length){$("storyList").innerHTML='<div class="card"><p class="note">لا توجد قصص بعد. اضغط «جديد» لإنشاء أول قصة أو ريلز.</p></div>';return}
  const cards=[];
  for(const p of projects){
@@ -1519,9 +1532,12 @@ async function renderStories(){
   cards.push('<div class="story-card" data-open-id="'+esc(p.id)+'"><div class="story-card-thumb">'+thumb+'</div><div>'+
    '<h3 style="margin:0 0 3px;font-size:16px">'+esc(sanitizeSecrets(p.title))+'</h3>'+
    '<p class="note" style="margin:0 0 6px">'+esc(sanitizeSecrets(p.idea||"").slice(0,95))+'</p>'+
-   '<div class="row">'+badge+'<span class="chip">'+fmt+' • '+p.scenes.length+' مشاهد</span></div></div></div>')}
+   '<div class="row">'+badge+'<span class="chip">'+fmt+' • '+p.scenes.length+' مشاهد</span>'+
+   '<button type="button" class="btn danger sm" data-delete-id="'+esc(p.id)+'" title="حذف هذه القصة">🗑️ حذف</button></div></div></div>')}
  $("storyList").innerHTML=cards.join("");
- $("storyList").querySelectorAll("[data-open-id]").forEach(el=>el.onclick=()=>openStory(el.dataset.openId))}
+ $("storyList").querySelectorAll("[data-open-id]").forEach(el=>el.onclick=()=>openStory(el.dataset.openId));
+ $("storyList").querySelectorAll("[data-delete-id]").forEach(el=>el.onclick=async ev=>{ev.stopPropagation();ev.preventDefault();
+  if(await deleteStoryById(el.dataset.deleteId)){await renderStories();await renderHome();showToast("حُذفت القصة ووسائطها ✅ وبقية قصصك كما هي")}})}
 /* ---------- story open/render ---------- */
 window.openStory=async id=>{projects=await getAllProjects();current=projects.find(p=>p.id===id);if(!current)return;
  $("storyTitle").textContent=sanitizeSecrets(current.title);$("storyIdea").textContent=sanitizeSecrets(current.idea);
@@ -1651,10 +1667,8 @@ try{$("btnPurgeStoryMedia").onclick=async()=>{
  current.publishedPurgedAt=Date.now();markQualityGateStale(current);await putProject(current);
  renderScenes();try{renderVisualRefs()}catch(_){}await renderProd();
  showToast("تم تفريغ "+n+" ملف وسيط وتوفير المساحة ✅ (نص القصة محفوظ)")}}catch(_){}
-$("btnDeleteStory").onclick=async()=>{if(!confirm("حذف هذه القصة ووسائطها نهائياً؟"))return;
- for(const id of await getAllMediaKeys())if(id.startsWith(current.id+":")){await delMedia(id);await yieldMain()}
- if(String(current.id).startsWith("seed")){const d=deletedSeeds();if(!d.includes(current.id)){d.push(current.id);localStorage.setItem("deletedSeeds",JSON.stringify(d))}}
- await delProject(current.id);current=null;show("home");renderHome()};
+$("btnDeleteStory").onclick=async()=>{if(!current)return;
+ if(await deleteStoryById(current.id)){show("home");renderHome()}};
 function publishPack(p){const base=(p.publish&&p.publish.title)?p.publish:null;
  const hook=p.hook||(p.scenes&&p.scenes[0]?p.scenes[0].narration.split(/[.!؟]/)[0]:"");
  const titles=[p.title+" | قصة غموض عائلي واقعي 😱",hook?hook.slice(0,70)+"… فما السر؟":p.title,"سرّ داخل هذا البيت غيّر العائلة كلها | "+p.title];

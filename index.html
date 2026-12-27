@@ -77,12 +77,13 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
  <button class="btn alt" data-home>⬅ الرئيسية</button><h2>قصة جديدة</h2>
  <div class="card">
   <button class="bigbtn" id="btnInvent">✨ اخترع لي قصة كاملة الآن</button>
-  <p class="note">ما تحتاج فكرة: الموقع يخترع فكرة غموض عائلي جديدة ويكتب القصة والمشاهد ونص الراوي المشكّل، وأنت تراجع وتعدّل قبل الإنتاج. إذا ما عجبتك اضغط «فكرة أخرى».</p>
+  <p class="note">ما تحتاج فكرة: الموقع يخترع فكرة غموض عائلي جديدة ويكتب القصة والمشاهد، ثم يدققها مدقق منطقي مستقل ويحررها محرر أدبي مستقل ويشكّل نص الراوي، وأنت تراجع وتعدّل قبل الإنتاج. تقرير ما وُجد وصُلّح يظهر في صفحة القصة. إذا ما عجبتك اضغط «فكرة أخرى».</p>
   <label>طول القصة</label>
   <select id="sceneCount"><option value="10">قصيرة — 10 مشاهد (نحو 3 دقائق)</option><option value="12" selected>متوسطة — 12 مشهداً (نحو 4 دقائق)</option><option value="15">طويلة — 15 مشهداً (نحو 5 دقائق)</option></select>
   <p class="note" id="createMsg"></p>
   <button class="btn alt hidden" id="btnSkipGemini">أكمل بالاحتياط الآن بدون انتظار</button>
   <button class="btn hidden" id="btnCancelWrite" style="background:#8a2b2b;color:#fff">⏹ إلغاء الكتابة</button>
+  <button class="btn hidden" id="btnRetryWrite">🔁 إعادة محاولة الكتابة</button>
  </div>
  <div class="card">
   <h3>أو اختر فكرة جاهزة بضغطة</h3><div id="ideaChips"></div>
@@ -112,11 +113,17 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
   <p class="note" id="storyTextMsg">ينسخ أو ينزّل عنوان القصة ونص كل مشهد كما هو بالضبط، مرتباً بالمشاهد، بدون تشكيل أو تعليمات.</p>
   <textarea id="storyTextFallback" rows="10" class="hidden" readonly style="width:100%"></textarea>
  </div>
+ <div class="card hidden" id="reviewReportCard">
+  <h3>🔎 تقرير التدقيق والتحرير</h3>
+  <div id="reviewReport"></div>
+  <p class="note">هذا التقرير لك وحدك: لا يدخل في نص الراوي ولا في نسخ القصة ولا في تنزيلها.</p>
+ </div>
  <div class="card">
   <div id="prodStatus">…</div><div class="progress"><div id="prodBar"></div></div>
   <button class="bigbtn" id="btnProduce">🎬 أنتج الفيديو كاملاً</button>
+  <button class="btn danger hidden" id="btnCancelProduce" style="width:100%;font-size:18px;padding:15px">⏹ إلغاء الإنتاج (الجاهز يبقى محفوظاً)</button>
   <button class="btn alt" id="btnAnotherIdea">🔄 فكرة أخرى (قصة جديدة، لا تحذف هذه)</button>
-  <p class="note">يولّد الناقص فقط: الصور واللقطات وصوت الراوي. الجاهز لا يُعاد أبداً. إذا انتهت الحصة اليومية ينتظر، ويكمل عند فتح الموقع لاحقاً من أول قطعة ناقصة.</p>
+  <p class="note">يولّد الناقص فقط: الصور واللقطات وصوت الراوي. الجاهز لا يُعاد أبداً. كل طلب له مهلة صلبة حتى لا يعلّق الإنتاج، وعند الازدحام المؤقت يعيد المحاولة تلقائياً بتأخير متصاعد، وتقدر تلغي بأي وقت ويبقى الجاهز محفوظاً لتكمل لاحقاً من الناقص فقط. إذا انتهت الحصة اليومية ينتظر، ويكمل عند فتح الموقع لاحقاً من أول قطعة ناقصة.</p>
  </div>
  <div class="card">
   <h3>المشاهدة</h3>
@@ -460,7 +467,7 @@ const keys={get agnesList(){return keyList("agnes")},get geminiList(){return key
 let lastKeyNote="";const exhaustedKeys=new Set();
 function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="2026-12-27 — أسباب فشل واضحة وفحص مفاتيح وOpenRouter احتياط";
+const APP_VERSION="2026-12-27 — مدقق منطقي ومحرر أدبي مستقلان وتقرير إصلاحات";
 let fxOn=true;try{fxOn=localStorage.getItem("fxOn")!=="0"}catch(_){}
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
@@ -474,7 +481,7 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
 const BUILD_COMMIT="d195f4bca2110d0d88f3a44c81657d774c1756d9";
-const BUILD_DATE="2026-12-27T13:36:00Z";
+const BUILD_DATE="2026-12-27T14:08:43Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 function refFromPath(path){const p=String(path||"").split("/").filter(Boolean);return p.length>=3?p[2]:""}
@@ -566,7 +573,7 @@ async function renderStories(){projects=(await getAllProjects()).sort((a,b)=>a.c
 window.openStory=async id=>{projects=await getAllProjects();current=projects.find(p=>p.id===id);if(!current)return;
  $("storyTitle").textContent=current.title;$("storyIdea").textContent=current.idea;
  $("fullStoryView").classList.add("hidden");$("fullStoryView").innerHTML="";$("btnToggleFullStory").textContent="📖 اعرض القصة كاملة";
- renderScenes();renderPublish();await renderProd();show("story")};
+ renderScenes();renderPublish();renderReviewReport();await renderProd();show("story")};
 async function renderProd(){if(!current)return;const c=await mediaCounts(current);
  const pct=Math.round(100*(c.img+c.aud)/(c.totalImg+c.totalAud||1));
  $("prodBar").style.width=pct+"%";
@@ -616,6 +623,17 @@ function renderPublish(){const pk=publishPack(current);
  $("publishPack").innerHTML=["العنوان|"+pk.title,"عناوين بديلة للاختبار|"+(pk.titles||[]).join("\n"),"نص المصغرة (3-5 كلمات)|"+(pk.thumbText||""),"الوصف|"+pk.desc,"تعليق مثبّت|"+(pk.pinned||""),"الهاشتاغات|"+pk.tags].map((x,i)=>{
   const[label,val]=x.split(/\|([\s\S]*)/);return "<label>"+label+'</label><div class="copybox" id="pk'+i+'">'+esc(val)+'</div><button class="btn alt" onclick="copyBox(\'pk'+i+'\')">نسخ</button>'}).join("")}
 window.copyBox=async id=>{await navigator.clipboard.writeText($(id).textContent);alert("نُسخ ✅")};
+function renderReviewReport(){const card=$("reviewReportCard"),box=$("reviewReport");if(!card||!box)return;
+ const r=current&&current.reviewReport;
+ if(!r||typeof r!=="object"){card.classList.add("hidden");box.innerHTML="";return}
+ const eng=x=>x?esc(x):"غير معروف (من محاولة سابقة)";
+ let html="<p class='note'>✍ كتب نص المشاهد: <b>"+eng(r.writerEngine)+"</b> — 🔎 دقّق منطقياً: <b>"+eng(r.auditorEngine)+"</b> — 🖋 حرّر أدبياً: <b>"+eng(r.editorEngine)+"</b></p>";
+ if(r.legacy)html+="<p class='note'>هذه القصة رُوجعت بالطريقة القديمة (مراجعة واحدة مدمجة) قبل فصل المدقق المنطقي عن المحرر الأدبي، فلا تقرير مفصّل لها.</p>";
+ else{const issues=Array.isArray(r.issues)?r.issues:[];
+  html+="<h4>ماذا وجد المدقق المنطقي؟</h4>"+(issues.length?"<ul>"+issues.map(x=>"<li>"+(x.scene?"المشهد "+esc(x.scene)+": ":"عام: ")+esc(x.problem||"")+(x.fix?" — التصحيح المطلوب: "+esc(x.fix):"")+"</li>").join("")+"</ul>":"<p class='note'>✅ قال المدقق: سليم، لا تناقضات منطقية.</p>");
+  const fixes=Array.isArray(r.editorFixes)?r.editorFixes:[];
+  html+="<h4>ماذا صلّح المحرر الأدبي؟</h4>"+(fixes.length?"<ul>"+fixes.map(f=>"<li>"+esc(f)+"</li>").join("")+"</ul>":"<p class='note'>لم يذكر المحرر إصلاحات محددة.</p>")}
+ box.innerHTML=html;card.classList.remove("hidden")}
 function storyFullText(){if(!current)return"";
  const parts=[current.title];
  current.scenes.forEach((sc,i)=>{const ta=$("nar"+i);
@@ -671,7 +689,7 @@ function beginWriting(){if(writeSession)return null;
  const ss={controller:(typeof AbortController!=="undefined")?new AbortController():null,
   cancelled:false,startedAt:Date.now(),stage:"",engine:"",timer:null};
  writeSession=ss;
- ["btnInvent","btnCreate","btnAnotherIdea"].forEach(id=>{try{$(id).disabled=true}catch(_){}});
+ ["btnInvent","btnCreate","btnAnotherIdea","btnRetryWrite"].forEach(id=>{try{$(id).disabled=true}catch(_){}});
  try{document.querySelectorAll("#ideaChips button").forEach(b=>b.disabled=true)}catch(_){}
  try{const c=$("btnCancelWrite");c.classList.remove("hidden");
   c.onclick=()=>{ss.cancelled=true;ss.engine="جارٍ إلغاء الكتابة…";renderWriteProgress();
@@ -679,7 +697,7 @@ function beginWriting(){if(writeSession)return null;
  ss.timer=setInterval(renderWriteProgress,1000);renderWriteProgress();return ss}
 function endWriting(){const ss=writeSession;writeSession=null;
  if(ss&&ss.timer)clearInterval(ss.timer);
- ["btnInvent","btnCreate","btnAnotherIdea"].forEach(id=>{try{$(id).disabled=false}catch(_){}});
+ ["btnInvent","btnCreate","btnAnotherIdea","btnRetryWrite"].forEach(id=>{try{$(id).disabled=false}catch(_){}});
  try{document.querySelectorAll("#ideaChips button").forEach(b=>b.disabled=false)}catch(_){}
  try{const c=$("btnCancelWrite");c.classList.add("hidden");c.onclick=null}catch(_){}
  try{const b=$("btnSkipGemini");b.classList.add("hidden");b.onclick=null}catch(_){}}
@@ -755,19 +773,133 @@ function formatWriteFailures(failures){
 function writeErrorMessage(e){
  if(e&&Array.isArray(e.failures))return formatWriteFailures(e.failures);
  return "تعذّرت الكتابة بالذكاء الاصطناعي ("+writeFailureReason(e)+")"}
+/* ---------- production reliability: hard timeouts, gradual retry, cancel, dedupe ----------
+   Every production network request (Agnes image/sub-shot, Gemini TTS, the
+   image-file download, and the ready-notification) runs through fetchProd
+   with a hard AbortController timeout, so a silent service can never hang
+   production forever. Transient failures only (busy 5xx, network, timeout)
+   retry with a rising delay (5s, then 15s, then 30s; 4 attempts total).
+   Quota (429/402) still moves to the next key inside agnes/genAudio and
+   then stops waiting as before; a rejected key (401/403) and a rejected
+   request (400/404/422) stop at once with a clear Arabic message, never
+   retried in vain. One production session at a time (plus the existing
+   heartbeat lock, now tagged with this tab so another tab cannot start a
+   duplicate production and finishing here never removes its lock), the
+   cancel button aborts the in-flight request and any retry wait at once,
+   and dedupeProd guarantees no two parallel requests for the same piece
+   (image/sub-shot/scene audio). Ready pieces are saved after each piece
+   exactly as before and are never re-requested or deleted by cancel/failure. */
+var PROD_TIMEOUTS={image:90000,audio:60000,imageDownload:60000,notify:15000};
+var PROD_RETRY_DELAYS=[5000,15000,30000];
+let prodSession=null;
+const prodInflight=new Map();
+const PROD_TAB_ID=(()=>{const make=()=>"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ try{let id=sessionStorage.getItem("prodTabId");if(!id){id=make();sessionStorage.setItem("prodTabId",id)}return id}catch(_){return make()}})();
+function prodCancelledError(){const msg="أوقفتَ الإنتاج. كل الجاهز محفوظ كما هو، ولم يُحذف شيء. اضغط «أنتج الفيديو كاملاً» متى ما حبيت ويكمل من الناقص فقط.";
+ return{kind:"cancelled",prod:true,msg:msg,message:msg}}
+function throwIfProdCancelled(session){
+ if(session&&(session.cancelled||(session.controller&&session.controller.signal.aborted)))throw prodCancelledError()}
+function prodTimeoutError(what,timeoutMs){
+ const msg="تأخر رد "+what+" أكثر من "+Math.round(timeoutMs/1000)+" ثانية، فأوقفت هذا الطلب حتى لا يعلّق الإنتاج.";
+ return{kind:"timeout",msg:msg,message:msg}}
+function prodStatus(msg){try{$("prodStatus").textContent=msg}catch(_){}}
+function beginProduction(p){if(producing||prodSession||!p)return null;
+ const session={id:p.id,controller:(typeof AbortController!=="undefined")?new AbortController():null,
+  cancelled:false,startedAt:Date.now()};
+ prodSession=session;producing=true;
+ try{$("btnProduce").disabled=true}catch(_){}
+ try{const c=$("btnCancelProduce");c.disabled=false;c.classList.remove("hidden");
+  c.onclick=()=>cancelProduction()}catch(_){}
+ return session}
+function endProduction(session){if(session&&prodSession!==session)return;
+ prodSession=null;producing=false;
+ try{$("btnProduce").disabled=false}catch(_){}
+ try{const c=$("btnCancelProduce");c.classList.add("hidden");c.disabled=false;c.onclick=null}catch(_){}}
+function cancelProduction(){const ss=prodSession;if(!ss||ss.cancelled)return false;
+ ss.cancelled=true;
+ try{$("btnCancelProduce").disabled=true}catch(_){}
+ prodStatus("جارٍ إيقاف الإنتاج الآن… كل الجاهز يبقى محفوظاً، ولن يُحذف شيء.");
+ if(ss.controller)try{ss.controller.abort()}catch(_){}
+ return true}
+function otherTabProducing(){try{const lock=JSON.parse(localStorage.getItem("producingLock")||"null");
+ return !!(lock&&lock.tab&&lock.tab!==PROD_TAB_ID&&Date.now()-lock.at<8000)}catch(_){return false}}
+function clearOwnProducingLock(){try{const lock=JSON.parse(localStorage.getItem("producingLock")||"null");
+ if(lock&&lock.tab===PROD_TAB_ID)localStorage.removeItem("producingLock")}catch(_){}}
+async function fetchProd(url,opts,timeoutMs,what,session,read){
+ throwIfProdCancelled(session);
+ const ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+ let timedOut=false,timer=null,onAbort=null;
+ if(ctl){timer=setTimeout(()=>{timedOut=true;try{ctl.abort()}catch(_){}},timeoutMs);
+  if(session&&session.controller){onAbort=()=>{try{ctl.abort()}catch(_){}};
+   if(session.controller.signal.aborted)onAbort();
+   else session.controller.signal.addEventListener("abort",onAbort,{once:true})}}
+ try{const r=await fetch(url,Object.assign({},opts,ctl?{signal:ctl.signal}:{}));
+  let data=null;
+  if(read){try{data=await read(r)}catch(e){
+   if(session&&session.cancelled)throw prodCancelledError();
+   if(timedOut)throw prodTimeoutError(what,timeoutMs);
+   if(r.ok){const msg="رجع رد غير صالح من "+what+" لا يمكن قراءته. أوقفت هذه القطعة، والجاهز محفوظ.";
+    throw{kind:"invalid",msg:msg,message:msg}}
+   data=null}}
+  return{ok:r.ok,status:r.status,data:data,detail:safeProviderDetail(data)}}
+ catch(e){
+  if(e&&e.kind)throw e;
+  if(session&&session.cancelled)throw prodCancelledError();
+  if(timedOut)throw prodTimeoutError(what,timeoutMs);
+  const msg="انقطع الاتصال بـ "+what+" مؤقتاً (مشكلة شبكة).";
+  throw{kind:"network",msg:msg,message:msg}}
+ finally{if(timer)clearTimeout(timer);
+  if(onAbort&&session&&session.controller)try{session.controller.signal.removeEventListener("abort",onAbort)}catch(_){}}}
+function sleepProd(ms,session,onTick){return new Promise((resolve,reject)=>{
+ if(session&&(session.cancelled||(session.controller&&session.controller.signal.aborted))){
+  reject(prodCancelledError());return}
+ const started=Date.now();let timer=null,tickTimer=null,onAbort=null;
+ const cleanup=()=>{if(timer)clearTimeout(timer);if(tickTimer)clearInterval(tickTimer);
+  if(onAbort&&session&&session.controller)try{session.controller.signal.removeEventListener("abort",onAbort)}catch(_){}};
+ timer=setTimeout(()=>{cleanup();resolve()},ms);
+ onAbort=()=>{cleanup();reject(prodCancelledError())};
+ if(session&&session.controller)session.controller.signal.addEventListener("abort",onAbort,{once:true});
+ if(onTick&&ms>=2000){const tick=()=>{try{onTick(Math.max(0,Math.ceil((ms-(Date.now()-started))/1000)))}catch(_){}};
+  tick();tickTimer=setInterval(tick,1000)}})}
+function isTransientProdError(e){
+ return !!e&&(e.kind==="busy"||e.kind==="timeout"||e.kind==="network"||
+  (typeof e.status==="number"&&e.status>=500))}
+function prodRetryReason(e){
+ if(e.kind==="timeout")return"تأخر الرد وانتهت مهلة الطلب";
+ if(e.kind==="network")return"انقطع الاتصال مؤقتاً";
+ return"الخدمة مزدحمة مؤقتاً"+(e.status?" (رمز "+e.status+")":"")}
+async function withProdRetry(fn,label,session,onProgress){
+ const report=onProgress||prodStatus;
+ for(let attempt=0;;attempt++){
+  try{throwIfProdCancelled(session);return await fn()}
+  catch(e){
+   if((e&&e.kind==="cancelled")||(session&&session.cancelled))
+    throw(e&&e.kind==="cancelled")?e:prodCancelledError();
+   if(!isTransientProdError(e)||attempt>=PROD_RETRY_DELAYS.length)throw e;
+   const delay=PROD_RETRY_DELAYS[attempt];
+   const base=(label?label+" — ":"")+prodRetryReason(e)+". أعيد المحاولة "+(attempt+2)+
+    " من "+(PROD_RETRY_DELAYS.length+1)+" بعد ";
+   const tail=" ثانية… الجاهز محفوظ ولا يُعاد، وتقدر تلغي الإنتاج بأي وقت.";
+   report(base+Math.round(delay/1000)+tail);
+   await sleepProd(delay,session,left=>report(base+left+tail))}}}
+function dedupeProd(key,fn){const ex=prodInflight.get(key);if(ex)return ex;
+ const pr=(async()=>fn())();prodInflight.set(key,pr);
+ const clear=()=>{if(prodInflight.get(key)===pr)prodInflight.delete(key)};
+ pr.then(clear,clear);return pr}
 /* ---------- Agnes ---------- */
-async function agnes(path,body,writeOpts){const list=keys.agnesList;let lastErr=null;
+async function agnes(path,body,writeOpts,prodOpts){const list=keys.agnesList;let lastErr=null;
+ const session=(prodOpts&&prodOpts.session)||prodSession;
  for(let k=0;k<list.length;k++){if(exhaustedKeys.has("agnes:"+k))continue;
   let status,data,detail="";
   if(writeOpts){const out=await fetchWriting("https://apihub.agnes-ai.com/v1"+path,{method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+list[k]},body:JSON.stringify(body)},
     WRITE_TIMEOUTS.agnes,"Agnes",writeOpts.session);status=out.status;data=out.data;detail=out.detail||"";
    if(out.ok){if(k>0)keyNote("استُخدم مفتاح Agnes رقم "+(k+1)+" بعد انتهاء حصة ما قبله.");return data}}
-  else{const r=await fetch("https://apihub.agnes-ai.com/v1"+path,{method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+list[k]},body:JSON.stringify(body)});
-   status=r.status;
-   if(r.ok){if(k>0)keyNote("استُخدم مفتاح Agnes رقم "+(k+1)+" بعد انتهاء حصة ما قبله، والإنتاج يكمل بدون إعادة الجاهز.");return r.json()}
-   try{detail=safeProviderDetail(await r.json())}catch(_){}}
+  else{const out=await fetchProd("https://apihub.agnes-ai.com/v1"+path,{method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+list[k]},body:JSON.stringify(body)},
+    (prodOpts&&prodOpts.timeoutMs)||PROD_TIMEOUTS.image,"Agnes للصور",session,r=>r.json());
+   status=out.status;data=out.data;detail=out.detail||"";
+   if(out.ok){if(k>0)keyNote("استُخدم مفتاح Agnes رقم "+(k+1)+" بعد انتهاء حصة ما قبله، والإنتاج يكمل بدون إعادة الجاهز.");return data}}
   lastErr=apiError(status,"Agnes",detail);
   if(lastErr.kind!=="quota")throw lastErr;exhaustedKeys.add("agnes:"+k);
   if(k<list.length-1)keyNote("انتهت حصة مفتاح Agnes رقم "+(k+1)+"، انتقلت تلقائياً للمفتاح رقم "+(k+2)+" وأكمل من نفس النقطة…")}
@@ -834,16 +966,24 @@ async function referenceImages(p,i,sh){const refs=[];const seen=new Set();
   if(m&&m.blob){const uri=await blobDataUri(m.blob);if(uri)refs.push(uri)}
   if(refs.length>=2)break}
  return refs}
-async function genImage(p,i,sh){const s=p.scenes[i];const prompt=shotPrompt(p,s,sh);
- const refs=await referenceImages(p,i,sh);
+async function genImage(p,i,sh,session){
+ return dedupeProd(p.id+":img:"+i+":"+sh,()=>genImageOnce(p,i,sh,session||prodSession))}
+async function genImageOnce(p,i,sh,session){throwIfProdCancelled(session);
+ const s=p.scenes[i];const prompt=shotPrompt(p,s,sh);
+ const refs=await referenceImages(p,i,sh);throwIfProdCancelled(session);
  const body={model:"agnes-image-2.5-flash",prompt:refs.length?("Use the reference image(s) as the exact same house and exact same people. Keep their faces, clothes, hijab colors, rooms, walls, doors, windows and furniture identical. Create the next storytelling moment only: "+prompt):prompt,size:"1K",ratio:"16:9",return_base64:true,extra_body:{response_format:"b64_json"}};
  if(refs.length)body.extra_body.image=refs;
- let d;try{d=await agnes("/images/generations",body)}catch(e){
+ let d;try{d=await agnes("/images/generations",body,null,{session:session})}catch(e){
   if(!refs.length||e.kind!=="other")throw e;
-  delete body.extra_body.image;body.prompt=prompt;d=await agnes("/images/generations",body)}
- const item=(d.data||[])[0]||{};let blob;
+  delete body.extra_body.image;body.prompt=prompt;
+  d=await agnes("/images/generations",body,null,{session:session})}
+ const item=((d&&d.data)||[])[0]||{};let blob;
  if(item.b64_json){const bin=atob(item.b64_json);const arr=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)arr[k]=bin.charCodeAt(k);blob=new Blob([arr],{type:"image/png"})}
- else if(item.url){blob=await(await fetch(item.url)).blob()}else throw{kind:"other",msg:"لم ترجع صورة من Agnes."};
+ else if(item.url){const out=await fetchProd(item.url,{method:"GET"},PROD_TIMEOUTS.imageDownload,
+   "تنزيل الصورة من Agnes",session,r=>r.blob());
+  if(!out.ok)throw apiError(out.status,"تنزيل الصورة من Agnes");
+  blob=out.data}
+ else throw{kind:"other",msg:"لم ترجع صورة من Agnes.",message:"لم ترجع صورة من Agnes."};
  await putMedia({id:p.id+":img:"+i+":"+sh,blob,hash:hash(prompt)})}
 /* ---------- Gemini TTS ---------- */
 function pcmToWav(b64,rate){const bin=atob(b64);const pcm=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)pcm[i]=bin.charCodeAt(i);
@@ -862,17 +1002,23 @@ function cleanTts(t){let x=String(t||"");
  return x.replace(/\s{2,}/g," ").trim()}
 function audioHashOk(ex,scene){if(!ex)return false;const orig=(scene.tts||scene.narration),clean=cleanTts(orig);
  return ex.hash===hash("tts-v3:"+clean)||(clean===String(orig).trim()&&ex.hash===hash("tts-v2:"+orig))}
-async function genAudio(p,i){const s=p.scenes[i];
+async function genAudio(p,i,session){
+ return dedupeProd(p.id+":aud:"+i,()=>genAudioOnce(p,i,session||prodSession))}
+async function genAudioOnce(p,i,session){throwIfProdCancelled(session);
+ const s=p.scenes[i];
  const text=cleanTts(s.tts||s.narration);
  const list=keys.geminiList;let d=null,lastErr=null;
  for(let k=0;k<list.length;k++){if(exhaustedKeys.has("gemini:"+k))continue;
-  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent",
+  const out=await fetchProd("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent",
    {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":list[k]},
     body:JSON.stringify({contents:[{parts:[{text,speechMetadata:{style:"Deep, calm, suspenseful Arabic story narrator. Slow, clear delivery with natural pauses at punctuation."}}]}],generationConfig:{responseModalities:["AUDIO"],
-     speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Charon"}}}}})});
-  if(r.ok){d=await r.json();
+     speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Charon"}}}}})},
+   PROD_TIMEOUTS.audio,"Gemini لصوت الراوي",session,r=>r.json());
+  if(out.ok){if(!out.data){const msg="رجع رد غير صالح من Gemini لصوت الراوي. أوقفت هذه القطعة، والجاهز محفوظ.";
+    throw{kind:"invalid",msg:msg,message:msg}}
+   d=out.data;
    keyNote("استُخدم مفتاح Gemini رقم "+(k+1)+" لصوت المشهد "+(i+1)+".");break}
-  lastErr=apiError(r.status,"Gemini");
+  lastErr=apiError(out.status,"Gemini",out.detail||"");
   if(lastErr.kind!=="quota")throw lastErr;exhaustedKeys.add("gemini:"+k);
   if(k<list.length-1)keyNote("انتهت حصة مفتاح Gemini رقم "+(k+1)+"، انتقلت تلقائياً للمفتاح رقم "+(k+2)+" وأكمل صوت المشهد "+(i+1)+" نفسه…")}
  if(!d)throw lastErr||apiError(429,"Gemini");
@@ -882,67 +1028,136 @@ async function genAudio(p,i){const s=p.scenes[i];
  await putMedia({id:p.id+":aud:"+i,blob:pcmToWav(part.inlineData.data,rate),hash:hash("tts-v3:"+text)})}
 /* ---------- production queue ---------- */
 $("btnProduce").onclick=()=>produce(current);
-async function produce(p){if(producing||!p)return;
- if(!keys.agnes||!keys.gemini){alert("أدخل مفتاحي Agnes وGemini أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return}
- producing=true;exhaustedKeys.clear();$("btnProduce").disabled=true;p.waiting="";p.producing=true;await putProject(p);
- const beat=()=>{try{localStorage.setItem("producingLock",JSON.stringify({id:p.id,at:Date.now()}))}catch(_){}};
+async function produce(p){if(producing||prodSession||!p)return false;
+ if(otherTabProducing()){prodStatus("الإنتاج يعمل الآن في تبويب آخر من هذا المتصفح، فلم أبدأ إنتاجاً ثانياً حتى لا تتكرر الطلبات. انتظر اكتماله أو أوقفه من تبويبه.");
+  return false}
+ if(!keys.agnes||!keys.gemini){alert("أدخل مفتاحي Agnes وGemini أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return false}
+ const session=beginProduction(p);if(!session)return false;
+ exhaustedKeys.clear();p.waiting="";p.producing=true;
+ const beat=()=>{try{localStorage.setItem("producingLock",
+  JSON.stringify({id:p.id,at:Date.now(),tab:PROD_TAB_ID}))}catch(_){}};
  beat();const beatTimer=setInterval(beat,3000);
- try{for(let i=0;i<p.scenes.length;i++){
-   for(let sh=0;sh<3;sh++){const id=p.id+":img:"+i+":"+sh;const ex=await getMedia(id);
+ try{await putProject(p);
+  for(let i=0;i<p.scenes.length;i++){
+   for(let sh=0;sh<3;sh++){throwIfProdCancelled(session);
+    const id=p.id+":img:"+i+":"+sh;const ex=await getMedia(id);
     if(ex&&(ex.hash===hash(shotPrompt(p,p.scenes[i],sh))||ex.hash===hash(bibleShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(candidShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(elementShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(prevShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(naturalShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(legacyShotPrompt(p,p.scenes[i],sh))))continue;
-    $("prodStatus").textContent="جارٍ توليد صورة المشهد "+(i+1)+" لقطة "+(sh+1)+"…";
-    await withBusyRetry(()=>genImage(p,i,sh));p.lastProgress="صور المشهد "+(i+1)+" لقطة "+(sh+1);await putProject(p);await renderProd()}
+    throwIfProdCancelled(session);
+    prodStatus("جارٍ توليد صورة المشهد "+(i+1)+" لقطة "+(sh+1)+"… (مهلة الطلب "+Math.round(PROD_TIMEOUTS.image/1000)+" ثانية، وتقدر تلغي بأي وقت)");
+    await withProdRetry(()=>genImage(p,i,sh,session),
+     "صورة المشهد "+(i+1)+" لقطة "+(sh+1),session);
+    p.lastProgress="صور المشهد "+(i+1)+" لقطة "+(sh+1);await putProject(p);await renderProd()}
+   throwIfProdCancelled(session);
    const aid=p.id+":aud:"+i;const aex=await getMedia(aid);
-   if(!audioHashOk(aex,p.scenes[i])){
-    $("prodStatus").textContent="جارٍ توليد صوت المشهد "+(i+1)+"…";
-    await withBusyRetry(()=>genAudio(p,i));p.lastProgress="صوت المشهد "+(i+1);await putProject(p);await renderProd()}}
+   if(!audioHashOk(aex,p.scenes[i])){throwIfProdCancelled(session);
+    prodStatus("جارٍ توليد صوت المشهد "+(i+1)+"… (مهلة الطلب "+Math.round(PROD_TIMEOUTS.audio/1000)+" ثانية، وتقدر تلغي بأي وقت)");
+    await withProdRetry(()=>genAudio(p,i,session),"صوت المشهد "+(i+1),session);
+    p.lastProgress="صوت المشهد "+(i+1);await putProject(p);await renderProd()}}
   p.waiting="";p.producing=false;p.lastProgress="اكتمل";await putProject(p);renderScenes();await renderProd();
   localStorage.setItem("pendingBackupReminder",JSON.stringify({title:p.title,at:Date.now()}));renderBackupReminder();
   notifyEvent("اكتملت حلقتك ✅","«"+p.title+"» اكتمل إنتاجها 100%، والفيديو جاهز للمشاهدة والتنزيل. لا تنسَ تنزيل نسخة احتياطية أو رفعها لحسابك.");
   alert("اكتمل الإنتاج ✅ الفيديو جاهز للمشاهدة والتنزيل.\n⏰ تذكير: نزّل نسخة احتياطية من الشاشة الأولى أو ارفعها لحسابك في GitHub، حتى لا تضيع قصصك إذا تغيّر الرابط أو المتصفح.");
- }catch(e){p.waiting=e.msg||"توقف الإنتاج، وسيكمل من الناقص فقط عند رجوعك للموقع.";
-  p.producing=e.kind!=="key";await putProject(p);await renderProd();
-  if(e.kind==="quota")notifyEvent("توقف الإنتاج بانتظار الحصة ⏳","«"+p.title+"»: "+p.waiting);
-  alert(p.waiting)}
- clearInterval(beatTimer);try{localStorage.removeItem("producingLock")}catch(_){}
- producing=false;$("btnProduce").disabled=false}
-async function withBusyRetry(fn){for(let a=0;;a++){try{return await fn()}catch(e){
- if(e.kind==="busy"&&a<3){$("prodStatus").textContent=e.msg+" (محاولة "+(a+2)+")";await sleep(30000);continue}throw e}}}
-/* ---------- create story ---------- */
-function localStory(idea,n){const beats=[
- "في تلك الليلة حدث في بيتنا ما لم يحدث من قبل: "+idea+" وقفنا جميعاً صامتين، لا أحد يجرؤ أن يتكلم أولاً.",
- "في الصباح حاولنا أن ننسى، لكن العلامة عادت أوضح من قبل، وكأن البيت نفسه يريد أن يقول شيئاً.",
- "فتّشنا في كل مكان، وسألنا كل من يعرف بيتنا، فلم نجد تفسيراً واحداً يطمئن القلب.",
- "عندها تذكّرت أمي شيئاً قديماً كانت قد دفنته في صدرها منذ سنوات، وتغيّر وجهها وهي تنظر إلينا.",
- "في الليلة التالية انتظرنا جميعاً ولم ننم، وعند اللحظة نفسها عاد الصوت، أقرب هذه المرة.",
- "تقدّم أخي بخطوات بطيئة نحو مصدر السر، وقلوبنا تخفق، ويد أمي ترتجف في يدي.",
- "ما وجدناه لم يكن كما تخيّلنا أبداً، بل كان أثراً تركه من نحب ليصل إلينا في الوقت المناسب.",
- "بكينا جميعاً، لا خوفاً هذه المرة، بل لأن الحقيقة كانت أرقّ من كل ظنوننا.",
- "ومنذ تلك الليلة صار للسر مكان في بيتنا، وصارت الحكاية تُروى كلما اجتمعنا.",
- "لكن بقي سؤال واحد لم يجب عنه أحد، وظلّ ينتظرنا عند الباب كل مساء.",
- "وفي آخر ليلة فهمنا أن بعض الأسرار لا تخيفنا، بل تحرسنا ونحن لا ندري.",
- "وهكذا أُغلق الباب أخيراً، وبقي في قلوبنا نور صغير لا ينطفئ."];
- const scenes=[];for(let i=0;i<n;i++){const t=beats[i%beats.length];
-  scenes.push({narration:t,tts:t,visual:"مشهد غموض عائلي واقعي داخل بيت عربي قديم، إضاءة دافئة خافتة، لحظة توتر",
-   prompt:"Detailed photorealistic film still inside the same old Arab stone house: the family caught in the exact tense moment described by the narration, mother in a deep navy hijab and modest abaya, daughter in a burgundy hijab, hands and body language showing the action of this scene, frightened expressions, eyes fixed on each other or on the key object named in the narration, never at the camera; the key object large and readable in the foreground, stone walls, arched window with cream curtains and dark walnut door behind them, soft natural light, neutral white balance, true-to-life colors, medium three-quarter shot, no text, no watermark"})}
- return{title:"سرّ البيت",consistency:"Arab family in an old stone house with arched windows and wooden doors; mother in a deep navy hijab and modest abaya; daughter in a burgundy hijab",
-  scenes}}
-$("btnCreate").onclick=async()=>{const idea=$("idea").value.trim();const n=parseInt($("sceneCount").value,10);
- if(!idea){alert("اكتب فكرة القصة أولاً.");return}
+  return true;
+ }catch(e){const kind=e&&e.kind;
+  if(kind==="cancelled"||session.cancelled){
+   /* User cancel: ready pieces and lastProgress stay exactly as saved;
+      p.producing=false so reopening does not restart against his will,
+      and waiting carries the resume note for a manual resume. */
+   p.waiting=prodCancelledError().msg;p.producing=false;
+   try{await putProject(p);await renderProd()}catch(_){}
+   prodStatus(p.waiting);return false}
+  p.waiting=(e&&e.msg)||"توقف الإنتاج، وسيكمل من الناقص فقط عند رجوعك للموقع.";
+  /* Quota/transient/other failures keep p.producing=true so the existing
+     auto-resume on reopen continues from the missing piece only. A rejected
+     key/request/invalid reply would fail identically on reopen, so it stops
+     auto-resume but keeps waiting + every ready piece for manual resume. */
+  p.producing=!(kind==="key"||kind==="request"||kind==="invalid");
+  if(!p.waiting.includes("الناقص"))p.waiting+=p.producing?
+   " الجاهز محفوظ، وسيكمل من الناقص فقط عند رجوعك للموقع.":
+   " الجاهز محفوظ؛ بعد إصلاح السبب اضغط «أنتج الفيديو كاملاً» ويكمل من الناقص فقط.";
+  try{await putProject(p);await renderProd()}catch(_){}
+  if(kind==="quota")notifyEvent("توقف الإنتاج بانتظار الحصة ⏳","«"+p.title+"»: "+p.waiting);
+  alert(p.waiting);return false}
+ finally{clearInterval(beatTimer);clearOwnProducingLock();endProduction(session)}}
+/* ---------- create story: AI writing only, NO local template ----------
+   If every writing engine fails, creation STOPS: no template story is
+   opened or saved as if it were AI-written. The failure message lists each
+   engine's reason in Arabic, stages that already succeeded are kept in
+   localStorage ("pendingWrite", which holds no keys) and the retry button
+   resumes from the first missing stage without redoing finished work.
+   Cancelling saves nothing new: the partial state from before the attempt
+   is restored exactly. Already saved/seeded stories are untouched. */
+let lastFailedWrite=null;
+function loadWritePartial(){try{const p=JSON.parse(localStorage.getItem("pendingWrite")||"null");
+ return p&&p.v===1&&p.outline?p:null}catch(_){return null}}
+function saveWritePartial(p){try{localStorage.setItem("pendingWrite",
+ JSON.stringify(Object.assign({v:1,updatedAt:Date.now()},p)))}catch(_){}}
+function clearWritePartial(){try{localStorage.removeItem("pendingWrite")}catch(_){}}
+function writePartialStageLabel(p){
+ if(!p)return"";
+ if(p.stage==="edited"||p.stage==="reviewed")return"المراحل 1–4 جاهزة (المخطط والنص والتدقيق المنطقي والتحرير الأدبي)، والإكمال من التشكيل فقط";
+ if(p.stage==="audited")return"المراحل 1–3 جاهزة (المخطط والنص والتدقيق المنطقي)، والإكمال من التحرير الأدبي";
+ if(p.stage==="draft")return"المرحلتان 1–2 جاهزتان (المخطط ونص المشاهد)، والإكمال من التدقيق المنطقي";
+ return"المرحلة 1 جاهزة (المخطط)، والإكمال من كتابة نص المشاهد"}
+function partialMatches(p,req){return!!p&&p.mode===(req.invent?"invent":"idea")&&
+ String(p.idea||"")===String(req.idea||"")&&p.n===req.n}
+function renderRetryWrite(){try{const b=$("btnRetryWrite");if(!b)return;
+ const p=loadWritePartial();
+ if(lastFailedWrite){b.classList.remove("hidden");
+  b.textContent=partialMatches(p,{invent:lastFailedWrite.mode==="invent",
+   idea:lastFailedWrite.idea,n:lastFailedWrite.n})?
+   "🔁 إعادة المحاولة من حيث توقفت (بدون إعادة الجاهز)":"🔁 إعادة محاولة الكتابة"}
+ else if(p){b.classList.remove("hidden");
+  b.textContent="🔁 أكمل كتابة القصة المتوقفة من حيث وصلت (بدون إعادة الجاهز)"}
+ else b.classList.add("hidden")}catch(_){}}
+async function runWriteFlow(req,resume){
  const session=beginWriting();if(!session)return;
- try{let story=null,writeErr=null;
-  try{story=await aiStory(idea,n,false,writeProgress,session)}
-  catch(e){if(e&&e.kind==="cancelled")throw e;writeErr=e}
+ let snapshot=null;try{snapshot=localStorage.getItem("pendingWrite")}catch(_){}
+ const effectiveResume=partialMatches(resume,req)?resume:null;
+ if(!effectiveResume)clearWritePartial();
+ const restoreSnapshot=()=>{try{if(snapshot==null)localStorage.removeItem("pendingWrite");
+  else localStorage.setItem("pendingWrite",snapshot)}catch(_){}};
+ try{
+  if(req.startMsg)writeProgress(req.startMsg,"stage");
+  const story=await aiStory(req.idea,req.n,req.invent,writeProgress,session,effectiveResume);
   throwIfCancelled(session);
-  if(!story){story=localStory(idea,n);
-   const why=writeErr?(writeErrorMessage(writeErr)+"\n"):"لا مفاتيح كتابة مدخلة بعد. ";
-   $("createMsg").textContent=why+"استُخدم القالب المحلي، عدّله بنفسك.";
-   alert(why+"فتحت لك قصة من القالب المحلي تعدّلها بنفسك، والزر جاهز من جديد.")}
-  const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:story.title||"قصة جديدة",idea,consistency:story.consistency||"",
-   scenes:story.scenes.slice(0,20),hook:story.hook||"",thumbText:story.thumbText||"",nextTeaser:story.nextTeaser||"",publish:null,created:Date.now(),waiting:""};
-  await putProject(p);openStory(p.id)}
- catch(e){$("createMsg").textContent=(e&&e.msg)||"صار خطأ غير متوقع أثناء الكتابة. ما انحفظ شيء، جرّب من جديد."}
- finally{endWriting()}};
+  try{await saveStory(story,story.idea||req.idea)}
+  catch(saveErr){
+   lastFailedWrite={mode:req.invent?"invent":"idea",idea:req.idea,n:req.n};
+   try{$("createMsg").textContent="اكتملت كتابة القصة لكن تعذّر حفظها على هذا الجهاز ("+
+    ((saveErr&&saveErr.msg)||"خطأ حفظ غير معروف")+
+    "). ما ضاع الجاهز: اضغط زر إعادة المحاولة ويكمل من حيث توقف بدون إعادة المراحل الناجحة."}catch(_){}
+   show("new");return}
+  clearWritePartial();lastFailedWrite=null;renderRetryWrite();
+ }catch(e){
+  if(e&&e.kind==="cancelled"){restoreSnapshot();
+   try{$("createMsg").textContent=e.msg}catch(_){}}
+  else{
+   lastFailedWrite={mode:req.invent?"invent":"idea",idea:req.idea,n:req.n};
+   const p=loadWritePartial();
+   const kept=partialMatches(p,req)?
+    "\nتوقّف إنشاء القصة، وما فُتح ولا انحفظ أي قالب محلي. حُفظ ما نجح من الكتابة: "+
+     writePartialStageLabel(p)+". اضغط زر إعادة المحاولة ويكمل من هناك، والجاهز لا يُعاد.":
+    "\nتوقّف إنشاء القصة، وما انحفظت أي قصة ولا فُتح قالب محلي. اضغط زر إعادة المحاولة متى ما حبيت، أو جرّب فكرة ثانية.";
+   try{$("createMsg").textContent=writeErrorMessage(e)+kept}catch(_){}
+   show("new")}}
+ finally{endWriting();renderRetryWrite()}}
+$("btnCreate").onclick=async()=>{const idea=$("idea").value.trim();
+ const n=parseInt($("sceneCount").value,10);
+ if(!idea){alert("اكتب فكرة القصة أولاً.");return}
+ await runWriteFlow({idea:idea,n:n,invent:false,startMsg:"أكتب القصة من فكرتك…"},null)};
+try{$("btnRetryWrite").onclick=async()=>{
+ if(lastFailedWrite){const req={idea:lastFailedWrite.idea,n:lastFailedWrite.n,
+   invent:lastFailedWrite.mode==="invent",startMsg:"أعيد محاولة الكتابة من حيث توقفت…"};
+  const p=loadWritePartial();
+  await runWriteFlow(req,partialMatches(p,req)?p:null);return}
+ const p=loadWritePartial();
+ if(p)await runWriteFlow({idea:p.idea||"",n:p.n||12,invent:p.mode==="invent",
+  startMsg:"أكمل كتابة القصة المتوقفة من حيث وصلت…"},p)}}catch(_){}
+try{const stopped=loadWritePartial();
+ if(stopped)$("createMsg").textContent="عندك كتابة قصة توقفت قبل اكتمالها. "+
+  writePartialStageLabel(stopped)+". اضغط زر الإكمال تحت ويكمل من هناك، والجاهز لا يُعاد.";
+ renderRetryWrite()}catch(_){}
 /* ---------- notifications ---------- */
 function notifySettings(){try{return Object.assign({enabled:true,browser:true,telegram:false,whatsapp:false,tgToken:"",tgChat:"",waWebhook:"",email:""},JSON.parse(localStorage.getItem("notifySettings")||"{}"))}catch(_){return{enabled:true,browser:true,telegram:false,whatsapp:false,tgToken:"",tgChat:"",waWebhook:"",email:""}}}
 function saveNotifySettings(n){localStorage.setItem("notifySettings",JSON.stringify(n))}
@@ -952,14 +1167,16 @@ function browserNotify(title,body){
  try{new Notification(title,{body,dir:"rtl",lang:"ar"});return true}catch(_){return false}}
 async function telegramNotify(text,n){n=n||notifySettings();
  if(!n.tgToken||!n.tgChat)throw new Error("أدخل رمز البوت ومعرّف المحادثة أولاً.");
- const r=await fetch("https://api.telegram.org/bot"+encodeURIComponent(n.tgToken)+"/sendMessage",
-  {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:n.tgChat,text})});
- if(!r.ok)throw new Error("رفض تيليجرام الإرسال (رمز "+r.status+"). تأكد من الرمز والمعرّف، وأنك ضغطت Start عند بوتك.");
+ let out;try{out=await fetchProd("https://api.telegram.org/bot"+encodeURIComponent(n.tgToken)+"/sendMessage",
+  {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:n.tgChat,text})},
+  PROD_TIMEOUTS.notify,"تيليجرام",null,null)}catch(e){throw new Error(e.msg||"تعذّر إرسال تنبيه تيليجرام.")}
+ if(!out.ok)throw new Error("رفض تيليجرام الإرسال (رمز "+out.status+"). تأكد من الرمز والمعرّف، وأنك ضغطت Start عند بوتك.");
  return true}
 async function webhookNotify(text,n){n=n||notifySettings();
  if(!n.waWebhook)throw new Error("لا يوجد رابط webhook محفوظ.");
- const r=await fetch(n.waWebhook,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});
- if(!r.ok)throw new Error("خدمتك الوسيطة ردّت بخطأ (رمز "+r.status+").");
+ let out;try{out=await fetchProd(n.waWebhook,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})},
+  PROD_TIMEOUTS.notify,"خدمة التنبيه الوسيطة",null,null)}catch(e){throw new Error(e.msg||"تعذّر إرسال التنبيه.")}
+ if(!out.ok)throw new Error("خدمتك الوسيطة ردّت بخطأ (رمز "+out.status+").");
  return true}
 async function notifyEvent(title,body){const n=notifySettings();
  if(!n.enabled)return{skipped:true};
@@ -1026,13 +1243,18 @@ $("saveGemini").onclick=()=>addKey("gemini","Gemini");
 $("saveGroq").onclick=()=>addKey("groq","Groq");
 $("saveOpenrouter").onclick=()=>addKey("openrouter","OpenRouter");
 $("btnVoiceTest").onclick=async()=>{if(!keys.gemini){alert("أدخل مفتاح Gemini أولاً.");return}
+ if(producing||prodSession){$("voiceTestMsg").textContent="الإنتاج يعمل الآن؛ جرّب الصوت بعد اكتماله أو إلغائه حتى لا تتكرر الطلبات.";return}
  $("voiceTestMsg").textContent="جارٍ توليد العيّنة…";
+ try{$("btnVoiceTest").disabled=true}catch(_){}
  try{const tmp={id:"voicetest",scenes:[{narration:"في تلك الليلة، لم يكن في البيت أحد، سوى صوت المفتاح وهو يدور ببطء في القفل.",
    tts:"فِي تِلْكَ اللَّيْلَةِ، لَمْ يَكُنْ فِي الْبَيْتِ أَحَدٌ، سِوَى صَوْتِ الْمِفْتَاحِ وَهُوَ يَدُورُ بِبُطْءٍ فِي الْقُفْلِ."}]};
-  if(!(await getMedia("voicetest:aud:0")))await genAudio(tmp,0);
+  if(!(await getMedia("voicetest:aud:0")))
+   await withProdRetry(()=>genAudio(tmp,0,null),"عيّنة صوت الراوي",null,
+    msg=>{$("voiceTestMsg").textContent=msg});
   const m=await getMedia("voicetest:aud:0");const a=new Audio(URL.createObjectURL(m.blob));await a.play();
   $("voiceTestMsg").textContent="هذا صوت الراوي الثابت لكل الحلقات."}
- catch(e){$("voiceTestMsg").textContent=e.msg||"تعذّر توليد العيّنة."}};
+ catch(e){$("voiceTestMsg").textContent=e.msg||"تعذّر توليد العيّنة."}
+ finally{try{$("btnVoiceTest").disabled=false}catch(_){}}};
 /* ---------- backup / restore / GitHub sync ---------- */
 const OFFICIAL_LINK="https://raw.githack.com/hassanalasaba7-bit/story-studio/main/index.html";
 function blobArrayBuffer(blob){if(blob.arrayBuffer)return blob.arrayBuffer();
@@ -1477,18 +1699,21 @@ const IDEA_BANK=[
  "عائلة تنتقل لبيت جديد فتجد على الجدار علامات طول أطفال بأسماء أبنائها قبل أن يولدوا"];
 function usedIdeas(){try{return JSON.parse(localStorage.getItem("usedIdeas")||"[]")}catch(_){return[]}}
 function markIdea(x){const u=usedIdeas();if(x&&!u.includes(x)){u.push(x);localStorage.setItem("usedIdeas",JSON.stringify(u.slice(-60)))}}
-function pickIdea(){const u=usedIdeas();const fresh=IDEA_BANK.filter(x=>!u.includes(x));
- const pool=fresh.length?fresh:IDEA_BANK;return pool[Math.floor(Math.random()*pool.length)]}
 /* ---------- story writing in stages (Gemini, then Groq, then Agnes) ----------
    Verified 2026-12-27 in Google's official Gemini API pricing docs
    (ai.google.dev/gemini-api/docs/pricing): gemini-3.8-flash input and output
    are "Free of charge" on the Free tier, same key as the TTS voice. Free-tier
    rate limits are shown per project in AI Studio (reported ~20 requests/day
-   for this model), so writing uses only 4 small requests per story.
+   for this model), so writing uses at most 5 successful requests per story:
+   outline -> narration -> independent logic audit -> independent literary
+   edit (one repair round only, no loops) -> diacritics. Auditor and editor
+   prefer an engine different from the writer when its key exists, else the
+   same engine as a separate request. If audit or edit fails on every engine
+   creation stops with the finished stages kept in pendingWrite and every
+   engine's reason shown; an unaudited text is never opened as finished.
    Why stages: one giant request (story + full diacritics + Arabic visual +
    90-140 word English prompt x12) on a small model at temperature .9 produced
-   broken Arabic and logic. Now: outline -> narration only -> editor review ->
-   diacritics only. Image visual/prompt are NOT written here at all; the
+   broken Arabic and logic. Image visual/prompt are NOT written here at all; the
    detailed image prompt is built at production time from the narration. */
 const exhaustedTextKeys=new Set();
 function parseJsonLoose(txt){const t=String(txt||"");const a=t.indexOf("{"),b=t.lastIndexOf("}");
@@ -1541,9 +1766,9 @@ async function openrouterText(prompt,temperature,session){const list=keys.openro
   lastErr=apiError(out.status,"OpenRouter",out.detail);
   if(lastErr.kind!=="quota")throw lastErr;exhaustedOpenrouterKeys.add(k)}
  throw lastErr||apiError(429,"OpenRouter")}
-function waitGeminiRetry(ms,attempt,onProgress,session){
+function waitGeminiRetry(ms,attempt,onProgress,session,nextName){
  return new Promise((resolve,reject)=>{let done=false,btn=null,countTimer=null;
-  const nextEngine=keys.groqList.length?"Groq":"Agnes";
+  const nextEngine=nextName||(keys.groqList.length?"Groq":keys.openrouterList.length?"OpenRouter":"Agnes");
   const cleanup=()=>{clearTimeout(timer);if(countTimer)clearInterval(countTimer);
    if(btn){btn.classList.add("hidden");btn.onclick=null}
    if(session&&session.controller)try{session.controller.signal.removeEventListener("abort",onAbort)}catch(_){}};
@@ -1559,15 +1784,24 @@ function waitGeminiRetry(ms,attempt,onProgress,session){
   const tick=()=>{const left=Math.max(0,Math.ceil((until-Date.now())/1000));
    if(onProgress)onProgress("Gemini مزدحم، إعادة واحدة أخيرة بعد "+left+" ثوانٍ، وإن لم يرد أنتقل فوراً إلى "+nextEngine+"… أو اضغط «أكمل بالاحتياط الآن»")};
   tick();countTimer=setInterval(tick,1000)})}
-async function llmJson(prompt,temperature,onProgress,session){
- throwIfCancelled(session);
- const failures=[];
- const record=(engine,error)=>{const old=failures.findIndex(x=>x.engine===engine);
-  const item={engine:engine,error:error||{kind:"other",msg:"سبب غير معروف"}};
-  if(old>=0)failures[old]=item;else failures.push(item)};
- const missing=engine=>record(engine,{kind:"missing",msg:"المفتاح غير موجود"});
- if(keys.geminiList.length){
-  if(onProgress)onProgress("المحرك: Gemini — أنتظر رده 25 ثانية كحد أقصى، ثم أنتقل إلى "+(keys.groqList.length?"Groq":keys.openrouterList.length?"OpenRouter":"Agnes"));
+/* Engine order for one writing stage. preferNot lists engines to avoid in
+   priority order (auditor/editor prefer an engine different from the writer,
+   editor also different from the auditor when a third keyed engine exists).
+   Reordering happens only when a different engine actually has a key;
+   otherwise the same engine runs as a fully independent request. All four
+   engines are still tried before giving up, avoided ones last. */
+const WRITE_ENGINES=["Gemini","Groq","OpenRouter","Agnes"];
+function writeEngineHasKey(engine){
+ return engine==="Gemini"?keys.geminiList.length>0:engine==="Groq"?keys.groqList.length>0:
+  engine==="OpenRouter"?keys.openrouterList.length>0:keys.agnesList.length>0}
+function writeEngineOrder(preferNot){const avoid=(preferNot||[]).filter(Boolean);
+ for(let k=avoid.length;k>=1;k--){const subset=avoid.slice(0,k);
+  const others=WRITE_ENGINES.filter(e=>!subset.includes(e));
+  if(others.some(writeEngineHasKey))
+   return others.concat(WRITE_ENGINES.filter(e=>subset.includes(e)))}
+ return WRITE_ENGINES.slice()}
+async function tryWriteEngine(engine,prompt,temperature,onProgress,session,next,record){
+ if(engine==="Gemini"){
   for(let attempt=0;;attempt++){
    try{return parseJsonLoose(await geminiText(prompt,temperature,session))}
    catch(e){
@@ -1575,15 +1809,12 @@ async function llmJson(prompt,temperature,onProgress,session){
     record("Gemini",e);
     const transient=e&&(e.kind==="busy"||e.kind==="network");
     if(transient&&attempt<GEMINI_RETRY_DELAYS.length){
-     const skipped=await waitGeminiRetry(GEMINI_RETRY_DELAYS[attempt],attempt+1,onProgress,session);
+     const skipped=await waitGeminiRetry(GEMINI_RETRY_DELAYS[attempt],attempt+1,onProgress,session,next);
      if(!skipped){if(onProgress)onProgress("المحرك: Gemini — الإعادة الأخيرة، 25 ثانية كحد أقصى ثم الاحتياط التالي");continue}
      if(onProgress)onProgress("تمام، أكمل الكتابة بالاحتياط الآن بدون انتظار Gemini…");
-     break}
-    if(onProgress)onProgress("تعذّرت كتابة Gemini ("+writeFailureReason(e)+") أكمل الكتابة بالاحتياط التالي…");
-    break}}}
- else missing("Gemini");
- if(keys.groqList.length){
-  if(onProgress)onProgress("المحرك: Groq الاحتياطي — أنتظر رده 30 ثانية كحد أقصى، ثم أنتقل إلى "+(keys.openrouterList.length?"OpenRouter":"Agnes"));
+     e.announced=true;throw e}
+    throw e}}}
+ if(engine==="Groq"){
   try{return parseJsonLoose(await groqText(prompt,temperature,session))}
   catch(e){
    if(e&&e.kind==="cancelled")throw e;
@@ -1592,33 +1823,38 @@ async function llmJson(prompt,temperature,onProgress,session){
     if(onProgress)onProgress("Groq وصل حد المعدل، أنتظر قليلاً وأعيد المحاولة مرة واحدة…");
     await sleepWriting(GROQ_RATE_WAIT,session);
     exhaustedGroqKeys.clear();
-    try{return parseJsonLoose(await groqText(prompt,temperature,session))}catch(e2){
-     if(e2&&e2.kind==="cancelled")throw e2;record("Groq",e2);e=e2}}
-   if(onProgress)onProgress("تعذّرت كتابة Groq ("+writeFailureReason(e)+") أكمل الكتابة بالاحتياط التالي…")}}
- else missing("Groq");
- if(keys.openrouterList.length){
-  if(onProgress)onProgress("المحرك: OpenRouter الاحتياطي المجاني — أنتظر رده 30 ثانية كحد أقصى، ثم أنتقل إلى Agnes");
-  try{return parseJsonLoose(await openrouterText(prompt,temperature,session))}
+    return parseJsonLoose(await groqText(prompt,temperature,session))}
+   throw e}}
+ if(engine==="OpenRouter")return parseJsonLoose(await openrouterText(prompt,temperature,session));
+ const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:temperature,max_tokens:6000,messages:[
+  {role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},
+  {role:"user",content:prompt}]},{session:session});
+ const txt=(((d.choices||[])[0]||{}).message||{}).content||"";
+ if(!txt)throw{kind:"invalid",msg:"لم يرجع نص من Agnes (رد فارغ)."};
+ return parseJsonLoose(txt)}
+async function llmJsonMeta(prompt,temperature,onProgress,session,opts){
+ throwIfCancelled(session);
+ const failures=[];
+ const record=(engine,error)=>{const old=failures.findIndex(x=>x.engine===engine);
+  const item={engine:engine,error:error||{kind:"other",msg:"سبب غير معروف"}};
+  if(old>=0)failures[old]=item;else failures.push(item)};
+ const order=writeEngineOrder(opts&&opts.preferNot);
+ const timeoutOf=e=>e==="Gemini"?25:e==="Agnes"?60:30;
+ for(let idx=0;idx<order.length;idx++){const engine=order[idx];
+  if(!writeEngineHasKey(engine)){record(engine,{kind:"missing",msg:"المفتاح غير موجود"});continue}
+  const next=order.slice(idx+1).find(writeEngineHasKey)||null;
+  if(onProgress)onProgress("المحرك: "+engine+(idx?" الاحتياطي":"")+" — أنتظر رده "+
+   timeoutOf(engine)+" ثانية كحد أقصى"+(next?"، ثم أنتقل إلى "+next:""));
+  try{const data=await tryWriteEngine(engine,prompt,temperature,onProgress,session,next,record);
+   return{data:data,engine:engine}}
   catch(e){
    if(e&&e.kind==="cancelled")throw e;
-   record("OpenRouter",e);
-   if(onProgress)onProgress("تعذّرت كتابة OpenRouter ("+writeFailureReason(e)+") أكمل الكتابة بـ Agnes…")}}
- else missing("OpenRouter");
- if(!keys.agnesList.length){missing("Agnes");
-  throw{kind:"all-engines",failures:failures,msg:formatWriteFailures(failures)}}
- throwIfCancelled(session);
- if(onProgress)onProgress("المحرك: Agnes — أنتظر رده 60 ثانية كحد أقصى");
- try{
-  const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:temperature,max_tokens:6000,messages:[
-   {role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},
-   {role:"user",content:prompt}]},{session:session});
-  const txt=(((d.choices||[])[0]||{}).message||{}).content||"";
-  if(!txt)throw{kind:"invalid",msg:"لم يرجع نص من Agnes (رد فارغ)."};
-  return parseJsonLoose(txt)}
- catch(e){
-  if(e&&e.kind==="cancelled")throw e;
-  record("Agnes",e);
-  throw{kind:"all-engines",failures:failures,msg:formatWriteFailures(failures)}}}
+   record(engine,e);
+   if(next&&onProgress&&!(e&&e.announced))
+    onProgress("تعذّرت كتابة "+engine+" ("+writeFailureReason(e)+") أكمل الكتابة بـ "+next+"…")}}
+ throw{kind:"all-engines",failures:failures,msg:formatWriteFailures(failures)}}
+async function llmJson(prompt,temperature,onProgress,session,opts){
+ return (await llmJsonMeta(prompt,temperature,onProgress,session,opts)).data}
 /* ---------- writing-key health check: one tiny request per engine ---------- */
 async function checkOneWriteEngine(engine){
  const list=engine==="Gemini"?keys.geminiList:engine==="Groq"?keys.groqList:
@@ -1677,40 +1913,108 @@ async function checkWriteKeys(){
 try{$("btnCheckWriteKeys").onclick=checkWriteKeys}catch(_){}
 const STORY_RULES="قواعد ثابتة لا تُكسر أبداً: غموض عائلي واقعي داخل بيت عائلة عربية، سرّ إنساني مؤثر لا خارق. ممنوع منعاً باتاً: الرعب، العظام، الجثث، الرفات، الدماء، الأشباح، الجن، القتل، الانتحار، العنف. كل النساء محجبات بحجاب ساتر وملابس محتشمة. أسماء الشخصيات ثابتة لا تتغير ولا تتبدل العلاقات (أبي يبقى أبي، لا يصير والدها). كل عنصر أو سؤال يُذكر في القصة يجب أن يُحسم ويُجاب عنه قبل النهاية، لا دفتر مقفل يبقى مقفلاً ولا عنصر بلا دور. النهاية واضحة مفهومة تجيب عن السر كاملاً وفيها عبرة إنسانية، لا نهاية شعرية غامضة. أول جملة في القصة خطّاف يطرح السر والسؤال فوراً بلا مقدمات ولا وصف أثاث.";
 function stripTashkeel(t){return String(t||"").replace(/[ً-ٰٟ]/g,"").replace(/\s+/g," ").trim()}
-async function aiStory(idea,n,invent,onProgress,session){const avoid=usedIdeas().slice(-20).join("؛ ");
+async function aiStory(idea,n,invent,onProgress,session,resume){const avoid=usedIdeas().slice(-20).join("؛ ");
  const say=m=>{throwIfCancelled(session);if(onProgress)onProgress(m,"stage")};
+ const mode=invent?"invent":"idea";
+ const partial=(resume&&resume.mode===mode&&String(resume.idea||"")===String(idea||"")&&resume.n===n)?resume:null;
+ let outline=(partial&&partial.outline&&Array.isArray(partial.outline.scenes)&&partial.outline.scenes.length)?partial.outline:null;
+ let draft=(partial&&partial.draft&&Array.isArray(partial.draft.scenes)&&partial.draft.scenes.length===n)?partial.draft:null;
+ let audit=(partial&&draft&&partial.audit&&Array.isArray(partial.audit.issues))?partial.audit:null;
+ let finalScenes=(partial&&Array.isArray(partial.finalScenes)&&partial.finalScenes.length===n&&
+  partial.finalScenes.every(x=>x&&String(x.narration||"").trim().length>20))?partial.finalScenes:null;
+ let editorFixes=(partial&&Array.isArray(partial.editorFixes))?partial.editorFixes:null;
+ let outlineEngine=(partial&&partial.outlineEngine)||null;
+ let writerEngine=(partial&&partial.writerEngine)||null;
+ let auditorEngine=(partial&&partial.auditorEngine)||null;
+ let editorEngine=(partial&&partial.editorEngine)||null;
+ /* a partial saved before the audit/edit split: its merged review is kept
+    as-is (ready work is never redone) and the report says so honestly */
+ const legacyReviewed=!!(finalScenes&&!audit);
+ const keepPartial=stage=>saveWritePartial({mode:mode,idea:idea,n:n,stage:stage,
+  outline:outline,draft:draft,audit:audit,finalScenes:finalScenes,editorFixes:editorFixes,
+  outlineEngine:outlineEngine,writerEngine:writerEngine,
+  auditorEngine:auditorEngine,editorEngine:editorEngine});
  /* stage 1: outline only */
- say("المرحلة 1 من 4: أبني مخطط القصة والشخصيات والسر والنهاية…");
- const outline=await llmJson(
+ if(outline)say("المخطط جاهز من المحاولة السابقة، أكمل من حيث توقفت بدون إعادة المرحلة 1…");
+ else{say("المرحلة 1 من 5: أبني مخطط القصة والشخصيات والسر والنهاية…");
+ const outlineRes=await llmJsonMeta(
   (invent?"اخترع فكرة غموض عائلي واقعي جديدة تماماً (سرّ داخل بيت عائلة عربية) وابنِ مخططها":"ابنِ مخطط قصة غموض عائلي واقعي حول هذه الفكرة: "+idea)+
   " من "+n+" مشهداً. "+STORY_RULES+
   (invent?" لا تكرر هذه الأفكار السابقة: "+avoid+".":"")+
   " فكّر في الحبكة كاملة قبل الكتابة: ما السر؟ من يخفيه ولماذا؟ ما الكشف الكبير في الثلث الأخير؟ كيف تنتهي القصة بحيث يُجاب عن كل سؤال؟ قدّم كل الشخصيات من المشهد الأول أو الثاني، لا شخصية تظهر فجأة في النهاية. أعد JSON بهذا الشكل فقط: "+
   '{"title":"عنوان فضولي لا يكشف النهاية","idea":"الفكرة في جملة واحدة","hook":"جملة الخطاف الأولى كما ستُقال حرفياً","thumbText":"نص مصغرة 3-5 كلمات لا يكرر العنوان","nextTeaser":"تشويق سطر واحد لحلقة قادمة مختلفة","characters":[{"name":"الاسم","age":40,"relation":"علاقته بالراوي","look":"وصف شكلي قصير ثابت"}],"narrator":"من الراوي وضميره ثابت طوال القصة","secret":"السر الحقيقي كاملاً","reveal":"الكشف الكبير وكيف يعرفه الجميع","ending":"النهاية المنطقية المجيبة عن كل سؤال","moral":"العبرة","consistency":"ENGLISH fixed description of the same people and same house for images, with a fixed hijab color for every woman and modest clothing","scenes":[{"beat":"ما يحدث في هذا المشهد بجملة أو جملتين","question":"السؤال المفتوح أو الكشف الصغير الذي ينتهي به المشهد"}]}'+
   " عدد عناصر scenes يجب أن يكون "+n+" بالضبط.",.7,onProgress,session);
+ outline=outlineRes.data;outlineEngine=outlineRes.engine;
  if(!outline||!Array.isArray(outline.scenes)||!outline.scenes.length)throw{kind:"invalid",msg:"رجع مخطط قصة غير صالح (لا مشاهد فيه)."};
+ keepPartial("outline")}
  /* stage 2: narration text only, nothing else */
- say("المرحلة 2 من 4: أكتب نص المشاهد من المخطط…");
- const draft=await llmJson(
+ if(draft)say("المخطط ونص المشاهد جاهزان من المحاولة السابقة، أكمل من التدقيق المنطقي بدون إعادة ما نجح…");
+ else{say("المرحلة 2 من 5: أكتب نص المشاهد من المخطط…");
+ const draftRes=await llmJsonMeta(
   "اكتب نص راوٍ عربياً لقصة غموض عائلي واقعي من "+n+" مشهداً، ملتزماً بهذا المخطط حرفياً ولا تخرج عنه: "+
   JSON.stringify(outline)+
   " "+STORY_RULES+
   " اكتب النص فقط: لا وصف صور، لا برومبت، لا تشكيل، لا عناوين مشاهد داخل النص. عربية فصحى سليمة بسيطة قريبة من القلب، جمل قصيرة واضحة بلا تراكيب ملخبطة ولا استعارات غريبة. ضمير الراوي ثابت كما في المخطط من أول مشهد لآخره، وأسماء الشخصيات وعلاقاتهم ثابتة. كل مشهد بين 40 و60 كلمة فعلاً، عدّ الكلمات قبل أن تنهي. المشهد الأول يبدأ بجملة الخطاف في المخطط. كل مشهد ينتهي بسؤاله المفتوح أو كشفه الصغير كما في المخطط، والمشهد الأخير يجيب عن كل شيء ويختم بالعبرة. أعد JSON بهذا الشكل فقط: "+
   '{"scenes":[{"narration":"نص المشهد 40-60 كلمة"}]}'+
   " عدد المشاهد "+n+" بالضبط.",.55,onProgress,session);
+ draft=draftRes.data;writerEngine=draftRes.engine;
  if(!draft||!Array.isArray(draft.scenes)||draft.scenes.length!==n)throw{kind:"invalid",msg:"رجع نص قصة غير صالح (عدد المشاهد لا يطابق المطلوب)."};
- /* stage 3: editor review and repair */
- say("المرحلة 3 من 4: أراجع اللغة والمنطق وأصلح أي خطأ…");
- const reviewed=await llmJson(
-  "أنت محرر قصص صارم. راجع نص هذه القصة وأصلحه قبل النشر. المخطط المعتمد: "+JSON.stringify(outline)+
+ keepPartial("draft")}
+ /* stage 3: independent logic audit. The auditor did not write this text
+    and does not rewrite it: it only lists concrete contradictions with
+    their scene and the exact correction the editor must apply, or "سليم".
+    Prefer an engine different from the writer when its key exists. */
+ if(audit)say("المخطط والنص والتدقيق المنطقي جاهزة من المحاولة السابقة، أكمل من التحرير الأدبي بدون إعادة ما نجح…");
+ else if(legacyReviewed)say("النص والمراجعة القديمة جاهزان من المحاولة السابقة، أكمل من التشكيل بدون إعادة ما نجح…");
+ else{say("المرحلة 3 من 5: مدقق منطقي مستقل يفحص التناقضات والأسماء والعلاقات وحل كل سؤال…");
+ const auditRes=await llmJsonMeta(
+  "أنت مدقق منطقي مستقل لقصص غموض عائلي واقعي، ولم تكتب هذه القصة. مهمتك الفحص فقط: لا تعيد كتابة النص، ولا تصلح اللغة أو الصياغة، ولا تغيّر الحبكة. قارن نص المشاهد بالمخطط المعتمد مشهداً مشهداً وافحص كل ما يلي: (1) التناقضات بين المشاهد في الأحداث والأشياء. (2) أسماء الشخصيات وعلاقاتها وضمير الراوي والضمائر: ثابتة كما في المخطط من أول مشهد لآخره بلا تبدّل. (3) تسلسل الأحداث والزمن والمكان: لا حدث قبل سببه ولا انتقال مستحيل. (4) كل عنصر أو سؤال أو سرّ ذُكر في أي مشهد له حل وجواب صريح قبل النهاية، لا عنصر بلا دور ولا سؤال معلّق. (5) الكشف والنهاية يجيبان عن جملة الخطاف وعن السر كاملاً وفيهما عبرة واضحة. (6) لا رعب ولا عظام ولا دماء ولا أشباح ولا خارق، وإن ذُكر لباس النساء فهو حجاب ساتر وملابس محتشمة. (7) الشخصيات وعلاقاتها مطابقة للمخطط، لا شخصية تظهر فجأة في النهاية. المخطط المعتمد: "+
+  JSON.stringify(outline)+
+  " نص المشاهد مرقّماً: "+
+  draft.scenes.map((x,i)=>"المشهد "+(i+1)+": "+String(x.narration||"")).join("\n")+
+  " "+STORY_RULES+
+  " لا تخترع أخطاء غير موجودة. لكل خطأ حقيقي اذكر رقم المشهد (أو 0 إن كان عاماً) ونوعه والمشكلة بجملة محددة وتصحيحاً دقيقاً واحداً يطبّقه المحرر دون تغيير الحبكة أو النهاية. إن كان النص سليماً منطقياً فأعد verdict «سليم» وقائمة issues فارغة. أعد JSON بهذا الشكل فقط: "+
+  '{"verdict":"سليم أو فيه أخطاء","issues":[{"scene":2,"type":"اسم أو علاقة أو ضمير أو تسلسل أو زمن أو مكان أو عنصر بلا حل أو سؤال بلا جواب أو كشف أو نهاية أو رعب أو خارق أو شخصية","problem":"المشكلة المحددة","fix":"التصحيح الدقيق المطلوب"}]}',
+  .1,onProgress,session,{preferNot:[writerEngine]});
+ const rawAudit=auditRes.data;
+ if(!rawAudit||!Array.isArray(rawAudit.issues))
+  throw{kind:"invalid",msg:"رجع تقرير المدقق المنطقي غير صالح (لا قائمة أخطاء فيه). توقّف الإنشاء وحُفظ المخطط والنص، وأعد المحاولة فيكمل من التدقيق بدون إعادة الجاهز."};
+ const issues=rawAudit.issues.filter(x=>x&&(String(x.problem||"").trim()||String(x.fix||"").trim()))
+  .slice(0,20).map(x=>({scene:Math.max(0,Math.min(n,parseInt(x.scene,10)||0)),
+   type:String(x.type||"").trim().slice(0,60),
+   problem:String(x.problem||"").trim().slice(0,400),
+   fix:String(x.fix||"").trim().slice(0,400)}));
+ audit={verdict:issues.length?"فيه أخطاء":"سليم",issues:issues};
+ auditorEngine=auditRes.engine;
+ keepPartial("audited")}
+ /* stage 4: independent literary edit, one repair round only. Applies the
+    auditor's corrections and fixes language/rhythm/dialogue without
+    changing plot, secret, reveal, ending or scene count. Prefer an engine
+    different from the writer (and from the auditor when a third exists). */
+ if(finalScenes)say("النص والتدقيق والتحرير جاهزة من المحاولة السابقة، أكمل من التشكيل بدون إعادة ما نجح…");
+ else{say("المرحلة 4 من 5: محرر أدبي مستقل يطبّق تصحيحات المدقق ويصلح اللغة والإيقاع…");
+ const editRes=await llmJsonMeta(
+  "أنت محرر أدبي مستقل لقصص غموض عائلي واقعي. طبّق كل تصحيحات المدقق المنطقي التالية حرفياً كما هي، وأصلح أيضاً أخطاء اللغة والنحو والإملاء والجمل الملخبطة أو الغريبة وإيقاع السرد والحوار، بعربية فصحى سليمة بسيطة قريبة من القلب وجمل قصيرة واضحة. ممنوع تغيير الحبكة أو السر أو الكشف أو النهاية أو جملة الخطاف أو أسماء الشخصيات وعلاقاتها أو عدد المشاهد. المخطط المعتمد: "+
+  JSON.stringify(outline)+
+  " تقرير المدقق المنطقي: "+JSON.stringify(audit)+
   " النص الحالي: "+JSON.stringify(draft)+
   " "+STORY_RULES+
-  " افحص وأصلح كل ما يلي: أخطاء اللغة والنحو والإملاء، الجمل الملخبطة أو الغريبة، تبدّل الأسماء أو العلاقات أو ضمير الراوي، التناقضات في الأحداث والأشياء والأماكن، أي سؤال أو عنصر ذُكر ولم يُجب عنه، أي شخصية ظهرت فجأة، أي رعب أو عظام أو دماء أو خارق (استبدله بسرّ إنساني واقعي)، نهاية لا تجيب عن السر. حافظ على المخطط والخطاف وعدد المشاهد، وكل مشهد بين 40 و60 كلمة. أعد النص المصحح كاملاً، JSON بهذا الشكل فقط: "+
-  '{"scenes":[{"narration":"النص المصحح 40-60 كلمة"}],"fixes":["ما أصلحته باختصار"]}',.2,onProgress,session);
- const finalScenes=(reviewed&&Array.isArray(reviewed.scenes)&&reviewed.scenes.length===n&&
-   reviewed.scenes.every(x=>x&&String(x.narration||"").trim().length>20))?reviewed.scenes:draft.scenes;
- /* stage 4: diacritics for narration only; failure keeps plain text */
- say("المرحلة 4 من 4: أشكّل النص لنطق الراوي الصحيح…");
+  " كل مشهد بين 40 و60 كلمة فعلاً، عدّ الكلمات قبل أن تنهي. أعد النص النهائي كاملاً وملخصاً عربياً قصيراً لما صلّحته فعلاً (تصحيحات المدقق التي طبّقتها وإصلاحات اللغة)، JSON بهذا الشكل فقط: "+
+  '{"scenes":[{"narration":"النص النهائي 40-60 كلمة"}],"fixes":["ما صلّحته باختصار"]}',
+  .2,onProgress,session,{preferNot:[writerEngine,auditorEngine]});
+ const edited=editRes.data;
+ if(!edited||!Array.isArray(edited.scenes)||edited.scenes.length!==n||
+   !edited.scenes.every(x=>x&&String(x.narration||"").trim().length>20))
+  throw{kind:"invalid",msg:"رجع نص المحرر الأدبي غير صالح (عدد المشاهد لا يطابق المطلوب أو نص ناقص). توقّف الإنشاء وحُفظ المخطط والنص وتقرير المدقق، وأعد المحاولة فيكمل من التحرير بدون إعادة الجاهز."};
+ finalScenes=edited.scenes;editorEngine=editRes.engine;
+ editorFixes=(Array.isArray(edited.fixes)?edited.fixes:[])
+  .map(x=>String(x||"").trim()).filter(Boolean).slice(0,20);
+ if(!editorFixes.length)editorFixes=audit&&audit.issues.length?
+  audit.issues.map(x=>"طُبّق تصحيح المدقق: "+(x.fix||x.problem)):
+  ["حرّر اللغة والصياغة والإيقاع دون تغيير الحبكة أو النهاية"];
+ keepPartial("edited")}
+ /* stage 5: diacritics for narration only; failure keeps plain text */
+ say("المرحلة 5 من 5: أشكّل النص لنطق الراوي الصحيح…");
  let ttsList=finalScenes.map(x=>String(x.narration).trim());
  try{const dia=await llmJson(
    "شكّل نصوص المشاهد التالية تشكيلاً كاملاً صحيحاً لصحة نطق الراوي، دون تغيير أي كلمة أو إضافة أو حذف: "+
@@ -1720,46 +2024,25 @@ async function aiStory(idea,n,invent,onProgress,session){const avoid=usedIdeas()
    ttsList=finalScenes.map((x,i)=>{const t=String((dia.scenes[i]||{}).tts||"").trim();
     return t&&stripTashkeel(t)===stripTashkeel(x.narration)?t:String(x.narration).trim()});
  }catch(e){if(e&&e.kind==="cancelled")throw e;/* plain narration still narrates fine */}
- throwIfCancelled(session);say("اكتملت كتابة القصة ومراجعتها ✅");
+ throwIfCancelled(session);say("اكتملت كتابة القصة وتدقيقها وتحريرها ✅");
  return{title:outline.title||"قصة جديدة",idea:outline.idea||idea||"",hook:outline.hook||"",
   thumbText:outline.thumbText||"",nextTeaser:outline.nextTeaser||"",
   consistency:outline.consistency||"",
+  reviewReport:{writerEngine:writerEngine||null,outlineEngine:outlineEngine||null,
+   auditorEngine:auditorEngine||null,editorEngine:editorEngine||null,
+   verdict:audit?audit.verdict:null,issues:audit?audit.issues:[],
+   editorFixes:editorFixes||[],legacy:legacyReviewed,at:Date.now()},
   scenes:finalScenes.map((x,i)=>({narration:String(x.narration).trim(),tts:ttsList[i],visual:"",prompt:""}))}}
 async function saveStory(story,idea){const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:story.title||"قصة جديدة",idea:story.idea||idea||"",
- consistency:story.consistency||"",scenes:story.scenes.slice(0,20),hook:story.hook||"",thumbText:story.thumbText||"",nextTeaser:story.nextTeaser||"",publish:null,created:Date.now(),waiting:""};
+ consistency:story.consistency||"",scenes:story.scenes.slice(0,20),hook:story.hook||"",thumbText:story.thumbText||"",nextTeaser:story.nextTeaser||"",reviewReport:story.reviewReport||null,publish:null,created:Date.now(),waiting:""};
  markIdea(p.idea);markIdea(p.title);await putProject(p);openStory(p.id);return p}
 async function inventFlow(){const n=parseInt($("sceneCount").value,10);
- const session=beginWriting();if(!session)return;
- try{let story=null,writeErr=null;
-  writeProgress("أخترع فكرة وأكتب قصة كاملة…","stage");
-  try{story=await aiStory("",n,true,writeProgress,session)}
-  catch(e){if(e&&e.kind==="cancelled")throw e;writeErr=e}
-  throwIfCancelled(session);
-  if(!story){const idea=pickIdea();story=localStory(idea,n);story.idea=idea;
-   story.title=idea.split("،")[0].slice(0,42);
-   const why=writeErr?(writeErrorMessage(writeErr)+"\n"):"لا مفاتيح كتابة مدخلة بعد. ";
-   $("createMsg").textContent=why+"استُخدمت فكرة جاهزة وقالب محلي.";
-   alert(why+"فتحت لك قصة من فكرة جاهزة وقالب محلي تعدّلها بنفسك، والزر جاهز من جديد.")}
-  await saveStory(story,story.idea)}
- catch(e){$("createMsg").textContent=(e&&e.msg)||"صار خطأ غير متوقع أثناء الكتابة. ما انحفظ شيء، جرّب من جديد."}
- finally{endWriting()}}
+ await runWriteFlow({idea:"",n:n,invent:true,startMsg:"أخترع فكرة وأكتب قصة كاملة…"},null)}
 $("btnInvent").onclick=inventFlow;
 $("btnAnotherIdea").onclick=async()=>{if(confirm("توليد قصة جديدة بفكرة أخرى؟ قصتك الحالية تبقى محفوظة."))await inventFlow()};
 $("ideaChips").innerHTML=IDEA_BANK.slice(0,8).map((x,i)=>'<button class="btn alt" style="display:block;width:100%;text-align:right" onclick="useIdea('+i+')">'+esc(x)+"</button>").join("");
 window.useIdea=async i=>{const idea=IDEA_BANK[i];const n=parseInt($("sceneCount").value,10);
- const session=beginWriting();if(!session)return;
- try{let story=null,writeErr=null;
-  writeProgress("أكتب القصة من الفكرة المختارة…","stage");
-  try{story=await aiStory(idea,n,false,writeProgress,session)}
-  catch(e){if(e&&e.kind==="cancelled")throw e;writeErr=e}
-  throwIfCancelled(session);
-  if(!story){story=localStory(idea,n);story.idea=idea;
-   const why=writeErr?(writeErrorMessage(writeErr)+"\n"):"لا مفاتيح كتابة مدخلة بعد. ";
-   $("createMsg").textContent=why+"استُخدم القالب المحلي، عدّله بنفسك.";
-   alert(why+"فتحت لك قصة من القالب المحلي تعدّلها بنفسك، والزر جاهز من جديد.")}
-  await saveStory(story,idea)}
- catch(e){$("createMsg").textContent=(e&&e.msg)||"صار خطأ غير متوقع أثناء الكتابة. ما انحفظ شيء، جرّب من جديد."}
- finally{endWriting()}};
+ await runWriteFlow({idea:idea,n:n,invent:false,startMsg:"أكتب القصة من الفكرة المختارة…"},null)};
 function splitPasted(text){const clean=text.replace(/\r/g,"").trim();
  const sentences=clean.split(/(?<=[.!؟…])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>2);
  const scenes=[];let cur="";

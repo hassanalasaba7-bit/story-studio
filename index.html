@@ -444,7 +444,7 @@ const keys={get agnesList(){return keyList("agnes")},get geminiList(){return key
 let lastKeyNote="";const exhaustedKeys=new Set();
 function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="2026-12-27 — كتابة لا تعلّق: مهلة وإلغاء ومؤشر تقدم حي";
+const APP_VERSION="2026-12-27 — انتظار أقصر: Gemini ‏25 ثانية ثم Groq فوراً";
 let fxOn=true;try{fxOn=localStorage.getItem("fxOn")!=="0"}catch(_){}
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
@@ -457,8 +457,8 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    هو آخر commit معروف وقت تحرير هذه النسخة، وBUILD_DATE وقت تحريرها؛
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
-const BUILD_COMMIT="6a57bbb714a37783cd7cdd73bdeef8aee22988d3";
-const BUILD_DATE="2026-12-27T13:25:01Z";
+const BUILD_COMMIT="d2bbb77fe0e4f4a22668e5e49f9e859f829f7a76";
+const BUILD_DATE="2026-12-27T13:31:03Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 function refFromPath(path){const p=String(path||"").split("/").filter(Boolean);return p.length>=3?p[2]:""}
@@ -640,7 +640,7 @@ $("btnDownloadStoryText").onclick=()=>{if(!current)return;
    every engine request has a hard timeout, the user can cancel, the
    progress line shows stage + engine + elapsed seconds ticking, and the
    create buttons are always re-enabled in finally. */
-var WRITE_TIMEOUTS={gemini:60000,groq:45000,agnes:60000};
+var WRITE_TIMEOUTS={gemini:25000,groq:30000,agnes:60000};
 let writeSession=null;
 function cancelledError(){return{kind:"cancelled",msg:"ألغيت الكتابة. ما انحفظ شيء، والزر جاهز من جديد متى ما حبيت."}}
 function throwIfCancelled(session){if(session&&session.cancelled)throw cancelledError()}
@@ -1451,7 +1451,7 @@ async function geminiText(prompt,temperature,session){const list=keys.geminiList
   lastErr=apiError(out.status,"Gemini");
   if(lastErr.kind!=="quota")throw lastErr;exhaustedTextKeys.add(k)}
  throw lastErr||apiError(429,"Gemini")}
-var GEMINI_RETRY_DELAYS=[5000,15000,30000];
+var GEMINI_RETRY_DELAYS=[5000];
 var GROQ_RATE_WAIT=10000;
 const exhaustedGroqKeys=new Set();
 async function groqText(prompt,temperature,session){const list=keys.groqList;let lastErr=null;
@@ -1470,8 +1470,9 @@ async function groqText(prompt,temperature,session){const list=keys.groqList;let
   if(lastErr.kind!=="quota")throw lastErr;exhaustedGroqKeys.add(k)}
  throw lastErr||apiError(429,"Groq")}
 function waitGeminiRetry(ms,attempt,onProgress,session){
- return new Promise((resolve,reject)=>{let done=false,btn=null;
-  const cleanup=()=>{clearTimeout(timer);
+ return new Promise((resolve,reject)=>{let done=false,btn=null,countTimer=null;
+  const nextEngine=keys.groqList.length?"Groq":"Agnes";
+  const cleanup=()=>{clearTimeout(timer);if(countTimer)clearInterval(countTimer);
    if(btn){btn.classList.add("hidden");btn.onclick=null}
    if(session&&session.controller)try{session.controller.signal.removeEventListener("abort",onAbort)}catch(_){}};
   const finish=skipped=>{if(done)return;done=true;cleanup();resolve(skipped)};
@@ -1482,11 +1483,14 @@ function waitGeminiRetry(ms,attempt,onProgress,session){
    session.controller.signal.addEventListener("abort",onAbort,{once:true})}
   try{btn=$("btnSkipGemini")}catch(_){btn=null}
   if(btn){btn.classList.remove("hidden");btn.onclick=()=>finish(true)}
-  if(onProgress)onProgress("Gemini مزدحم، إعادة المحاولة "+attempt+" من 3 بعد "+Math.round(ms/1000)+" ثوانٍ… أو اضغط «أكمل بالاحتياط الآن» إن ما تبغى تنتظر.")})}
+  const until=Date.now()+ms;
+  const tick=()=>{const left=Math.max(0,Math.ceil((until-Date.now())/1000));
+   if(onProgress)onProgress("Gemini مزدحم، إعادة واحدة أخيرة بعد "+left+" ثوانٍ، وإن لم يرد أنتقل فوراً إلى "+nextEngine+"… أو اضغط «أكمل بالاحتياط الآن»")};
+  tick();countTimer=setInterval(tick,1000)})}
 async function llmJson(prompt,temperature,onProgress,session){
  throwIfCancelled(session);
  if(keys.geminiList.length){
-  if(onProgress)onProgress("المحرك: Gemini");
+  if(onProgress)onProgress("المحرك: Gemini — أنتظر رده 25 ثانية كحد أقصى، ثم أنتقل إلى "+(keys.groqList.length?"Groq":"Agnes"));
   for(let attempt=0;;attempt++){
    try{return parseJsonLoose(await geminiText(prompt,temperature,session))}
    catch(e){
@@ -1494,13 +1498,13 @@ async function llmJson(prompt,temperature,onProgress,session){
     const transient=e&&(e.kind==="busy"||e.kind==="network");
     if(transient&&attempt<GEMINI_RETRY_DELAYS.length){
      const skipped=await waitGeminiRetry(GEMINI_RETRY_DELAYS[attempt],attempt+1,onProgress,session);
-     if(!skipped){if(onProgress)onProgress("المحرك: Gemini، إعادة المحاولة…");continue}
+     if(!skipped){if(onProgress)onProgress("المحرك: Gemini — الإعادة الأخيرة، 25 ثانية كحد أقصى ثم "+(keys.groqList.length?"Groq":"Agnes"));continue}
      if(onProgress)onProgress("تمام، أكمل الكتابة بالاحتياط الآن بدون انتظار Gemini…");
      break}
     if(onProgress)onProgress("تعذّرت كتابة Gemini ("+((e&&e.msg)||"خطأ")+") أكمل الكتابة بالاحتياط التالي…");
     break}}}
  if(keys.groqList.length){
-  if(onProgress)onProgress("المحرك: Groq الاحتياطي");
+  if(onProgress)onProgress("المحرك: Groq الاحتياطي — أنتظر رده 30 ثانية كحد أقصى، ثم أنتقل إلى Agnes");
   try{return parseJsonLoose(await groqText(prompt,temperature,session))}
   catch(e){
    if(e&&e.kind==="cancelled")throw e;

@@ -82,6 +82,7 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
   <select id="sceneCount"><option value="10">قصيرة — 10 مشاهد (نحو 3 دقائق)</option><option value="12" selected>متوسطة — 12 مشهداً (نحو 4 دقائق)</option><option value="15">طويلة — 15 مشهداً (نحو 5 دقائق)</option></select>
   <p class="note" id="createMsg"></p>
   <button class="btn alt hidden" id="btnSkipGemini">أكمل بالاحتياط الآن بدون انتظار</button>
+  <button class="btn hidden" id="btnCancelWrite" style="background:#8a2b2b;color:#fff">⏹ إلغاء الكتابة</button>
  </div>
  <div class="card">
   <h3>أو اختر فكرة جاهزة بضغطة</h3><div id="ideaChips"></div>
@@ -443,7 +444,7 @@ const keys={get agnesList(){return keyList("agnes")},get geminiList(){return key
 let lastKeyNote="";const exhaustedKeys=new Set();
 function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="2026-12-27 — تحديث تلقائي لأحدث نسخة عند الفتح";
+const APP_VERSION="2026-12-27 — كتابة لا تعلّق: مهلة وإلغاء ومؤشر تقدم حي";
 let fxOn=true;try{fxOn=localStorage.getItem("fxOn")!=="0"}catch(_){}
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
@@ -456,8 +457,8 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    هو آخر commit معروف وقت تحرير هذه النسخة، وBUILD_DATE وقت تحريرها؛
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
-const BUILD_COMMIT="62e9b86616ff6ba3e967155cc7dba9d051c22590";
-const BUILD_DATE="2026-12-27T13:18:35Z";
+const BUILD_COMMIT="6a57bbb714a37783cd7cdd73bdeef8aee22988d3";
+const BUILD_DATE="2026-12-27T13:25:01Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 function refFromPath(path){const p=String(path||"").split("/").filter(Boolean);return p.length>=3?p[2]:""}
@@ -633,18 +634,85 @@ $("btnDownloadStoryText").onclick=()=>{if(!current)return;
  a.download=name+".txt";document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
  $("storyTextMsg").textContent="نزّل ملف نص القصة ✅ افتحه وانسخ منه أو ارفعه كما هو."};
+
+/* ---------- writing session: timeout, cancel, live progress ----------
+   A writing request must never hang forever with a dead-looking button:
+   every engine request has a hard timeout, the user can cancel, the
+   progress line shows stage + engine + elapsed seconds ticking, and the
+   create buttons are always re-enabled in finally. */
+var WRITE_TIMEOUTS={gemini:60000,groq:45000,agnes:60000};
+let writeSession=null;
+function cancelledError(){return{kind:"cancelled",msg:"ألغيت الكتابة. ما انحفظ شيء، والزر جاهز من جديد متى ما حبيت."}}
+function throwIfCancelled(session){if(session&&session.cancelled)throw cancelledError()}
+function renderWriteProgress(){const ss=writeSession;if(!ss)return;
+ const secs=Math.max(0,Math.floor((Date.now()-ss.startedAt)/1000));
+ const parts=[ss.stage,ss.engine].filter(Boolean);
+ try{$("createMsg").textContent=(parts.join(" — ")||"جارٍ الكتابة…")+" (مرت "+secs+" ثانية، تقدر تلغي بأي وقت)"}catch(_){}}
+function writeProgress(msg,kind){const ss=writeSession;if(!ss){try{$("createMsg").textContent=msg}catch(_){}return}
+ if(kind==="stage")ss.stage=msg;else ss.engine=msg;renderWriteProgress()}
+function beginWriting(){if(writeSession)return null;
+ const ss={controller:(typeof AbortController!=="undefined")?new AbortController():null,
+  cancelled:false,startedAt:Date.now(),stage:"",engine:"",timer:null};
+ writeSession=ss;
+ ["btnInvent","btnCreate","btnAnotherIdea"].forEach(id=>{try{$(id).disabled=true}catch(_){}});
+ try{document.querySelectorAll("#ideaChips button").forEach(b=>b.disabled=true)}catch(_){}
+ try{const c=$("btnCancelWrite");c.classList.remove("hidden");
+  c.onclick=()=>{ss.cancelled=true;ss.engine="جارٍ إلغاء الكتابة…";renderWriteProgress();
+   if(ss.controller)try{ss.controller.abort()}catch(_){}}}catch(_){}
+ ss.timer=setInterval(renderWriteProgress,1000);renderWriteProgress();return ss}
+function endWriting(){const ss=writeSession;writeSession=null;
+ if(ss&&ss.timer)clearInterval(ss.timer);
+ ["btnInvent","btnCreate","btnAnotherIdea"].forEach(id=>{try{$(id).disabled=false}catch(_){}});
+ try{document.querySelectorAll("#ideaChips button").forEach(b=>b.disabled=false)}catch(_){}
+ try{const c=$("btnCancelWrite");c.classList.add("hidden");c.onclick=null}catch(_){}
+ try{const b=$("btnSkipGemini");b.classList.add("hidden");b.onclick=null}catch(_){}}
+async function fetchWriting(url,opts,timeoutMs,engineName,session){
+ throwIfCancelled(session);
+ const ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+ let timedOut=false,timer=null,onAbort=null;
+ if(ctl){timer=setTimeout(()=>{timedOut=true;try{ctl.abort()}catch(_){}},timeoutMs);
+  if(session&&session.controller){onAbort=()=>{try{ctl.abort()}catch(_){}};
+   if(session.controller.signal.aborted)onAbort();
+   else session.controller.signal.addEventListener("abort",onAbort,{once:true})}}
+ try{const r=await fetch(url,Object.assign({},opts,ctl?{signal:ctl.signal}:{}));
+  let data=null;
+  if(r.ok){try{data=await r.json()}catch(e){
+   if(session&&session.cancelled)throw cancelledError();
+   if(timedOut)throw{kind:"timeout",msg:"تأخر رد "+engineName+" أكثر من "+Math.round(timeoutMs/1000)+" ثانية."};
+   throw{kind:"other",msg:"رجع رد غير مفهوم من "+engineName+"."}}}
+  return{ok:r.ok,status:r.status,data:data}}
+ catch(e){
+  if(e&&e.kind)throw e;
+  if(session&&session.cancelled)throw cancelledError();
+  if(timedOut)throw{kind:"timeout",msg:"تأخر رد "+engineName+" أكثر من "+Math.round(timeoutMs/1000)+" ثانية."};
+  throw{kind:"network",msg:"انقطع الاتصال بـ "+engineName+" مؤقتاً."}}
+ finally{if(timer)clearTimeout(timer);
+  if(onAbort&&session&&session.controller)try{session.controller.signal.removeEventListener("abort",onAbort)}catch(_){}}}
+function sleepWriting(ms,session){return new Promise((resolve,reject)=>{
+ if(session&&session.cancelled){reject(cancelledError());return}
+ const timer=setTimeout(()=>{cleanup();resolve()},ms);
+ const onAbort=()=>{cleanup();reject(cancelledError())};
+ const cleanup=()=>{clearTimeout(timer);
+  if(session&&session.controller)try{session.controller.signal.removeEventListener("abort",onAbort)}catch(_){}};
+ if(session&&session.controller)session.controller.signal.addEventListener("abort",onAbort,{once:true})})}
 /* ---------- errors ---------- */
 function apiError(status,what){if(status===429)return{kind:"quota",status:status,msg:"انتهت حصة "+what+" المجانية اليوم. انتظر تجددها وافتح الموقع لاحقاً، وسيكمل من الناقص فقط."};
  if(status===401||status===403)return{kind:"key",status:status,msg:"المفتاح غير مقبول عند "+what+". تأكد من المفتاح في الإعدادات."};
  if(status===500||status===502||status===503||status===504)return{kind:"busy",status:status,msg:"خدمة "+what+" مزدحمة الآن، سيعيد المحاولة بعد قليل."};
  return{kind:"other",status:status,msg:"خطأ من "+what+" (رمز "+status+"). لم يُخصم شيء، جرّب لاحقاً."}}
 /* ---------- Agnes ---------- */
-async function agnes(path,body){const list=keys.agnesList;let lastErr=null;
+async function agnes(path,body,writeOpts){const list=keys.agnesList;let lastErr=null;
  for(let k=0;k<list.length;k++){if(exhaustedKeys.has("agnes:"+k))continue;
-  const r=await fetch("https://apihub.agnes-ai.com/v1"+path,{method:"POST",
-   headers:{"Content-Type":"application/json","Authorization":"Bearer "+list[k]},body:JSON.stringify(body)});
-  if(r.ok){if(k>0)keyNote("استُخدم مفتاح Agnes رقم "+(k+1)+" بعد انتهاء حصة ما قبله، والإنتاج يكمل بدون إعادة الجاهز.");return r.json()}
-  lastErr=apiError(r.status,"Agnes");
+  let status,data;
+  if(writeOpts){const out=await fetchWriting("https://apihub.agnes-ai.com/v1"+path,{method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+list[k]},body:JSON.stringify(body)},
+    WRITE_TIMEOUTS.agnes,"Agnes",writeOpts.session);status=out.status;data=out.data;
+   if(out.ok){if(k>0)keyNote("استُخدم مفتاح Agnes رقم "+(k+1)+" بعد انتهاء حصة ما قبله.");return data}}
+  else{const r=await fetch("https://apihub.agnes-ai.com/v1"+path,{method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+list[k]},body:JSON.stringify(body)});
+   status=r.status;
+   if(r.ok){if(k>0)keyNote("استُخدم مفتاح Agnes رقم "+(k+1)+" بعد انتهاء حصة ما قبله، والإنتاج يكمل بدون إعادة الجاهز.");return r.json()}}
+  lastErr=apiError(status,"Agnes");
   if(lastErr.kind!=="quota")throw lastErr;exhaustedKeys.add("agnes:"+k);
   if(k<list.length-1)keyNote("انتهت حصة مفتاح Agnes رقم "+(k+1)+"، انتقلت تلقائياً للمفتاح رقم "+(k+2)+" وأكمل من نفس النقطة…")}
  throw lastErr||apiError(429,"Agnes")}
@@ -805,14 +873,21 @@ function localStory(idea,n){const beats=[
   scenes}}
 $("btnCreate").onclick=async()=>{const idea=$("idea").value.trim();const n=parseInt($("sceneCount").value,10);
  if(!idea){alert("اكتب فكرة القصة أولاً.");return}
- $("btnCreate").disabled=true;let story=null;
- if(keys.gemini||keys.groq||keys.agnes){
-  try{story=await aiStory(idea,n,false,m=>{$("createMsg").textContent=m})}
-  catch(e){$("createMsg").textContent="تعذّرت الكتابة بالذكاء الاصطناعي ("+(e.msg||"خطأ")+"). استُخدم القالب المحلي، عدّله بنفسك."}}
- if(!story)story=localStory(idea,n);
- const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:story.title||"قصة جديدة",idea,consistency:story.consistency||"",
-  scenes:story.scenes.slice(0,20),hook:story.hook||"",thumbText:story.thumbText||"",nextTeaser:story.nextTeaser||"",publish:null,created:Date.now(),waiting:""};
- await putProject(p);$("btnCreate").disabled=false;openStory(p.id)};
+ const session=beginWriting();if(!session)return;
+ try{let story=null,writeErr=null;
+  if(keys.gemini||keys.groq||keys.agnes){
+   try{story=await aiStory(idea,n,false,writeProgress,session)}
+   catch(e){if(e&&e.kind==="cancelled")throw e;writeErr=e}}
+  throwIfCancelled(session);
+  if(!story){story=localStory(idea,n);
+   const why=writeErr?("تعذّرت الكتابة بالذكاء الاصطناعي ("+(writeErr.msg||"خطأ غير متوقع")+") "):"لا مفاتيح كتابة مدخلة بعد. ";
+   $("createMsg").textContent=why+"استُخدم القالب المحلي، عدّله بنفسك.";
+   alert(why+"فتحت لك قصة من القالب المحلي تعدّلها بنفسك، والزر جاهز من جديد.")}
+  const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:story.title||"قصة جديدة",idea,consistency:story.consistency||"",
+   scenes:story.scenes.slice(0,20),hook:story.hook||"",thumbText:story.thumbText||"",nextTeaser:story.nextTeaser||"",publish:null,created:Date.now(),waiting:""};
+  await putProject(p);openStory(p.id)}
+ catch(e){$("createMsg").textContent=(e&&e.msg)||"صار خطأ غير متوقع أثناء الكتابة. ما انحفظ شيء، جرّب من جديد."}
+ finally{endWriting()}};
 /* ---------- notifications ---------- */
 function notifySettings(){try{return Object.assign({enabled:true,browser:true,telegram:false,whatsapp:false,tgToken:"",tgChat:"",waWebhook:"",email:""},JSON.parse(localStorage.getItem("notifySettings")||"{}"))}catch(_){return{enabled:true,browser:true,telegram:false,whatsapp:false,tgToken:"",tgChat:"",waWebhook:"",email:""}}}
 function saveNotifySettings(n){localStorage.setItem("notifySettings",JSON.stringify(n))}
@@ -1362,79 +1437,91 @@ function pickIdea(){const u=usedIdeas();const fresh=IDEA_BANK.filter(x=>!u.inclu
 const exhaustedTextKeys=new Set();
 function parseJsonLoose(txt){const t=String(txt||"");const a=t.indexOf("{"),b=t.lastIndexOf("}");
  if(a<0||b<=a)throw new Error("bad json");return JSON.parse(t.slice(a,b+1))}
-async function geminiText(prompt,temperature){const list=keys.geminiList;let lastErr=null;
+async function geminiText(prompt,temperature,session){const list=keys.geminiList;let lastErr=null;
  for(let k=0;k<list.length;k++){if(exhaustedTextKeys.has(k))continue;
-  let r;try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+  const out=await fetchWriting("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
    {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":list[k]},
     body:JSON.stringify({contents:[{parts:[{text:prompt}]}],
-     generationConfig:{temperature:temperature,maxOutputTokens:8192,responseMimeType:"application/json"}})})}
-  catch(_){throw{kind:"network",msg:"انقطع الاتصال بـ Gemini مؤقتاً."}}
-  if(r.ok){const d=await r.json();
+     generationConfig:{temperature:temperature,maxOutputTokens:8192,responseMimeType:"application/json"}})},
+   WRITE_TIMEOUTS.gemini,"Gemini",session);
+  if(out.ok){const d=out.data||{};
    const parts=(((d.candidates||[])[0]||{}).content||{}).parts||[];
    const txt=parts.map(x=>x.text||"").join("");
    if(!txt)throw{kind:"other",msg:"لم يرجع نص من Gemini."};return txt}
-  lastErr=apiError(r.status,"Gemini");
+  lastErr=apiError(out.status,"Gemini");
   if(lastErr.kind!=="quota")throw lastErr;exhaustedTextKeys.add(k)}
  throw lastErr||apiError(429,"Gemini")}
 var GEMINI_RETRY_DELAYS=[5000,15000,30000];
 var GROQ_RATE_WAIT=10000;
 const exhaustedGroqKeys=new Set();
-async function groqText(prompt,temperature){const list=keys.groqList;let lastErr=null;
+async function groqText(prompt,temperature,session){const list=keys.groqList;let lastErr=null;
  for(let k=0;k<list.length;k++){if(exhaustedGroqKeys.has(k))continue;
-  let r;try{r=await fetch("https://api.groq.com/openai/v1/chat/completions",
+  const out=await fetchWriting("https://api.groq.com/openai/v1/chat/completions",
    {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+list[k]},
     body:JSON.stringify({model:"openai/gpt-oss-120b",temperature:temperature,max_completion_tokens:6000,
      response_format:{type:"json_object"},messages:[
       {role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},
-      {role:"user",content:prompt}]})})}
-  catch(_){throw{kind:"network",msg:"انقطع الاتصال بـ Groq مؤقتاً."}}
-  if(r.ok){const d=await r.json();
+      {role:"user",content:prompt}]})},
+   WRITE_TIMEOUTS.groq,"Groq",session);
+  if(out.ok){const d=out.data||{};
    const txt=(((d.choices||[])[0]||{}).message||{}).content||"";
    if(!txt)throw{kind:"other",msg:"لم يرجع نص من Groq."};return txt}
-  lastErr=apiError(r.status,"Groq");
+  lastErr=apiError(out.status,"Groq");
   if(lastErr.kind!=="quota")throw lastErr;exhaustedGroqKeys.add(k)}
  throw lastErr||apiError(429,"Groq")}
-function waitGeminiRetry(ms,attempt,onProgress){
- return new Promise(resolve=>{let done=false,btn=null;
-  const finish=skipped=>{if(done)return;done=true;clearTimeout(timer);
-   if(btn){btn.classList.add("hidden");btn.onclick=null}resolve(skipped)};
+function waitGeminiRetry(ms,attempt,onProgress,session){
+ return new Promise((resolve,reject)=>{let done=false,btn=null;
+  const cleanup=()=>{clearTimeout(timer);
+   if(btn){btn.classList.add("hidden");btn.onclick=null}
+   if(session&&session.controller)try{session.controller.signal.removeEventListener("abort",onAbort)}catch(_){}};
+  const finish=skipped=>{if(done)return;done=true;cleanup();resolve(skipped)};
+  const onAbort=()=>{if(done)return;done=true;cleanup();reject(cancelledError())};
   const timer=setTimeout(()=>finish(false),ms);
+  if(session&&session.controller){
+   if(session.cancelled){onAbort();return}
+   session.controller.signal.addEventListener("abort",onAbort,{once:true})}
   try{btn=$("btnSkipGemini")}catch(_){btn=null}
   if(btn){btn.classList.remove("hidden");btn.onclick=()=>finish(true)}
   if(onProgress)onProgress("Gemini مزدحم، إعادة المحاولة "+attempt+" من 3 بعد "+Math.round(ms/1000)+" ثوانٍ… أو اضغط «أكمل بالاحتياط الآن» إن ما تبغى تنتظر.")})}
-async function llmJson(prompt,temperature,onProgress){
+async function llmJson(prompt,temperature,onProgress,session){
+ throwIfCancelled(session);
  if(keys.geminiList.length){
+  if(onProgress)onProgress("المحرك: Gemini");
   for(let attempt=0;;attempt++){
-   try{return parseJsonLoose(await geminiText(prompt,temperature))}
+   try{return parseJsonLoose(await geminiText(prompt,temperature,session))}
    catch(e){
+    if(e&&e.kind==="cancelled")throw e;
     const transient=e&&(e.kind==="busy"||e.kind==="network");
     if(transient&&attempt<GEMINI_RETRY_DELAYS.length){
-     const skipped=await waitGeminiRetry(GEMINI_RETRY_DELAYS[attempt],attempt+1,onProgress);
-     if(!skipped)continue;
+     const skipped=await waitGeminiRetry(GEMINI_RETRY_DELAYS[attempt],attempt+1,onProgress,session);
+     if(!skipped){if(onProgress)onProgress("المحرك: Gemini، إعادة المحاولة…");continue}
      if(onProgress)onProgress("تمام، أكمل الكتابة بالاحتياط الآن بدون انتظار Gemini…");
      break}
-    if(onProgress)onProgress("تعذّرت كتابة Gemini ("+(e.msg||"خطأ")+")، أكمل الكتابة بالاحتياط…");
+    if(onProgress)onProgress("تعذّرت كتابة Gemini ("+((e&&e.msg)||"خطأ")+") أكمل الكتابة بالاحتياط التالي…");
     break}}}
  if(keys.groqList.length){
-  if(onProgress)onProgress("أكتب الآن بمحرك Groq الاحتياطي…");
-  try{return parseJsonLoose(await groqText(prompt,temperature))}
+  if(onProgress)onProgress("المحرك: Groq الاحتياطي");
+  try{return parseJsonLoose(await groqText(prompt,temperature,session))}
   catch(e){
+   if(e&&e.kind==="cancelled")throw e;
    if(e&&e.kind==="quota"){
     if(onProgress)onProgress("Groq وصل حد المعدل، أنتظر قليلاً وأعيد المحاولة مرة واحدة…");
-    await new Promise(r=>setTimeout(r,GROQ_RATE_WAIT));
+    await sleepWriting(GROQ_RATE_WAIT,session);
     exhaustedGroqKeys.clear();
-    try{return parseJsonLoose(await groqText(prompt,temperature))}catch(e2){e=e2}}
-   if(onProgress)onProgress("تعذّرت كتابة Groq ("+((e&&e.msg)||"خطأ")+")، أكمل الكتابة بـ Agnes…")}}
+    try{return parseJsonLoose(await groqText(prompt,temperature,session))}catch(e2){
+     if(e2&&e2.kind==="cancelled")throw e2;e=e2}}
+   if(onProgress)onProgress("تعذّرت كتابة Groq ("+((e&&e.msg)||"خطأ")+") أكمل الكتابة بـ Agnes…")}}
  if(!keys.agnesList.length)throw{kind:"key",msg:"لا مفتاح كتابة متاحاً."};
- if(onProgress)onProgress("أكتب الآن بمحرك Agnes…");
+ throwIfCancelled(session);
+ if(onProgress)onProgress("المحرك: Agnes");
  const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:temperature,max_tokens:6000,messages:[
   {role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},
-  {role:"user",content:prompt}]});
+  {role:"user",content:prompt}]},{session:session});
  return parseJsonLoose(d.choices[0].message.content)}
 const STORY_RULES="قواعد ثابتة لا تُكسر أبداً: غموض عائلي واقعي داخل بيت عائلة عربية، سرّ إنساني مؤثر لا خارق. ممنوع منعاً باتاً: الرعب، العظام، الجثث، الرفات، الدماء، الأشباح، الجن، القتل، الانتحار، العنف. كل النساء محجبات بحجاب ساتر وملابس محتشمة. أسماء الشخصيات ثابتة لا تتغير ولا تتبدل العلاقات (أبي يبقى أبي، لا يصير والدها). كل عنصر أو سؤال يُذكر في القصة يجب أن يُحسم ويُجاب عنه قبل النهاية، لا دفتر مقفل يبقى مقفلاً ولا عنصر بلا دور. النهاية واضحة مفهومة تجيب عن السر كاملاً وفيها عبرة إنسانية، لا نهاية شعرية غامضة. أول جملة في القصة خطّاف يطرح السر والسؤال فوراً بلا مقدمات ولا وصف أثاث.";
 function stripTashkeel(t){return String(t||"").replace(/[ً-ٰٟ]/g,"").replace(/\s+/g," ").trim()}
-async function aiStory(idea,n,invent,onProgress){const avoid=usedIdeas().slice(-20).join("؛ ");
- const say=m=>{if(onProgress)onProgress(m)};
+async function aiStory(idea,n,invent,onProgress,session){const avoid=usedIdeas().slice(-20).join("؛ ");
+ const say=m=>{throwIfCancelled(session);if(onProgress)onProgress(m,"stage")};
  /* stage 1: outline only */
  say("المرحلة 1 من 4: أبني مخطط القصة والشخصيات والسر والنهاية…");
  const outline=await llmJson(
@@ -1443,7 +1530,7 @@ async function aiStory(idea,n,invent,onProgress){const avoid=usedIdeas().slice(-
   (invent?" لا تكرر هذه الأفكار السابقة: "+avoid+".":"")+
   " فكّر في الحبكة كاملة قبل الكتابة: ما السر؟ من يخفيه ولماذا؟ ما الكشف الكبير في الثلث الأخير؟ كيف تنتهي القصة بحيث يُجاب عن كل سؤال؟ قدّم كل الشخصيات من المشهد الأول أو الثاني، لا شخصية تظهر فجأة في النهاية. أعد JSON بهذا الشكل فقط: "+
   '{"title":"عنوان فضولي لا يكشف النهاية","idea":"الفكرة في جملة واحدة","hook":"جملة الخطاف الأولى كما ستُقال حرفياً","thumbText":"نص مصغرة 3-5 كلمات لا يكرر العنوان","nextTeaser":"تشويق سطر واحد لحلقة قادمة مختلفة","characters":[{"name":"الاسم","age":40,"relation":"علاقته بالراوي","look":"وصف شكلي قصير ثابت"}],"narrator":"من الراوي وضميره ثابت طوال القصة","secret":"السر الحقيقي كاملاً","reveal":"الكشف الكبير وكيف يعرفه الجميع","ending":"النهاية المنطقية المجيبة عن كل سؤال","moral":"العبرة","consistency":"ENGLISH fixed description of the same people and same house for images, with a fixed hijab color for every woman and modest clothing","scenes":[{"beat":"ما يحدث في هذا المشهد بجملة أو جملتين","question":"السؤال المفتوح أو الكشف الصغير الذي ينتهي به المشهد"}]}'+
-  " عدد عناصر scenes يجب أن يكون "+n+" بالضبط.",.7,onProgress);
+  " عدد عناصر scenes يجب أن يكون "+n+" بالضبط.",.7,onProgress,session);
  if(!outline||!Array.isArray(outline.scenes)||!outline.scenes.length)throw new Error("bad outline");
  /* stage 2: narration text only, nothing else */
  say("المرحلة 2 من 4: أكتب نص المشاهد من المخطط…");
@@ -1453,7 +1540,7 @@ async function aiStory(idea,n,invent,onProgress){const avoid=usedIdeas().slice(-
   " "+STORY_RULES+
   " اكتب النص فقط: لا وصف صور، لا برومبت، لا تشكيل، لا عناوين مشاهد داخل النص. عربية فصحى سليمة بسيطة قريبة من القلب، جمل قصيرة واضحة بلا تراكيب ملخبطة ولا استعارات غريبة. ضمير الراوي ثابت كما في المخطط من أول مشهد لآخره، وأسماء الشخصيات وعلاقاتهم ثابتة. كل مشهد بين 40 و60 كلمة فعلاً، عدّ الكلمات قبل أن تنهي. المشهد الأول يبدأ بجملة الخطاف في المخطط. كل مشهد ينتهي بسؤاله المفتوح أو كشفه الصغير كما في المخطط، والمشهد الأخير يجيب عن كل شيء ويختم بالعبرة. أعد JSON بهذا الشكل فقط: "+
   '{"scenes":[{"narration":"نص المشهد 40-60 كلمة"}]}'+
-  " عدد المشاهد "+n+" بالضبط.",.55,onProgress);
+  " عدد المشاهد "+n+" بالضبط.",.55,onProgress,session);
  if(!draft||!Array.isArray(draft.scenes)||draft.scenes.length!==n)throw new Error("bad draft");
  /* stage 3: editor review and repair */
  say("المرحلة 3 من 4: أراجع اللغة والمنطق وأصلح أي خطأ…");
@@ -1462,7 +1549,7 @@ async function aiStory(idea,n,invent,onProgress){const avoid=usedIdeas().slice(-
   " النص الحالي: "+JSON.stringify(draft)+
   " "+STORY_RULES+
   " افحص وأصلح كل ما يلي: أخطاء اللغة والنحو والإملاء، الجمل الملخبطة أو الغريبة، تبدّل الأسماء أو العلاقات أو ضمير الراوي، التناقضات في الأحداث والأشياء والأماكن، أي سؤال أو عنصر ذُكر ولم يُجب عنه، أي شخصية ظهرت فجأة، أي رعب أو عظام أو دماء أو خارق (استبدله بسرّ إنساني واقعي)، نهاية لا تجيب عن السر. حافظ على المخطط والخطاف وعدد المشاهد، وكل مشهد بين 40 و60 كلمة. أعد النص المصحح كاملاً، JSON بهذا الشكل فقط: "+
-  '{"scenes":[{"narration":"النص المصحح 40-60 كلمة"}],"fixes":["ما أصلحته باختصار"]}',.2,onProgress);
+  '{"scenes":[{"narration":"النص المصحح 40-60 كلمة"}],"fixes":["ما أصلحته باختصار"]}',.2,onProgress,session);
  const finalScenes=(reviewed&&Array.isArray(reviewed.scenes)&&reviewed.scenes.length===n&&
    reviewed.scenes.every(x=>x&&String(x.narration||"").trim().length>20))?reviewed.scenes:draft.scenes;
  /* stage 4: diacritics for narration only; failure keeps plain text */
@@ -1471,12 +1558,12 @@ async function aiStory(idea,n,invent,onProgress){const avoid=usedIdeas().slice(-
  try{const dia=await llmJson(
    "شكّل نصوص المشاهد التالية تشكيلاً كاملاً صحيحاً لصحة نطق الراوي، دون تغيير أي كلمة أو إضافة أو حذف: "+
    JSON.stringify({scenes:finalScenes.map(x=>({narration:String(x.narration).trim()}))})+
-   ' أعد JSON بهذا الشكل فقط: {"scenes":[{"tts":"النص نفسه مشكّلاً بالكامل"}]}',.1,onProgress);
+   ' أعد JSON بهذا الشكل فقط: {"scenes":[{"tts":"النص نفسه مشكّلاً بالكامل"}]}',.1,onProgress,session);
   if(dia&&Array.isArray(dia.scenes)&&dia.scenes.length===n)
    ttsList=finalScenes.map((x,i)=>{const t=String((dia.scenes[i]||{}).tts||"").trim();
     return t&&stripTashkeel(t)===stripTashkeel(x.narration)?t:String(x.narration).trim()});
- }catch(_){/* plain narration still narrates fine */}
- say("اكتملت كتابة القصة ومراجعتها ✅");
+ }catch(e){if(e&&e.kind==="cancelled")throw e;/* plain narration still narrates fine */}
+ throwIfCancelled(session);say("اكتملت كتابة القصة ومراجعتها ✅");
  return{title:outline.title||"قصة جديدة",idea:outline.idea||idea||"",hook:outline.hook||"",
   thumbText:outline.thumbText||"",nextTeaser:outline.nextTeaser||"",
   consistency:outline.consistency||"",
@@ -1485,21 +1572,39 @@ async function saveStory(story,idea){const p={id:"p"+Date.now()+"-"+Math.random(
  consistency:story.consistency||"",scenes:story.scenes.slice(0,20),hook:story.hook||"",thumbText:story.thumbText||"",nextTeaser:story.nextTeaser||"",publish:null,created:Date.now(),waiting:""};
  markIdea(p.idea);markIdea(p.title);await putProject(p);openStory(p.id);return p}
 async function inventFlow(){const n=parseInt($("sceneCount").value,10);
- $("btnInvent").disabled=true;$("createMsg").textContent="جارٍ اختراع فكرة وكتابة قصة كاملة…";
- try{let story=null;
-  if(keys.gemini||keys.groq||keys.agnes){try{story=await aiStory("",n,true,m=>{$("createMsg").textContent=m})}catch(e){$("createMsg").textContent="تعذّرت الكتابة بالذكاء الاصطناعي، استُخدمت فكرة جاهزة وقالب محلي."}}
+ const session=beginWriting();if(!session)return;
+ try{let story=null,writeErr=null;
+  writeProgress("أخترع فكرة وأكتب قصة كاملة…","stage");
+  if(keys.gemini||keys.groq||keys.agnes){
+   try{story=await aiStory("",n,true,writeProgress,session)}
+   catch(e){if(e&&e.kind==="cancelled")throw e;writeErr=e}}
+  throwIfCancelled(session);
   if(!story){const idea=pickIdea();story=localStory(idea,n);story.idea=idea;
-   story.title=idea.split("،")[0].slice(0,42)}
-  await saveStory(story,story.idea);
- }finally{$("btnInvent").disabled=false}}
+   story.title=idea.split("،")[0].slice(0,42);
+   const why=writeErr?("تعذّرت الكتابة بالذكاء الاصطناعي ("+(writeErr.msg||"خطأ غير متوقع")+") "):"لا مفاتيح كتابة مدخلة بعد. ";
+   $("createMsg").textContent=why+"استُخدمت فكرة جاهزة وقالب محلي.";
+   alert(why+"فتحت لك قصة من فكرة جاهزة وقالب محلي تعدّلها بنفسك، والزر جاهز من جديد.")}
+  await saveStory(story,story.idea)}
+ catch(e){$("createMsg").textContent=(e&&e.msg)||"صار خطأ غير متوقع أثناء الكتابة. ما انحفظ شيء، جرّب من جديد."}
+ finally{endWriting()}}
 $("btnInvent").onclick=inventFlow;
 $("btnAnotherIdea").onclick=async()=>{if(confirm("توليد قصة جديدة بفكرة أخرى؟ قصتك الحالية تبقى محفوظة."))await inventFlow()};
 $("ideaChips").innerHTML=IDEA_BANK.slice(0,8).map((x,i)=>'<button class="btn alt" style="display:block;width:100%;text-align:right" onclick="useIdea('+i+')">'+esc(x)+"</button>").join("");
 window.useIdea=async i=>{const idea=IDEA_BANK[i];const n=parseInt($("sceneCount").value,10);
- $("createMsg").textContent="جارٍ كتابة القصة…";let story=null;
- if(keys.gemini||keys.groq||keys.agnes){try{story=await aiStory(idea,n,false,m=>{$("createMsg").textContent=m})}catch(_){}}
- if(!story){story=localStory(idea,n);story.idea=idea}
- await saveStory(story,idea)};
+ const session=beginWriting();if(!session)return;
+ try{let story=null,writeErr=null;
+  writeProgress("أكتب القصة من الفكرة المختارة…","stage");
+  if(keys.gemini||keys.groq||keys.agnes){
+   try{story=await aiStory(idea,n,false,writeProgress,session)}
+   catch(e){if(e&&e.kind==="cancelled")throw e;writeErr=e}}
+  throwIfCancelled(session);
+  if(!story){story=localStory(idea,n);story.idea=idea;
+   const why=writeErr?("تعذّرت الكتابة بالذكاء الاصطناعي ("+(writeErr.msg||"خطأ غير متوقع")+") "):"لا مفاتيح كتابة مدخلة بعد. ";
+   $("createMsg").textContent=why+"استُخدم القالب المحلي، عدّله بنفسك.";
+   alert(why+"فتحت لك قصة من القالب المحلي تعدّلها بنفسك، والزر جاهز من جديد.")}
+  await saveStory(story,idea)}
+ catch(e){$("createMsg").textContent=(e&&e.msg)||"صار خطأ غير متوقع أثناء الكتابة. ما انحفظ شيء، جرّب من جديد."}
+ finally{endWriting()}};
 function splitPasted(text){const clean=text.replace(/\r/g,"").trim();
  const sentences=clean.split(/(?<=[.!؟…])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>2);
  const scenes=[];let cur="";

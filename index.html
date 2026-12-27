@@ -369,6 +369,12 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
   <button class="btn alt" id="btnReminderLater">لاحقاً</button></div>
  </div>
 
+ <div class="card hidden" id="pendingWriteBanner" style="border-color:var(--gold)">
+  <h3>✍️ كتابة قصة متوقفة</h3><p class="note" id="pendingWriteText"></p>
+  <div class="row"><button class="btn" id="btnPendingWriteGo">🔁 أكمل كتابة القصة المتوقفة</button>
+  <button class="btn alt" id="btnPendingWriteDismiss">تجاهل واحذف المتوقف</button></div>
+ </div>
+
  <div class="card" id="homeStatus">جارٍ فتح الاستوديو…</div>
 
  <details class="drawer">
@@ -1336,7 +1342,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v2.5 — قصصي الأحدث أولاً وحذف من القائمة — 2026-12-27";
+const APP_VERSION="v2.6 — لا تحديث أثناء الكتابة واستئناف واضح — 2026-12-27";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -1348,10 +1354,34 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    هو آخر commit معروف وقت تحرير هذه النسخة، وBUILD_DATE وقت تحريرها؛
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
-const BUILD_COMMIT="4e24f33f3e681069f94e9f181e5c9f2a3701d21e";
-const BUILD_DATE="2026-12-27T17:50:39Z";
+const BUILD_COMMIT="83431104f32b8ae921c2b8d14743bacb7c1f1b7f";
+const BUILD_DATE="2026-12-27T17:52:26Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
+let UPDATE_DEFER_POLL_MS=4000;
+let deferredUpdate=null,deferredUpdateTimer=null;
+/* حارس الانشغال: التحديث التلقائي كان يعيد تحميل الصفحة فور وصول رد
+   GitHub ولو بدأ حسن كتابة قصة أو إنتاجاً بعد فتح الموقع بثوانٍ، فتضيع
+   الكتابة الجارية ويرجع لصفحة الإنشاء. الآن أي إعادة توجيه (تحديث
+   تلقائي أو يدوي أو رجوع لنسخة) تُؤجَّل حتى ينتهي الانشغال. */
+function appBusyReason(){
+ try{if(typeof writeSession!=="undefined"&&writeSession)return"كتابة قصة جارية"}catch(_){}
+ try{if(producing)return"إنتاج جارٍ"}catch(_){}
+ try{if(exporting)return"تنزيل/تصدير جارٍ"}catch(_){}
+ return""}
+function deferUpdate(sha,force){
+ deferredUpdate={sha:sha||"",force:!!force};
+ const text="في نسخة أحدث من الموقع، لكن عندك "+(appBusyReason()||"عمل جارٍ")+
+  " الآن، فأجّلت التحديث حتى تخلص حتى لا تضيع كتابتك أو إنتاجك. "+
+  "سيُحدَّث وحده بعد الانتهاء، وقصصك ومفاتيحك تبقى كما هي.";
+ try{const msg=document.getElementById("updateMsg");if(msg)msg.textContent=text}catch(_){}
+ try{showToast(text)}catch(_){}
+ if(deferredUpdateTimer)return;
+ deferredUpdateTimer=setInterval(()=>{
+  if(appBusyReason())return;
+  clearInterval(deferredUpdateTimer);deferredUpdateTimer=null;
+  const d=deferredUpdate;deferredUpdate=null;
+  if(d)checkForUpdate(d.force)},UPDATE_DEFER_POLL_MS)}
 function refFromPath(path){const p=String(path||"").split("/").filter(Boolean);return p.length>=3?p[2]:""}
 function autoUpdateOff(){try{return localStorage.getItem("autoUpdateOff")==="1"}catch(_){return false}}
 function updateDecision(o){
@@ -1383,9 +1413,11 @@ async function checkForUpdate(force){
    lastAttemptSha:last.sha,lastAttemptAt:last.at,now:Date.now(),force:!!force});
   if(dec.action!=="redirect"){
    if(force&&dec.reason==="other-host"){
+    if(appBusyReason()){deferUpdate("",true);return false}
     const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString());return true}
    if(force&&msg)msg.textContent="أنت على أحدث نسخة ✅";
    return false}
+  if(appBusyReason()){deferUpdate(sha,force);return false}
   try{localStorage.setItem("autoUpdateAttempt",JSON.stringify({sha:sha,at:Date.now()}))}catch(_){}
   const ov=document.createElement("div");
   ov.id="autoUpdateOverlay";
@@ -1396,6 +1428,7 @@ async function checkForUpdate(force){
   sub.textContent="قصصك ومفاتيحك تبقى كما هي.";
   ov.appendChild(sub);document.body.appendChild(ov);
   await new Promise(res=>setTimeout(res,UPDATE_REDIRECT_DELAY));
+  if(appBusyReason()){try{ov.remove()}catch(_){}deferUpdate(sha,force);return false}
   const target=new URL(location.origin+"/"+UPDATE_REPO+"/"+sha+"/index.html");
   try{const cur=new URL(location.href);cur.searchParams.delete("v");
    cur.searchParams.forEach((v,k)=>target.searchParams.set(k,v))}catch(_){}
@@ -1412,6 +1445,9 @@ try{
   checkForUpdate(false)}
 }catch(_){checkForUpdate(false)}
 /* auto-update:end */
+try{window.addEventListener("beforeunload",e=>{
+ if(appBusyReason()){e.preventDefault();
+  e.returnValue="عندك كتابة أو إنتاج جارٍ، والخروج الآن يوقفه. الجاهز محفوظ ويكمل من حيث توقف عند رجوعك."}})}catch(_){}
 let activeStoryTab="script",activeSettingsTab="keys";
 function switchStoryTab(tab){
  activeStoryTab=tab||"script";
@@ -1429,7 +1465,8 @@ document.querySelectorAll("#storyTabs .story-tab").forEach(b=>b.onclick=()=>swit
 document.querySelectorAll("#settingsTabs .story-tab").forEach(b=>b.onclick=()=>switchSettingsTab(b.dataset.stab));
 document.querySelectorAll("#formatPresets .preset-card").forEach(card=>card.onclick=()=>{
  document.querySelectorAll("#formatPresets .preset-card").forEach(x=>x.classList.toggle("active",x===card));
- if($("sceneCount"))$("sceneCount").value=card.dataset.scenes;
+ if($("sceneCount")){$("sceneCount").value=card.dataset.scenes;
+  try{$("sceneCount").dispatchEvent(new Event("change"))}catch(_){}}
 });
 try{$("sceneCount").onchange=()=>{
  const v=$("sceneCount").value;
@@ -1508,7 +1545,8 @@ async function renderHome(){
  $("homeStatus").innerHTML="<b>حالة الاستوديو ("+projects.length+" مشاريع):</b>"+
   '<div class="stat-strip">'+kChip("Agnes",keys.agnesList.length,false)+kChip("Gemini",keys.geminiList.length,false)+
   kChip("Groq",keys.groqList.length,true)+kChip("OpenRouter",keys.openrouterList.length,true)+"</div>"+
-  '<div class="note" style="margin-top:8px">'+(lines.join("<br>")||"لا توجد مشاريع بعد.")+"</div>"}
+  '<div class="note" style="margin-top:8px">'+(lines.join("<br>")||"لا توجد مشاريع بعد.")+"</div>";
+ try{renderPendingWriteBanner()}catch(_){}}
 $("btnStories").onclick=async()=>{await renderStories();show("stories")};
 $("btnRestoreEp1").onclick=async()=>{const added=await ensureSeed(0,true);await renderStories();await renderHome();
  $("restoreEp1Msg").textContent=added?"رجعت الحلقة الأولى ✅ افتحها من القائمة فوق.":"الحلقة الأولى موجودة أصلاً في قصصك ✅"};
@@ -2845,12 +2883,13 @@ async function produce(p){if(producing||prodSession||!p)return false;
    is restored exactly. Already saved/seeded stories are untouched. */
 let lastFailedWrite=null;
 function loadWritePartial(){try{const p=JSON.parse(localStorage.getItem("pendingWrite")||"null");
- return p&&p.v===1&&p.outline?p:null}catch(_){return null}}
+ return p&&p.v===1&&(p.outline||p.stage)?p:null}catch(_){return null}}
 function saveWritePartial(p){try{localStorage.setItem("pendingWrite",
  JSON.stringify(cleanForExport(Object.assign({v:1,updatedAt:Date.now()},p))))}catch(_){}}
 function clearWritePartial(){try{localStorage.removeItem("pendingWrite")}catch(_){}}
 function writePartialStageLabel(p){
  if(!p)return"";
+ if(p.stage==="started"&&!p.outline)return"توقّفت الكتابة في المرحلة 1 قبل اكتمال المخطط، والإكمال يعيد المرحلة 1 فقط بفكرتك واختياراتك المحفوظة";
  if(p.stage==="edited"||p.stage==="reviewed")return"المراحل 1–4 جاهزة (المخطط والنص والتدقيق المنطقي والتحرير الأدبي)، والإكمال من الفحص المحلي الصارم ثم التشكيل";
  if(p.stage==="audited")return"المراحل 1–3 جاهزة (المخطط والنص والتدقيق المنطقي)، والإكمال من التحرير الأدبي";
  if(p.stage==="draft")return"المرحلتان 1–2 جاهزتان (المخطط ونص المشاهد)، والإكمال من التدقيق المنطقي";
@@ -2865,13 +2904,41 @@ function renderRetryWrite(){try{const b=$("btnRetryWrite");if(!b)return;
    "🔁 إعادة المحاولة من حيث توقفت (بدون إعادة الجاهز)":"🔁 إعادة محاولة الكتابة"}
  else if(p){b.classList.remove("hidden");
   b.textContent="🔁 أكمل كتابة القصة المتوقفة من حيث وصلت (بدون إعادة الجاهز)"}
- else b.classList.add("hidden")}catch(_){}}
+ else b.classList.add("hidden")}catch(_){}
+ try{renderPendingWriteBanner()}catch(_){}}
+function renderPendingWriteBanner(){try{const b=$("pendingWriteBanner");if(!b)return;
+ const p=loadWritePartial();
+ if(!p||writeSession){b.classList.add("hidden");return}
+ $("pendingWriteText").textContent="عندك كتابة قصة توقفت قبل اكتمالها (يمكن بسبب تحديث أو إغلاق الصفحة). "+
+  writePartialStageLabel(p)+". اضغط الإكمال ويكمل من هناك، والجاهز لا يُعاد.";
+ b.classList.remove("hidden")}catch(_){}}
+try{$("btnPendingWriteGo").onclick=()=>{show("new");renderRetryWrite();
+ const r=$("btnRetryWrite");
+ if(r&&!r.classList.contains("hidden"))r.click()}}catch(_){}
+try{$("btnPendingWriteDismiss").onclick=()=>{
+ if(!confirm("حذف كتابة القصة المتوقفة نهائياً؟ قصصك المحفوظة لا تُمس."))return;
+ clearWritePartial();lastFailedWrite=null;renderPendingWriteBanner();renderRetryWrite();
+ try{$("createMsg").textContent=""}catch(_){}}}catch(_){}
 async function runWriteFlow(req,resume){
  req.n=[3,5,12].includes(Number(req.n))?Number(req.n):REQUIRED_SCENES;
  const session=beginWriting();if(!session)return;
  let snapshot=null;try{snapshot=localStorage.getItem("pendingWrite")}catch(_){}
  const effectiveResume=partialMatches(resume,req)?resume:null;
- if(!effectiveResume)clearWritePartial();
+ /* احفظ حالة الكتابة من أول لحظة: لو أُعيد تحميل الصفحة أو أُغلقت
+    أثناء المرحلة 1 (قبل أي مخطط) لا تختفي القصة بلا أثر، بل يجد
+    حسن زر إكمال واضحاً بفكرته واختياراته. الإلغاء الصريح وحده
+    يرجّع لقطة ما قبل المحاولة كما كان. */
+ saveWritePartial({mode:req.invent?"invent":"idea",idea:req.idea,n:req.n,
+  stage:effectiveResume?(effectiveResume.stage||"outline"):"started",
+  outline:effectiveResume?effectiveResume.outline||null:null,
+  draft:effectiveResume?effectiveResume.draft||null:null,
+  audit:effectiveResume?effectiveResume.audit||null:null,
+  finalScenes:effectiveResume?effectiveResume.finalScenes||null:null,
+  editorFixes:effectiveResume?effectiveResume.editorFixes||null:null,
+  outlineEngine:effectiveResume?effectiveResume.outlineEngine||null:null,
+  writerEngine:effectiveResume?effectiveResume.writerEngine||null:null,
+  auditorEngine:effectiveResume?effectiveResume.auditorEngine||null:null,
+  editorEngine:effectiveResume?effectiveResume.editorEngine||null:null});
  const restoreSnapshot=()=>{try{if(snapshot==null)localStorage.removeItem("pendingWrite");
   else localStorage.setItem("pendingWrite",snapshot)}catch(_){}};
  try{
@@ -2915,6 +2982,23 @@ try{const stopped=loadWritePartial();
  if(stopped)$("createMsg").textContent="عندك كتابة قصة توقفت قبل اكتمالها. "+
   writePartialStageLabel(stopped)+". اضغط زر الإكمال تحت ويكمل من هناك، والجاهز لا يُعاد.";
  renderRetryWrite()}catch(_){}
+/* حفظ مسودة فكرة الإنشاء واختياراتها على الجهاز: لو أُعيد تحميل
+   الصفحة لأي سبب يجد حسن فكرته واختياراته كما تركها، لا صفحة فارغة. */
+try{const savedIdea=localStorage.getItem("createIdeaDraft");
+ if(savedIdea&&$("idea")&&!$("idea").value)$("idea").value=savedIdea;
+ const prefs=JSON.parse(localStorage.getItem("createFormPrefs")||"{}");
+ if(prefs.sceneCount&&$("sceneCount"))$("sceneCount").value=prefs.sceneCount;
+ if(prefs.storyGenre&&$("storyGenre"))$("storyGenre").value=prefs.storyGenre;
+ if(prefs.visualStyle&&$("visualStyle"))$("visualStyle").value=prefs.visualStyle;
+ if(prefs.blueprintReview&&$("blueprintReview"))$("blueprintReview").checked=true;
+ const saveCreateForm=()=>{try{localStorage.setItem("createIdeaDraft",$("idea").value);
+  localStorage.setItem("createFormPrefs",JSON.stringify({
+   sceneCount:$("sceneCount").value,storyGenre:$("storyGenre").value,
+   visualStyle:$("visualStyle").value,
+   blueprintReview:!!$("blueprintReview").checked}))}catch(_){}};
+ ["idea","sceneCount","storyGenre","visualStyle","blueprintReview"].forEach(id=>{
+  const el=$(id);if(el){el.addEventListener("input",saveCreateForm);
+   el.addEventListener("change",saveCreateForm)}})}catch(_){}
 /* ---------- notifications ---------- */
 function notifySettings(){try{return Object.assign({enabled:true,browser:true,telegram:false,whatsapp:false,tgToken:"",tgChat:"",waWebhook:"",email:""},JSON.parse(localStorage.getItem("notifySettings")||"{}"))}catch(_){return{enabled:true,browser:true,telegram:false,whatsapp:false,tgToken:"",tgChat:"",waWebhook:"",email:""}}}
 function saveNotifySettings(n){localStorage.setItem("notifySettings",JSON.stringify(n))}
@@ -3562,6 +3646,9 @@ async function fetchSiteVersions(){
   return null}
  finally{if(btn)btn.disabled=false;renderSiteVersionsCard()}}
 window.rollbackToVersion=sha=>{
+ const busyRb=appBusyReason();
+ if(busyRb){const m="عندك "+busyRb+" الآن، فما نقلتك لنسخة ثانية حتى لا تضيع. خلّص أولاً ثم ارجع للنسخة التي تريدها.";
+  siteVersionsMsg(m);try{showToast(m)}catch(_){}return false}
  if(!/^[0-9a-f]{40}$/i.test(String(sha||""))){
   siteVersionsMsg("رقم النسخة غير صالح، فلم أنقلك لأي مكان.");return false}
  const sameOrigin=location.hostname==="raw.githack.com";
@@ -3582,6 +3669,9 @@ window.rollbackToVersion=sha=>{
  location.replace(target.toString());
  return true};
 function goLatestVersion(){
+ const busyGl=appBusyReason();
+ if(busyGl){const m="عندك "+busyGl+" الآن، فما نقلتك لأحدث نسخة حتى لا تضيع. خلّص أولاً ثم اضغط العودة للأحدث.";
+  siteVersionsMsg(m);try{showToast(m)}catch(_){}return false}
  try{localStorage.removeItem("autoUpdateOff")}catch(_){}
  renderSiteVersionsCard();
  const ref=refFromPath(location.pathname);

@@ -98,6 +98,10 @@ label{font-weight:700;font-size:14px}
 .ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}
 .progress{height:12px;background:var(--bg-deep);border:1px solid var(--border);border-radius:99px;overflow:hidden;margin:8px 0}
 .progress>div{height:100%;background:linear-gradient(90deg,#d99b26,#ffe394);width:0;transition:width .35s ease;border-radius:99px}
+.dl-progress{margin:10px 0;padding:12px;border:1px solid var(--border-strong);border-radius:14px;background:rgba(242,193,78,.07)}
+.dl-progress-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dl-progress-head b{font-size:15px}.dl-pct{font-size:22px;font-weight:900;color:var(--gold-light);direction:ltr}
+.dl-progress .note{margin:4px 0}.dl-file{margin-top:8px;text-decoration:none}
 /* Home Dashboard */
 .hero-card{
  position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--border-strong);
@@ -615,6 +619,13 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
     <button class="btn alt" id="btnDlTeaserPreview" style="flex:1">⬇ نزّل عمودي 9:16</button>
     <button class="btn danger sm" id="btnCancelDlPreview" disabled>إلغاء</button>
    </div>
+   <p class="note" id="dlSizePreview"></p>
+   <div class="dl-progress hidden" id="dlProgressPreview" aria-live="polite">
+    <div class="dl-progress-head"><b id="dlTitlePreview">⬇ التنزيل</b><span class="dl-pct" id="dlPctPreview">0%</span></div>
+    <div class="progress"><div id="dlBarPreview"></div></div>
+    <p class="note" id="dlDetailPreview"></p>
+    <a class="btn dl-file hidden" id="dlFilePreview" href="#" download>⬇ نزّل ملف الفيديو الآن</a>
+   </div>
    <p class="note" id="dlMsgPreview">الترجمة متزامنة مع كلام الراوي الفعلي. يمكنك تبديل المعاينة لـ 9:16 لرؤية شكل الريلز قبل التصدير.</p>
    <audio id="narration" preload="auto" class="hidden"></audio>
   </div>
@@ -743,6 +754,12 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
    <div class="row" style="margin-top:6px">
     <button class="btn alt sm" id="btnExportSrt">💬 تنزيل ملف الترجمة (SRT)</button>
     <button class="btn alt sm" id="btnExportZip">📦 حزمة المونتاج (ZIP)</button>
+   </div>
+   <div class="dl-progress hidden" id="dlProgress" aria-live="polite">
+    <div class="dl-progress-head"><b id="dlTitle">⬇ التنزيل</b><span class="dl-pct" id="dlPct">0%</span></div>
+    <div class="progress"><div id="dlBar"></div></div>
+    <p class="note" id="dlDetail"></p>
+    <a class="btn dl-file hidden" id="dlFile" href="#" download>⬇ نزّل ملف الفيديو الآن</a>
    </div>
    <p class="note" id="dlMsg">يُركّب الفيديو داخل متصفحك مع منع إطفاء الشاشة تلقائياً (Wake Lock).</p>
   </div>
@@ -1342,7 +1359,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v2.7 — وصف صورة مختلف لكل مشهد وبرومبت إنجليزي مفصل — 2026-12-27";
+const APP_VERSION="v2.8 — عداد تنزيل حي وحجم صغير مضمون — 2026-12-27";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -1354,8 +1371,8 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    هو آخر commit معروف وقت تحرير هذه النسخة، وBUILD_DATE وقت تحريرها؛
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
-const BUILD_COMMIT="234c6576f6a1774a66840a057f03588f5180467c";
-const BUILD_DATE="2026-12-27T18:02:00Z";
+const BUILD_COMMIT="230cef5c219404ff2fd705c814140b19adc2dfe8";
+const BUILD_DATE="2026-12-27T18:32:00Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 let UPDATE_DEFER_POLL_MS=4000;
@@ -1584,7 +1601,7 @@ window.openStory=async id=>{projects=await getAllProjects();current=projects.fin
  renderScenes();renderPublish();renderReviewReport();resetAudioCheck();renderVisualRefs();renderQualityGate();
  renderPlayerPills();loadThumbDefaults();renderSceneAudioMap();await renderProd();
  switchStoryTab(current.producing?"prod":"script");show("story")};
-async function renderProd(){if(!current)return;const c=await mediaCounts(current);
+async function renderProd(){if(!current)return;try{resetDlCounterIfOtherProject()}catch(_){}const c=await mediaCounts(current);
  const pct=Math.round(100*(c.img+c.aud)/(c.totalImg+c.totalAud||1));
  $("prodBar").style.width=pct+"%";
  $("prodStatus").innerHTML="<b>الجاهزية:</b> صور ولقطات "+c.img+"/"+c.totalImg+"، صوت الراوي "+c.aud+"/"+c.totalAud+" ("+pct+"%)"+
@@ -1604,7 +1621,40 @@ async function renderProd(){if(!current)return;const c=await mediaCounts(current
   setStep("step-gate",qg&&!qg.stale&&(!qg.problems||qg.override)?"done":(qg&&qg.problems?"fail":""));
  }catch(_){}
  updateSizeNote()}
-function exportPrefs(){try{return Object.assign({quality:"eco",subStyle:"clean",subPos916:"top",scenes916:"all",pan916:true,watermark:""},JSON.parse(localStorage.getItem("exportPrefsV2")||"{}"))}catch(_){return{quality:"eco",subStyle:"clean",subPos916:"top",scenes916:"all",pan916:true,watermark:""}}}
+/* معدلات التصدير الكلية (فيديو+صوت): الافتراضي «جودة قوية وحجم
+   صغير» مجموعه 700kbps فعلاً في كل المسارات (636 فيديو + 64 صوت)،
+   فلا يتضخم الملف. الاختيارات الأعلى بيد حسن وحده من الإعدادات. */
+const EXPORT_RATES={eco:{video:636000,audio:64000,label:"جودة قوية وحجم صغير 700kbps"},
+ mid:{video:1136000,audio:64000,label:"متوازن 1.2Mbps"},
+ high:{video:1736000,audio:64000,label:"جودة عالية 1.8Mbps"}};
+function exportRate(prefs){const q=prefs&&EXPORT_RATES[prefs.quality]?prefs.quality:"eco";
+ const r=EXPORT_RATES[q];return{quality:q,video:r.video,audio:r.audio,total:r.video+r.audio,label:r.label}}
+function fmtMB(bytes){const mb=(Number(bytes)||0)/1048576;
+ return (mb<10?mb.toFixed(1):String(Math.round(mb)))+" ميجابايت"}
+function fmtClock(sec){sec=Math.max(0,Math.round(Number(sec)||0));
+ const m=Math.floor(sec/60),x=sec%60;
+ return m+":"+String(x).padStart(2,"0")}
+function estSceneSec(scene){const words=String((scene&&scene.narration)||"").trim().split(/\s+/).filter(Boolean).length;
+ return Math.max(8,words/2.1)}
+function estimateExport(p,vertical,prefs){prefs=prefs||exportPrefs();
+ const rate=exportRate(prefs);
+ const vLimit=prefs.scenes916==="all"?p.scenes.length:Math.max(1,parseInt(prefs.scenes916,10)||6);
+ const idx=vertical?p.scenes.map((_,i)=>i).slice(0,vLimit):p.scenes.map((_,i)=>i);
+ let sec=1.5;idx.forEach(i=>{sec+=estSceneSec(p.scenes[i])});
+ const le=p.lastExport;
+ if(le&&le.durationSec>0&&le.scenes>0&&!!le.vertical===!!vertical)
+  sec=le.durationSec*Math.max(.5,idx.length/le.scenes);
+ return{scenes:idx.length,sec:sec,bytes:rate.total*sec/8,rate:rate}}
+function exportPrefs(){let stored={};
+ try{stored=JSON.parse(localStorage.getItem("exportPrefsV2")||"{}")||{}}catch(_){stored={}}
+ /* ترحيل مرة واحدة: نسخ خارجية سابقة تركت الجودة العالية محفوظة
+    فتضخم الملف؛ نرجع للافتراضي الصغير، واختيار حسن بعدها محترم. */
+ try{if(!localStorage.getItem("exportEcoDefaultV28")){
+  stored.quality="eco";localStorage.setItem("exportPrefsV2",JSON.stringify(stored));
+  localStorage.setItem("exportEcoDefaultV28","1")}}catch(_){}
+ const pr=Object.assign({quality:"eco",subStyle:"clean",subPos916:"top",scenes916:"all",pan916:true,watermark:""},stored);
+ if(!EXPORT_RATES[pr.quality])pr.quality="eco";
+ return pr}
 function saveExportPrefs(){try{localStorage.setItem("exportPrefsV2",JSON.stringify({
  quality:($("expQuality")&&$("expQuality").value)||"eco",
  subStyle:($("expSubStyle")&&$("expSubStyle").value)||"clean",
@@ -1620,10 +1670,13 @@ function loadExportPrefsUi(){const pr=exportPrefs();
   if($("expScenes916"))$("expScenes916").value=pr.scenes916;
   if($("expPan916"))$("expPan916").checked=pr.pan916!==false;
   if($("expWatermark"))$("expWatermark").value=pr.watermark||""}catch(_){}}
-function updateSizeNote(){if(!current||!$("sizeNote"))return;
- const pr=exportPrefs();const bps=(pr.quality==="eco"?700000:pr.quality==="mid"?1200000:1800000)+96000;
- const mb=Math.max(1,Math.round(bps*current.scenes.length*20/8/1048576));
- $("sizeNote").textContent="الحجم التقريبي للفيديو الكامل: نحو "+mb+" ميجابايت ("+(pr.quality==="eco"?"اقتصادي 700kbps":pr.quality==="mid"?"متوازن 1.2Mbps":"جودة عالية 1.8Mbps")+")."}
+function updateSizeNote(){if(!current)return;
+ const pr=exportPrefs(),h=estimateExport(current,false,pr),v=estimateExport(current,true,pr);
+ const txt="📦 الحجم قبل التنزيل ("+h.rate.label+"): الأفقي 16:9 نحو "+fmtMB(h.bytes)+
+  " ل"+h.scenes+" مشهداً ومدة "+fmtClock(h.sec)+"، والعمودي 9:16 نحو "+fmtMB(v.bytes)+
+  " ل"+v.scenes+" مشهداً ومدة "+fmtClock(v.sec)+". التقدير قد يختلف قليلاً عن الفعلي.";
+ if($("sizeNote"))$("sizeNote").textContent=txt;
+ if($("dlSizePreview"))$("dlSizePreview").textContent=txt}
 try{["expQuality","expSubStyle","expSubPos916","expScenes916","expPan916","expWatermark"].forEach(id=>{const el=$(id);if(el)el.onchange=saveExportPrefs});loadExportPrefsUi()}catch(_){}
 let sceneThumbUrls=[],sceneRenderToken=0;
 function renderThumbScenes(){const sel=$("thumbScene");if(!sel||!current)return;
@@ -5223,7 +5276,7 @@ async function computeQualityGate(p,opts){
   const fixes=[];
   const totalDur=items.find(x=>x.key==="sync").data.totalDurationSec;
   const estSec=totalDur>0?totalDur+TITLE_CARD_SEC:scenes.length*23;
-  const estMB=Math.max(.1,(714000/8)*estSec/1048576);
+  const estMB=Math.max(.1,(exportRate(exportPrefs()).total/8)*estSec/1048576);
   const recorderOk=typeof MediaRecorder!=="undefined"&&
    (!MediaRecorder.isTypeSupported||
     ["video/mp4;codecs=avc1,mp4a.40.2","video/mp4",
@@ -5626,6 +5679,52 @@ async function playStory(startScene){if(!current||playing)return;const p=current
   if(tok===playToken){playing=false;clearFxTimers();stopPlaySources()}}}
 /* ---------- export / download ---------- */
 function setDlMsg(t){t=sanitizeSecrets(t);$("dlMsg").textContent=t;const e=$("dlMsgPreview");if(e)e.textContent=t}
+/* عداد التنزيل الحي: يظهر فور الضغط ولا يختفي أثناء التركيب، في
+   المعاينة والتصدير معاً: نسبة، مشهد، وقت منقضٍ/متبقٍ، حجم متراكم
+   فعلي من قطع MediaRecorder، وحجم نهائي متوقع. عند الانتهاء يبقى
+   ظاهراً بالحجم الفعلي وزر تنزيل الملف إن فات حسن التنزيل التلقائي. */
+let dlCounter=null,lastDlUrl="";
+function dlCounterEls(){return[
+ {box:$("dlProgressPreview"),title:$("dlTitlePreview"),pct:$("dlPctPreview"),bar:$("dlBarPreview"),detail:$("dlDetailPreview"),file:$("dlFilePreview")},
+ {box:$("dlProgress"),title:$("dlTitle"),pct:$("dlPct"),bar:$("dlBar"),detail:$("dlDetail"),file:$("dlFile")}
+].filter(x=>x.box)}
+function dlProgressCalc(c){const total=Math.max(1,c.totalSec||1);
+ const elapsed=Math.min(total,Math.max(0,c.elapsedSec||0));
+ const pct=c.done?100:Math.min(99,Math.floor(elapsed/total*100));
+ const expected=Math.max(c.estBytes||0,(c.bytes||0)+(c.rateTotal||700000)*Math.max(0,total-elapsed)/8);
+ return{pct:pct,elapsed:elapsed,remaining:Math.max(0,total-elapsed),expected:expected}}
+function renderDlCounter(){const c=dlCounter;if(!c)return;
+ const k=dlProgressCalc(c);
+ const detail=c.done?
+  ("✅ اكتمل التركيب: الحجم الفعلي "+fmtMB(c.bytes)+"، المدة "+fmtClock(c.totalSec)+
+   "، "+c.totalScenes+" مشهداً. إن لم يبدأ تنزيل الملف وحده اضغط الزر تحت."):
+  c.stopped?c.stopped:
+  ((c.phase||"جارٍ التركيب")+" — المشهد "+Math.min(c.totalScenes,Math.max(1,c.scene||1))+
+   " من "+c.totalScenes+" • الوقت "+fmtClock(k.elapsed)+" من "+fmtClock(c.totalSec)+
+   " (متبقٍ نحو "+fmtClock(k.remaining)+") • الحجم حتى الآن "+fmtMB(c.bytes)+
+   " من نحو "+fmtMB(k.expected)+" متوقعاً ("+c.rateLabel+"). لا تغلق الصفحة.");
+ dlCounterEls().forEach(e=>{e.box.classList.remove("hidden");
+  if(e.title)e.title.textContent=c.done?"✅ الفيديو جاهز للتنزيل":
+   c.stopped?"⏹ توقف التنزيل":"⬇ بدأ التنزيل — جارٍ تركيب الفيديو";
+  if(e.pct)e.pct.textContent=k.pct+"%";
+  if(e.bar)e.bar.style.width=k.pct+"%";
+  if(e.detail)e.detail.textContent=detail;
+  if(e.file&&!c.done)e.file.classList.add("hidden")})}
+function startDlCounter(p,vertical,est){dlCounter={projectId:p.id,vertical:!!vertical,
+ totalScenes:est.scenes,scene:1,totalSec:est.sec,elapsedSec:0,bytes:0,
+ estBytes:est.bytes,rateTotal:est.rate.total,rateLabel:est.rate.label,
+ phase:"بدأ التنزيل: فحص الصوت وتجهيز المشاهد",done:false,stopped:""};
+ renderDlCounter();
+ setDlMsg("بدأ التنزيل ⬇ الحجم المتوقع نحو "+fmtMB(est.bytes)+" ("+est.rate.label+")، والعداد ظاهر تحت زر التنزيل.")}
+function updateDlCounter(patch){if(!dlCounter)return;Object.assign(dlCounter,patch||{});renderDlCounter()}
+function stopDlCounter(msg){if(!dlCounter)return;
+ dlCounter.stopped=msg;dlCounter.done=false;renderDlCounter();setDlMsg(msg)}
+function resetDlCounterIfOtherProject(){if(exporting||!dlCounter||!current)return;
+ if(dlCounter.projectId!==current.id){dlCounter=null;
+  dlCounterEls().forEach(e=>e.box.classList.add("hidden"))}}
+function setDlButtonsBusy(busy){["btnDlMain","btnDlTeaser","btnDlMainPreview","btnDlTeaserPreview"]
+ .forEach(id=>{const e=$(id);if(e)e.disabled=!!busy});
+ ["btnCancelDl","btnCancelDlPreview"].forEach(id=>{const e=$(id);if(e)e.disabled=!busy})}
 function drawCover(ctx,img,w,h,zoom,pan){const s=Math.max(w/img.width,h/img.height)*zoom;const dw=img.width*s,dh=img.height*s;
  const maxShift=Math.max(0,(dw-w)/2);const dx=(w-dw)/2+(pan?Math.max(-1,Math.min(1,pan))*maxShift*.65:0);
  ctx.drawImage(img,dx,(h-dh)/2,dw,dh)}
@@ -5656,16 +5755,26 @@ function releaseExportAsset(a){if(!a)return;
 $("btnCancelDl").onclick=()=>{exportCancel=true};
 $("btnCancelDlPreview").onclick=()=>{exportCancel=true};
 async function exportVideo(vertical){if(!current||exporting)return;const p=current;
- const prefs=exportPrefs();
+ const prefs=exportPrefs(),rate=exportRate(prefs),est=estimateExport(p,vertical,prefs);
  const vLimit=prefs.scenes916==="all"?p.scenes.length:Math.max(1,parseInt(prefs.scenes916,10)||6);
  const sceneIdx=vertical?p.scenes.map((_,i)=>i).slice(0,vLimit):p.scenes.map((_,i)=>i);
- const mediaKeys=new Set(await getAllMediaKeys());
+ exporting=true;exportCancel=false;setDlButtonsBusy(true);startDlCounter(p,vertical,est);
+ const failEarly=msg=>{exporting=false;setDlButtonsBusy(false);stopDlCounter(msg)};
+ let mediaKeys;
+ try{mediaKeys=new Set(await getAllMediaKeys())}
+ catch(e){failEarly("توقف التنزيل: تعذّر قراءة وسائط القصة. جرّب مرة أخرى.");return}
  for(const i of sceneIdx)
   if(!mediaKeys.has(p.id+":aud:"+i)||![0,1,2].some(sh=>mediaKeys.has(p.id+":img:"+i+":"+sh))){
+   failEarly("توقف التنزيل: المشهد "+(i+1)+" غير جاهز بعد. اضغط أنتج الفيديو كاملاً أولاً.");
    alert("المشهد "+(i+1)+" غير جاهز بعد. اضغط أنتج الفيديو كاملاً أولاً.");return}
  try{stopListen(true)}catch(_){}
- const gate=await runAudioCheck(p,sceneIdx,{forExport:true});
+ let gate;
+ try{gate=await runAudioCheck(p,sceneIdx,{forExport:true})}
+ catch(e){failEarly("توقف التنزيل: تعذّر فحص الصوت. جرّب مرة أخرى.");return}
+ if(exportCancel){failEarly("أُلغي التنزيل قبل بدء التركيب.");return}
  if(gate.blocking.length){
+  failEarly("توقف التنزيل: صوت "+gate.blocking.map(r=>"المشهد "+(r.i+1)).join(" و")+
+   " تالف أو صامت تماماً. أصلحه من تقرير فحص الصوت ثم نزّل.");
   alert("توقف التنزيل: صوت "+gate.blocking.map(r=>"المشهد "+(r.i+1)).join(" و")+
    " تالف أو صامت تماماً، فالفيديو سيخرج بلا راوٍ في هذا الموضع.\n"+
    "شوف تقرير فحص الصوت فوق، وأعد توليد صوت المشهد المتضرر وحده من التقرير، ثم نزّل.");
@@ -5673,17 +5782,18 @@ async function exportVideo(vertical){if(!current||exporting)return;const p=curre
   const repEl=$("audioCheckReport");
   if(repEl&&repEl.scrollIntoView)repEl.scrollIntoView({behavior:"smooth"});
   return}
- if(gate.warnCount)setDlMsg("فحص الصوت قبل التنزيل: "+gate.warnCount+
-  " مشهد فيه تحذير (شوف التقرير). أكمل التنزيل كما طلبت.");
- exporting=true;exportCancel=false;$("btnCancelDl").disabled=false;$("btnCancelDlPreview").disabled=false;
+ updateDlCounter({phase:gate.warnCount?
+  "فحص الصوت فيه "+gate.warnCount+" تحذير، أكمل التركيب كما طلبت":
+  "فحص الصوت تمام، جارٍ تجهيز التركيب"});
  const W=vertical?720:1280,H=vertical?1280:720;
  const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const ctx=canvas.getContext("2d");ctx.filter="none";
- const actx=new(window.AudioContext||window.webkitAudioContext)();try{await actx.resume()}catch(_){}
- const dest=actx.createMediaStreamDestination();
- const chain=makeAudioChain(actx,dest);
+ let actx,dest,chain;
+ try{actx=new(window.AudioContext||window.webkitAudioContext)();try{await actx.resume()}catch(_){}
+  dest=actx.createMediaStreamDestination();chain=makeAudioChain(actx,dest)}
+ catch(e){failEarly("توقف التنزيل: هذا المتصفح لا يدعم تركيب الفيديو داخل الصفحة.");return}
  const loaded=new Map();const spans=[];const sources=[];
  const posOf=new Map(sceneIdx.map((v,k)=>[v,k]));
- let loaderDone=false,totalEnd=0,finished=false,rec=null,recDone=null;
+ let loaderDone=false,totalEnd=0,finished=false,rec=null,recDone=null,exportError=null,dlTimer=null;
  const mime=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||"";
  const chunks=[];
  const drawScene=(asset,nextAsset,frac,subFrac)=>{ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
@@ -5739,13 +5849,16 @@ async function exportVideo(vertical){if(!current||exporting)return;const p=curre
   if(!first){alert("المشهد "+(sceneIdx[0]+1)+" غير جاهز بعد. اضغط أنتج الفيديو كاملاً أولاً.");return}
   loaded.set(sceneIdx[0],first);
   const stream=new MediaStream([...canvas.captureStream(24).getVideoTracks(),...dest.stream.getAudioTracks()]);
-  const vBitrate=prefs.quality==="eco"?700000:prefs.quality==="mid"?1200000:1800000;
-  rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:vBitrate,audioBitsPerSecond:96000});
-  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  recDone=new Promise(res=>rec.onstop=res);rec.start(1000);
+  rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:rate.video,audioBitsPerSecond:rate.audio});
+  rec.ondataavailable=e=>{if(e.data.size){chunks.push(e.data);
+   updateDlCounter({bytes:(dlCounter?dlCounter.bytes:0)+e.data.size})}};
+  recDone=new Promise(res=>rec.onstop=res);rec.start(250);
+  updateDlCounter({phase:"جارٍ تركيب بطاقة العنوان",scene:1,elapsedSec:0});
+  dlTimer=setInterval(()=>renderDlCounter(),250);
   const titleStart=performance.now();
   await new Promise(res=>{const drawTitle=()=>{
     const el=(performance.now()-titleStart)/1000;
+    updateDlCounter({elapsedSec:Math.min(TITLE_CARD_SEC,el),scene:1,phase:"جارٍ تركيب بطاقة العنوان"});
     if(el>=TITLE_CARD_SEC||exportCancel){res();return}
     ctx.fillStyle="#080b14";ctx.fillRect(0,0,W,H);
     if(first.imgs[0])drawCover(ctx,first.imgs[0],W,H,1+.03*easeInOut(el/TITLE_CARD_SEC));
@@ -5761,7 +5874,10 @@ async function exportVideo(vertical){if(!current||exporting)return;const p=curre
    asset.src=scheduleVoice(actx,chain,asset.buf,at,dur,ai===0,
     ai===sceneIdx.length-1,sources);
    scheduleSceneAudio(chain,p.scenes[asset.i],asset.i,p.scenes.length,at,dur,asset.buf,sources,customMusicBuf,at-t0);
-   spans.push({asset,start:at-t0,dur,speech:sr});totalEnd=at-t0+dur};
+   spans.push({asset,start:at-t0,dur,speech:sr});totalEnd=at-t0+dur;
+   let remainEst=0;for(let k=ai+1;k<sceneIdx.length;k++)remainEst+=estSceneSec(p.scenes[sceneIdx[k]]);
+   const knownTotal=TITLE_CARD_SEC+totalEnd+remainEst;
+   updateDlCounter({totalSec:knownTotal,estBytes:rate.total*knownTotal/8})};
   schedule(first,t0,0);
   const loader=(async()=>{for(let ai=1;ai<sceneIdx.length;ai++){
      while(!exportCancel&&actx.currentTime<t0+spans[ai-1].start)await sleep(200);
@@ -5785,31 +5901,46 @@ async function exportVideo(vertical){if(!current||exporting)return;const p=curre
      drawScene(sp.asset,spans[si+1]?spans[si+1].asset:null,
       Math.min(1,Math.max(0,(el-sp.start)/sp.dur)),
       speechFrac(el-sp.start,sp.dur,sp.speech));
+     updateDlCounter({elapsedSec:TITLE_CARD_SEC+Math.max(0,el),scene:si+1,
+      phase:"جارٍ تركيب الفيديو"});
      if(sp.asset.i!==lastMsgScene){lastMsgScene=sp.asset.i;
-      setDlMsg("جارٍ تركيب الفيديو… المشهد "+(sp.asset.i+1)+" من "+p.scenes.length+" — لا تغلق الصفحة")}
+      setDlMsg("جارٍ تركيب الفيديو… المشهد "+(si+1)+" من "+sceneIdx.length+
+       " — الحجم حتى الآن "+fmtMB(dlCounter?dlCounter.bytes:0)+" — لا تغلق الصفحة")}
      for(const[idx,a]of[...loaded])if(posOf.get(idx)<si){releaseExportAsset(a);loaded.delete(idx)}}
     requestAnimationFrame(tick)};requestAnimationFrame(tick)});
   await loader.catch(()=>{});
   }
   finished=true;
+ }catch(e){exportError=e;
  }finally{
+  if(dlTimer){clearInterval(dlTimer);dlTimer=null}
   document.removeEventListener("visibilitychange",onVisChange);
   releaseWakeLock();
   if(rec){try{rec.stop()}catch(_){}await recDone}
   for(const a of loaded.values())releaseExportAsset(a);
   loaded.clear();
   for(const src of sources){try{src.stop()}catch(_){}}
-  exporting=false;$("btnCancelDl").disabled=true;$("btnCancelDlPreview").disabled=true;
+  exporting=false;setDlButtonsBusy(false);
   actx.close().catch(()=>{})}
- if(!finished)return;
- if(exportCancel){chunks.length=0;setDlMsg("أُلغي التنزيل.");return}
+ if(exportError){chunks.length=0;
+  stopDlCounter("توقف التنزيل بسبب خطأ أثناء التركيب: "+errText(exportError,"خطأ غير معروف")+
+   " جرّب مرة أخرى، والجاهز من قصتك محفوظ.");return}
+ if(!finished){stopDlCounter("توقف التنزيل قبل اكتمال التركيب. جرّب مرة أخرى.");return}
+ if(exportCancel){chunks.length=0;stopDlCounter("أُلغي التنزيل، ولم يُحفظ ملف ناقص.");return}
  const blob=new Blob(chunks,{type:mime.split(";")[0]||"video/webm"});chunks.length=0;
  const ext=blob.type.includes("mp4")?"mp4":"webm";
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);
- a.download=sanitizeSecrets(p.title).replace(/[\\/:*?"<>|]/g,"")+(vertical?"-9x16":"-16x9")+"."+ext;a.click();
- setTimeout(()=>revokeUrl(a.href),4000);
- setDlMsg("نزل الفيديو ✅ حجمه "+(blob.size/1048576).toFixed(1)+" ميجابايت");
- showToast("نزل الفيديو بنجاح ✅");
+ const fname=sanitizeSecrets(p.title).replace(/[\\/:*?"<>|]/g,"")+(vertical?"-9x16":"-16x9")+"."+ext;
+ if(lastDlUrl)revokeUrl(lastDlUrl);
+ lastDlUrl=URL.createObjectURL(blob);
+ updateDlCounter({done:true,stopped:"",bytes:blob.size,
+  totalSec:TITLE_CARD_SEC+totalEnd,elapsedSec:TITLE_CARD_SEC+totalEnd,scene:sceneIdx.length});
+ dlCounterEls().forEach(e=>{if(e.file){e.file.href=lastDlUrl;e.file.download=fname;
+  e.file.textContent="⬇ نزّل ملف الفيديو الآن ("+fmtMB(blob.size)+")";
+  e.file.classList.remove("hidden")}});
+ const a=document.createElement("a");a.href=lastDlUrl;a.download=fname;a.click();
+ setDlMsg("اكتمل تركيب الفيديو ✅ الحجم الفعلي "+fmtMB(blob.size)+
+  ". بدأ التنزيل، وإن لم ينزل اضغط زر «نزّل ملف الفيديو الآن» في العداد.");
+ showToast("اكتمل الفيديو ✅ "+fmtMB(blob.size));
  p.lastExport={at:Date.now(),size:blob.size,type:blob.type,vertical:!!vertical,
   durationSec:Math.round((totalEnd+TITLE_CARD_SEC)*10)/10,scenes:sceneIdx.length};
  try{await putProject(p);

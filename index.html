@@ -642,7 +642,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="2026-12-27 — فحص محلي صارم للقصة وAgnes أخيراً في التدقيق والتحرير";
+const APP_VERSION="2026-12-27 — إصلاح Groq وOpenRouter في الكتابة وفحص المفاتيح";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -655,7 +655,7 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
 const BUILD_COMMIT="9f82b1aca79683c3874a416f8698535f439becb5";
-const BUILD_DATE="2026-12-27T15:01:09Z";
+const BUILD_DATE="2026-12-27T15:07:03Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 function refFromPath(path){const p=String(path||"").split("/").filter(Boolean);return p.length>=3?p[2]:""}
@@ -940,7 +940,7 @@ function sleepWriting(ms,session){return new Promise((resolve,reject)=>{
 /* ---------- errors ---------- */
 function apiError(status,what,detail){
  const d=sanitizeSecrets(detail||"");
- const suffix=d?" تفاصيل الخدمة: "+d:"";
+ const suffix=""; /* raw provider detail stays internal; user sees Arabic only */
  if(status===429||status===402)return{kind:"quota",status:status,detail:d,msg:"انتهت حصة "+what+" المجانية أو وصل حد المعدل (رمز "+status+")."+suffix};
  if(status===401||status===403||/api[_ -]?key|invalid key|unauthorized|authentication|permission denied/i.test(d))
   return{kind:"key",status:status,detail:d,msg:"مفتاح "+what+" مرفوض أو غير صالح (رمز "+status+"). تأكد أنك لصقت مفتاح "+what+" الصحيح في الإعدادات."+suffix};
@@ -954,13 +954,14 @@ function writeFailureReason(e){
  const detail=e.detail?sanitizeSecrets(e.detail):"";
  const msg=e.msg?sanitizeSecrets(e.msg):"";
  if(e.kind==="missing")return"المفتاح غير موجود / غير مدخل في الإعدادات";
- if(e.kind==="busy")return"مزدحم مؤقتاً"+(e.status?" (رمز "+e.status+")":"")+(detail?" — "+detail:"");
- if(e.kind==="quota")return"الحصة منتهية أو حد المعدل"+(e.status?" (رمز "+e.status+")":"")+(detail?" — "+detail:"");
- if(e.kind==="key")return"المفتاح مرفوض"+(e.status?" (رمز "+e.status+")":"")+(detail?" — "+detail:"");
+ if(e.kind==="busy")return"مزدحم مؤقتاً، حاول بعد قليل"+(e.status?" (رمز "+e.status+")":"");
+ if(e.kind==="quota")return"الحصة منتهية أو وصل حد المعدل"+(e.status?" (رمز "+e.status+")":"");
+ if(e.kind==="key")return"المفتاح مرفوض أو غير صالح"+(e.status?" (رمز "+e.status+")":"");
  if(e.kind==="timeout")return"مهلة: تأخر الرد"+(msg?" — "+msg:"");
  if(e.kind==="network")return"مشكلة شبكة / انقطع الاتصال";
  if(e.kind==="invalid")return"رد غير صالح من الخدمة"+(msg?" — "+msg:"");
- if(e.kind==="request")return"الطلب أو النموذج مرفوض"+(e.status?" (رمز "+e.status+")":"")+(detail?" — "+detail:"");
+ if(e.kind==="request")return(/json_validate_failed|failed to validate json/i.test(detail)?
+   "رفض النموذج إلزام صيغة JSON (رمز 400)":"الطلب أو النموذج مرفوض"+(e.status?" (رمز "+e.status+")":""));
  return msg||("خطأ غير متوقع"+(e.status?" (رمز "+e.status+")":""))}
 function formatWriteFailures(failures){
  const order=["Gemini","Groq","OpenRouter","Agnes"];
@@ -4425,33 +4426,93 @@ async function geminiText(prompt,temperature,session){const list=keys.geminiList
 var GEMINI_RETRY_DELAYS=[5000];
 var GROQ_RATE_WAIT=10000;
 const exhaustedGroqKeys=new Set();
+/* Groq json_object mode 400s with json_validate_failed when the model
+   (gpt-oss) does not emit valid JSON, and it also requires the word JSON
+   in the messages. Every Groq prompt therefore says JSON explicitly, and
+   a json_validate_failed is retried once on the same key WITHOUT
+   response_format; parseJsonLoose then extracts the JSON object from the
+   free text. The key check sends a tiny plain prompt with no JSON forcing. */
+function ensureJsonWord(prompt){const t=String(prompt||"");
+ return /JSON/i.test(t)?t:"المطلوب: أعد النتيجة بصيغة JSON فقط بدون أي شرح.\n"+t}
+function isJsonValidateFailure(out){return out&&out.status===400&&
+ /json_validate_failed|failed to validate json/i.test(out.detail||"")}
+function chatMessageText(data){const m=(((data||{}).choices||[])[0]||{}).message||{};
+ let c=m.content||"";
+ if(Array.isArray(c))c=c.map(x=>typeof x==="string"?x:(x&&x.text)||"").join("");
+ if(!String(c).trim())c=m.reasoning||m.reasoning_content||"";
+ return String(c||"")}
+async function groqRequest(key,prompt,temperature,session,forceJson,manual,maxTokens){
+ const plain=!forceJson&&manual; /* key-check ping: no JSON wording at all */
+ const body={model:"openai/gpt-oss-120b",temperature:temperature,
+  max_completion_tokens:maxTokens||6000,messages:plain?
+   [{role:"user",content:prompt}]:
+   [{role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},
+    {role:"user",content:ensureJsonWord(prompt)}]};
+ if(forceJson)body.response_format={type:"json_object"};
+ return fetchWriting("https://api.groq.com/openai/v1/chat/completions",
+  {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+   body:JSON.stringify(body)},WRITE_TIMEOUTS.groq,"Groq",session,manual)}
 async function groqText(prompt,temperature,session){const list=keys.groqList;let lastErr=null;
  for(let k=0;k<list.length;k++){if(exhaustedGroqKeys.has(k))continue;
-  const out=await fetchWriting("https://api.groq.com/openai/v1/chat/completions",
-   {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+list[k]},
-    body:JSON.stringify({model:"openai/gpt-oss-120b",temperature:temperature,max_completion_tokens:6000,
-     response_format:{type:"json_object"},messages:[
-      {role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},
-      {role:"user",content:prompt}]})},
-   WRITE_TIMEOUTS.groq,"Groq",session);
-  if(out.ok){const d=out.data||{};
-   const txt=(((d.choices||[])[0]||{}).message||{}).content||"";
-   if(!txt)throw{kind:"invalid",msg:"لم يرجع نص من Groq (رد فارغ)."};return txt}
+  let out=await groqRequest(list[k],prompt,temperature,session,true,false);
+  if(isJsonValidateFailure(out))
+   out=await groqRequest(list[k],prompt+"\nتنبيه: أعد JSON صالحاً فقط، يبدأ بـ { وينتهي بـ }، بلا أي نص قبله أو بعده.",
+    temperature,session,false,false);
+  if(out.ok){const txt=chatMessageText(out.data);
+   if(!txt)throw{kind:"invalid",msg:"رجع رد فارغ من Groq."};return txt}
   lastErr=apiError(out.status,"Groq",out.detail);
   if(lastErr.kind!=="quota")throw lastErr;exhaustedGroqKeys.add(k)}
  throw lastErr||apiError(429,"Groq")}
 const exhaustedOpenrouterKeys=new Set();
+/* OpenRouter free router can land on a reasoning model that spends a small
+   max_tokens budget thinking and returns empty content. Writing therefore
+   allows 12000 tokens, the check 1024, content OR reasoning is read, and
+   an empty reply retries once on a specific currently-listed free model
+   (fetched from the public models list, no extra key). Paid models are
+   never sent: only openrouter/free or an id ending in :free passes. */
+function assertFreeOpenRouterModel(model){
+ if(model!=="openrouter/free"&&!/:free$/.test(String(model||"")))
+  throw{kind:"request",msg:"أوقف الموقع الطلب: النموذج ليس مجانياً."};
+ return model}
+let openrouterFreeModelCache=null;
+async function pickOpenRouterFreeModel(session,manual){
+ if(openrouterFreeModelCache)return openrouterFreeModelCache;
+ try{const out=await fetchWriting("https://openrouter.ai/api/v1/models",
+   {method:"GET"},15000,"OpenRouter",session,manual);
+  const models=((out.data||{}).data||[]).filter(m=>m&&/:free$/.test(m.id||"")&&
+   (!m.pricing||(Number(m.pricing.prompt||0)===0&&Number(m.pricing.completion||0)===0)));
+  const pref=["deepseek","qwen","llama","gemma","mistral","glm"];
+  for(const word of pref){const hit=models.find(m=>m.id.toLowerCase().includes(word));
+   if(hit){openrouterFreeModelCache=assertFreeOpenRouterModel(hit.id);return openrouterFreeModelCache}}
+  if(models.length){openrouterFreeModelCache=assertFreeOpenRouterModel(models[0].id);
+   return openrouterFreeModelCache}}catch(e){if(e&&e.kind==="cancelled")throw e}
+ return null}
+async function openrouterRequest(key,model,prompt,temperature,session,manual,maxTokens){
+ assertFreeOpenRouterModel(model);
+ return fetchWriting("https://openrouter.ai/api/v1/chat/completions",
+  {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+   body:JSON.stringify({model:model,temperature:temperature,max_tokens:maxTokens||12000,messages:manual?
+    [{role:"user",content:prompt}]:
+    [{role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},
+     {role:"user",content:ensureJsonWord(prompt)}]})},
+  WRITE_TIMEOUTS.openrouter,"OpenRouter",session,manual)}
+async function openrouterCall(key,prompt,temperature,session,manual,maxTokens){
+ let out=await openrouterRequest(key,"openrouter/free",prompt,temperature,session,manual,maxTokens);
+ if(out.ok&&!chatMessageText(out.data).trim()){
+  const fallback=await pickOpenRouterFreeModel(session,manual);
+  if(fallback&&fallback!=="openrouter/free")
+   out=await openrouterRequest(key,fallback,prompt,temperature,session,manual,maxTokens)}
+ return out}
+function emptyReplyReason(engine,data){
+ const ch=((data||{}).choices||[])[0]||{};
+ const why=ch.finish_reason==="length"?"انتهت مساحة الرد قبل كتابة النص":
+  ch.finish_reason?"توقف الرد قبل اكتماله":"رجع الرد فارغاً";
+ return{kind:"invalid",msg:why+" من "+engine+"، جرّب بعد قليل أو أكمل بالاحتياط التالي."}}
 async function openrouterText(prompt,temperature,session){const list=keys.openrouterList;let lastErr=null;
  for(let k=0;k<list.length;k++){if(exhaustedOpenrouterKeys.has(k))continue;
-  const out=await fetchWriting("https://openrouter.ai/api/v1/chat/completions",
-   {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+list[k]},
-    body:JSON.stringify({model:"openrouter/free",temperature:temperature,max_tokens:6000,messages:[
-      {role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},
-      {role:"user",content:prompt}]})},
-   WRITE_TIMEOUTS.openrouter,"OpenRouter",session);
-  if(out.ok){const d=out.data||{};
-   const txt=(((d.choices||[])[0]||{}).message||{}).content||"";
-   if(!txt)throw{kind:"invalid",msg:"لم يرجع نص من OpenRouter (رد فارغ)."};return txt}
+  const out=await openrouterCall(list[k],prompt,temperature,session,false,12000);
+  if(out.ok){const txt=chatMessageText(out.data);
+   if(!txt.trim())throw emptyReplyReason("OpenRouter",out.data);return txt}
   lastErr=apiError(out.status,"OpenRouter",out.detail);
   if(lastErr.kind!=="quota")throw lastErr;exhaustedOpenrouterKeys.add(k)}
  throw lastErr||apiError(429,"OpenRouter")}
@@ -4571,18 +4632,14 @@ async function checkOneWriteEngine(engine){
    const txt=((((out.data||{}).candidates||[])[0]||{}).content||{}).parts?.map(x=>x.text||"").join("")||"";
    if(!txt)throw{kind:"invalid",msg:"رد فارغ"}}
   else if(engine==="Groq"||engine==="OpenRouter"){
-   const isGroq=engine==="Groq";
-   const out=await fetchWriting(isGroq?"https://api.groq.com/openai/v1/chat/completions":"https://openrouter.ai/api/v1/chat/completions",
-    {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
-     body:JSON.stringify(isGroq?
-      {model:"openai/gpt-oss-120b",temperature:0,max_completion_tokens:16,response_format:{type:"json_object"},
-       messages:[{role:"user",content:'أعد JSON فقط: {"ok":true}'}]}:
-      {model:"openrouter/free",temperature:0,max_tokens:16,
-       messages:[{role:"user",content:'أعد JSON فقط: {"ok":true}'}]})},
-    15000,engine,null,true);
+   /* tiny plain ping: no response_format/JSON forcing (that alone caused
+      Groq 400 json_validate_failed) and enough tokens for reasoning
+      models, which returned empty content at 16 tokens */
+   const out=engine==="Groq"?
+    await groqRequest(key,"قل كلمة واحدة: جاهز",0,null,false,true,256):
+    await openrouterCall(key,"قل كلمة واحدة: جاهز",0,null,true,1024);
    if(!out.ok)throw apiError(out.status,engine,out.detail);
-   const txt=((((out.data||{}).choices||[])[0]||{}).message||{}).content||"";
-   if(!txt)throw{kind:"invalid",msg:"رد فارغ"}}
+   if(!chatMessageText(out.data).trim())throw emptyReplyReason(engine,out.data)}
   else{
    const out=await fetchWriting("https://apihub.agnes-ai.com/v1/chat/completions",
     {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},

@@ -34,6 +34,7 @@ label{font-weight:700}.note{color:#c9c4b4;font-size:14px;white-space:pre-wrap}.o
 .mixrow{display:flex;align-items:center;gap:8px;margin:8px 0}.mixrow label{flex:0 0 118px}.mixrow input[type=range]{flex:1;width:auto;margin:0;padding:0}.mixrow .pct{flex:0 0 44px;text-align:center;color:#c9c4b4}
 .checkrow{border-top:1px solid #2d3354;padding:10px 0}.checkrow .nums{color:#c9c4b4;font-size:14px}
 .checkrow ul{margin:4px 0;padding-inline-start:22px}
+.refgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.refitem{background:#0d1020;border:1px solid #3a4066;border-radius:14px;padding:10px;text-align:center}.refitem img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}.refitem .refph{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#c9c4b4;border:1px dashed #3a4066;border-radius:10px;padding:8px}
 a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direction:ltr;display:inline-block}
 </style>
 </head>
@@ -121,12 +122,25 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
   <div id="reviewReport"></div>
   <p class="note">هذا التقرير لك وحدك: لا يدخل في نص الراوي ولا في نسخ القصة ولا في تنزيلها.</p>
  </div>
+ <div class="card" id="visualRefsCard">
+  <h3>🖼️ المراجع البصرية الثابتة</h3>
+  <p class="note">صورة مرجعية ثابتة لكل شخصية رئيسية (وجهها وعمرها وملابسها وحجابها بلونه الثابت) وللبيت وغرفه، تُولّد مرة واحدة فقط عند بدء إنتاج قصة جديدة وتُرسل مع كل لقطة حتى يبقى نفس الوجه ونفس البيت. الجاهز منها لا يُعاد أبداً. إذا تعذّر مرجع بسبب الحصة أو الازدحام يكمل الإنتاج بالوصف النصي الثابت ويُستكمل المرجع الناقص عند الاستئناف. القصص القديمة الجاهزة لا تُنشأ لها مراجع تلقائياً؛ أنشئها بالزر إن حبيت، وإعادة أي مرجع لا تعيد توليد اللقطات الجاهزة.</p>
+  <div id="visualRefs"></div>
+  <p class="note" id="visualRefsMsg"></p>
+ </div>
  <div class="card">
   <div id="prodStatus">…</div><div class="progress"><div id="prodBar"></div></div>
   <button class="bigbtn" id="btnProduce">🎬 أنتج الفيديو كاملاً</button>
   <button class="btn danger hidden" id="btnCancelProduce" style="width:100%;font-size:18px;padding:15px">⏹ إلغاء الإنتاج (الجاهز يبقى محفوظاً)</button>
   <button class="btn alt" id="btnAnotherIdea">🔄 فكرة أخرى (قصة جديدة، لا تحذف هذه)</button>
-  <p class="note">يولّد الناقص فقط: الصور واللقطات وصوت الراوي. الجاهز لا يُعاد أبداً. كل طلب له مهلة صلبة حتى لا يعلّق الإنتاج، وعند الازدحام المؤقت يعيد المحاولة تلقائياً بتأخير متصاعد، وتقدر تلغي بأي وقت ويبقى الجاهز محفوظاً لتكمل لاحقاً من الناقص فقط. إذا انتهت الحصة اليومية ينتظر، ويكمل عند فتح الموقع لاحقاً من أول قطعة ناقصة.</p>
+  <p class="note">يولّد الناقص فقط: المراجع البصرية الثابتة أولاً (مرة واحدة)، ثم الصور واللقطات وصوت الراوي. الجاهز لا يُعاد أبداً. كل طلب له مهلة صلبة حتى لا يعلّق الإنتاج، وعند الازدحام المؤقت يعيد المحاولة تلقائياً بتأخير متصاعد، وتقدر تلغي بأي وقت ويبقى الجاهز محفوظاً لتكمل لاحقاً من الناقص فقط. إذا انتهت الحصة اليومية ينتظر، ويكمل عند فتح الموقع لاحقاً من أول قطعة ناقصة. وبعد اكتمال الملفات تعمل بوابة الجودة 🚦 تلقائياً، ولا يُعلن الاكتمال إلا بعد اجتيازها أو تجاوزك الصريح.</p>
+ </div>
+ <div class="card" id="qualityGateCard">
+  <h3>🚦 بوابة الجودة</h3>
+  <p class="note">قبل إعلان اكتمال أي حلقة يفحص الموقع محلياً داخل جوالك، بلا حرق حصة: القصة وتدقيقها، ترابط المشاهد، توافق الصور، ثبات الشخصيات والمراجع، صوت الراوي، الموسيقى والمؤثرات، المزامنة والترجمة، وإمكان تصدير الملف النهائي. كل عنصر: سليم ✅ أو تحذير ⚠️ أو مشكلة ❌، ولكل عنصر فاشل أو محذّر زر إصلاح يصلحه وحده فقط دون إعادة بقية المشروع. لا يُعلن الاكتمال ولا يصلك تنبيه جاهزية نهائي إلا بعد اجتياز البوابة بلا مشاكل، أو بتجاوز صريح منك يُسجَّل مع القصة. التحذيرات وحدها لا تمنع الاكتمال لكنها تظهر. القصص القديمة تُفحص يدوياً بالزر فقط، ولا يُعاد أي شيء فيها تلقائياً.</p>
+  <div class="row"><button class="btn" id="btnQualityCheck" style="flex:1;font-size:18px;padding:15px">🚦 افحص الجودة الآن</button></div>
+  <p class="note" id="qualityGateMsg"></p>
+  <div id="qualityGateReport"></div>
  </div>
  <div class="card">
   <h3>المشاهدة</h3>
@@ -220,14 +234,25 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
   <div class="row"><button class="btn" id="saveOpenrouter">➕ إضافة المفتاح</button><span id="openrouterState"></span></div>
  </div>
  <div class="card">
+  <h3>🖼️ تقييم توافق الصور مع المشهد</h3>
+  <p class="note">بعد توليد كل لقطة جديدة يقيّمها Gemini بنفس مفتاحك الحالي (نموذج الرؤية نفسه المستخدم لكتابة القصص) ويقارنها بعبارة اللقطة والشخصيات والبيت والعنصر المطلوب والحجاب وعدم النظر للكاميرا، ويعطيها درجة من 100 وسبباً عربياً قصيراً يظهران في بطاقة المشهد. اللقطة تحت 70 تُعاد وحدها فقط ببرومبت مصحح، بحد أقصى محاولتين إضافيتين، والناجحة لا تُمس. إذا تعذّر التقييم (حصة أو ازدحام أو مهلة) تُعلَّم اللقطة «غير مقيّمة» ويكمل الإنتاج، وتقدر تقيّمها يدوياً لاحقاً من بطاقة المشهد. الصور القديمة الجاهزة لا تُقيَّم ولا تُعاد تلقائياً؛ تقييمها بزر «قيّم صور هذا المشهد» فقط. التقييم يستهلك طلبات من حصة Gemini المجانية نفسها المستخدمة في كتابة القصص، لذلك له سقف طلبات في كل إنتاج وفي اليوم، وإذا انتهت الحصة تُعلَّم بقية اللقطات «غير مقيّمة» بدل إيقاف الإنتاج.</p>
+  <label><input type="checkbox" id="imageCheckAuto" style="width:auto" checked> تقييم كل لقطة جديدة تلقائياً بعد توليدها</label>
+  <p class="note" id="imageCheckState"></p>
+ </div>
+ <div class="card">
   <h3>🔍 فحص محركات الكتابة</h3>
   <p class="note">يفحص Gemini وGroq وOpenRouter وAgnes بطلب صغير جداً لكل مفتاح حتى ينجح واحد، ويبين هل المفتاح موجود والمحرك يعمل أو مزدحم أو حصته منتهية أو مفتاحه مرفوض، بدون إظهار أي مفتاح وبدون كتابة قصة.</p>
   <button class="btn" id="btnCheckWriteKeys">🔍 افحص مفاتيح الكتابة</button>
   <p class="note" id="writeKeysCheckMsg"></p>
  </div>
  <div class="card">
+  <h3>🛡️ حماية: سقف الطلبات وعدم تسرب المفاتيح</h3>
+  <p class="note">عدّاد واحد يجمع كل طلبات المحركات (كتابة وصور ومراجع وتقييم وصوت وتنبيهات) في كل إنتاج وفي كل يوم، حتى لا تنفجر الطلبات أو تتكرر وتحرق حصصك المجانية. قصة عادية من 12 مشهداً تحتاج نحو 95 طلباً (كتابة 5، مراجع 5، صور 36، تقييم 36، صوت 12، تنبيه 1)، والسقوف أعلى من ذلك بمسافة حتى لا تخنق إنتاجاً عادياً كاملاً. عند بلوغ أي سقف يتوقف العمل بأمان، وكل الجاهز يبقى محفوظاً ولا يُعاد، وتكمل من الناقص فقط. التقييم أو الإصلاح اليدوي الواحد باختيارك الصريح لا يُمنع بالسقوف العادية، ولا يوقفه إلا سقف صلب أعلى في اليوم يمنع الانفجار فعلاً. مفاتيحك تبقى على جهازك فقط: لا تدخل النسخة الاحتياطية ولا حزمة النشر ولا رسائل الأخطاء ولا التنبيهات، وأي مفتاح يظهر داخل رسالة خطأ من خدمة يُخفى تلقائياً قبل عرضه أو حفظه.</p>
+  <p class="note" id="reqCountState"></p>
+ </div>
+ <div class="card">
   <h3>🔔 تنبيهات جاهزية الحلقة</h3>
-  <p class="note">ينبّهك الموقع فور اكتمال إنتاج حلقة 100%، وعند توقف الإنتاج بانتظار تجدد الحصة. كل إعدادات التنبيه تُحفظ على جهازك فقط.</p>
+  <p class="note">ينبّهك الموقع عند اكتمال حلقة واجتيازها بوابة الجودة (أو تجاوزك الصريح لها)، وعند توقف الإنتاج بانتظار تجدد الحصة. كل إعدادات التنبيه تُحفظ على جهازك فقط.</p>
   <label><input type="checkbox" id="notifyMaster" style="width:auto"> تشغيل التنبيهات (مفتاح عام)</label>
   <h4>تنبيه المتصفح (مجاني)</h4>
   <p class="note">يظهر تنبيه على جهازك والموقع مفتوح أو في الخلفية. لا يُطلب الإذن إلا عندما تضغط الزر.</p>
@@ -265,7 +290,7 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
   <h3>💾 النسخة الاحتياطية والمزامنة لحسابك</h3>
   <p class="note">قصصك محفوظة داخل هذا المتصفح على هذا الرابط بالذات؛ رابط أو متصفح مختلف يظهر بيانات مختلفة. رابطك الرسمي الوحيد:</p>
   <div class="copybox" style="direction:ltr;text-align:left">https://raw.githack.com/hassanalasaba7-bit/story-studio/main/index.html</div>
-  <p class="note">ملف النسخة الاحتياطية فيه قصصك وصورك وأصواتك (بدون مفاتيح Agnes وGemini وGroq وOpenRouter وبدون مفتاح GitHub). نزّله واحفظه عندك، أو ارفعه لحسابك أنت في GitHub واسترجعه في أي متصفح.</p>
+  <p class="note">ملف النسخة الاحتياطية فيه قصصك وصورك وأصواتك (بدون مفاتيح Agnes وGemini وGroq وOpenRouter وبدون مفتاح GitHub وبدون رمز تيليجرام). النسخ الجديدة تحمل بصمة تحقق SHA-256 تُفحص مع بنية الملف كاملة قبل الاسترجاع، والنسخة المعدّلة أو التالفة تُرفض برسالة واضحة دون مساس بقصصك الحالية؛ والنسخ القديمة بلا بصمة تُفحص بنيتها بصرامة وتحتاج موافقتك الصريحة بعد تحذير. نزّل النسخة واحفظها عندك، أو ارفعها لحسابك أنت في GitHub واسترجعها في أي متصفح.</p>
   <div class="row"><button class="btn" id="btnBackup">⬇ تنزيل نسخة احتياطية</button>
   <label class="btn alt" style="cursor:pointer">⬆ استعادة من ملف<input id="restoreFile" type="file" accept="application/json" class="hidden"></label></div>
   <h4>☁ مزامنة مجانية على حسابك في GitHub (اختياري)</h4>
@@ -283,6 +308,16 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
   <div class="row"><button class="btn" id="btnCloudUp">☁ ارفع نسخة لحسابي</button>
   <button class="btn alt" id="btnCloudDown">⬇ استرجع من حسابي</button></div>
   <p class="note" id="backupMsg"></p>
+ </div>
+ <div class="card" id="siteVersionsCard">
+  <h3>🕘 نسخ الموقع (رجوع لنسخة سابقة)</h3>
+  <p class="note" id="siteVersionCurrent"></p>
+  <p class="note">إذا سبّبت نسخة جديدة مشكلة، تقدر ترجع من هنا لنسخة سابقة من ملف الموقع نفسه. الرجوع يبقيك على نفس رابط الموقع (نفس الأصل) فتبقى قصصك ومفاتيحك كما هي. عند الرجوع يُوقف التحديث التلقائي مؤقتاً حتى لا يعيدك للأحدث فوراً؛ وللعودة للأحدث اضغط «عودة لأحدث نسخة» أو افتح رابطك الرسمي وفعّل التحديث التلقائي من جديد. قائمة النسخ تُجلب من مستودعك العام في GitHub بدون أي مفتاح.</p>
+  <label><input type="checkbox" id="autoUpdateOff" style="width:auto"> إيقاف التحديث التلقائي مؤقتاً (أبقى على نسختي الحالية)</label>
+  <div class="row"><button class="btn" id="btnSiteVersions">🕘 اعرض النسخ السابقة</button>
+  <button class="btn alt" id="btnLatestVersion">⬆ عودة لأحدث نسخة</button></div>
+  <p class="note" id="siteVersionsMsg"></p>
+  <div id="siteVersionsList"></div>
  </div>
  <p class="note">قفل مجاني: هذا الموقع يستخدم النماذج المجانية فقط ولا يحتوي أي مسار دفع أو فوترة.</p>
 </section>
@@ -497,9 +532,117 @@ function saveKeyList(name,list){list=cleanKeyList(list);localStorage.setItem(nam
 const keys={get agnesList(){return keyList("agnes")},get geminiList(){return keyList("gemini")},get groqList(){return keyList("groq")},get openrouterList(){return keyList("openrouter")},
  get agnes(){return this.agnesList[0]||""},get gemini(){return this.geminiList[0]||""},get groq(){return this.groqList[0]||""},get openrouter(){return this.openrouterList[0]||""}};
 let lastKeyNote="";const exhaustedKeys=new Set();
-function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
+function keyNote(msg){msg=sanitizeSecrets(msg);lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
+/* ---------- protection (audit item 10): unified request caps + secret scrubbing ----------
+   One counter for every external engine/notify request (writing, images,
+   fixed references, image evaluation, TTS audio, notifications), capped
+   per run and per day, so a loop or repeated taps can never explode
+   requests or burn the free quotas. Numbers, from a normal story:
+   12 scenes = writing 5 stages + refs <=5 + images 36 + evaluation 36 +
+   audio 12 + notify <=2 = ~96 requests; 15 scenes = ~117, and ~150 with
+   moderate corrected regenerations. Caps sit well above that: production
+   run 300, writing run 80 (5 stages x 4 engines x key switching/retries),
+   automatic day soft cap 700 (~4-7 full stories), hard day cap 1000,
+   manual action 200. A single manual evaluation/repair Hassan explicitly
+   chose bypasses the soft caps and is stopped only by the hard day cap
+   (and its own per-action cap), which is what actually prevents an
+   explosion. Hitting any cap throws BEFORE any network traffic; ready
+   work is untouched, the caller stops safely with a clear Arabic message
+   and resumes later from the missing pieces only. GitHub backup sync,
+   the update check and the site-version list are counted for visibility
+   but never blocked (they are manual or once-per-session, and backup /
+   rollback must never be held hostage); they still add to the day total.
+   Secret scrubbing: sanitizeSecrets is the one function applied to every
+   error message, log line, report, notification, publish bundle, story
+   text export and backup payload that is shown, saved or sent. It removes
+   the exact secret values stored on this device (all engine keys, the
+   GitHub token, the Telegram bot token/chat and the webhook URL) and any
+   key-shaped string or Authorization header a service might echo back.
+   Keys themselves are only ever sent in the auth header of their own
+   engine (or the Telegram bot URL to api.telegram.org), never in a body,
+   a backup, a bundle or a message. */
+var REQ_CAPS={perProduction:300,perWriting:80,perManualAction:200,perDaySoft:700,perDayHard:1000};
+const REQ_CAT_LABELS={writing:"كتابة",image:"صور",ref:"مراجع",eval:"تقييم صور",audio:"صوت",notify:"تنبيهات",github:"GitHub",update:"فحص تحديث/نسخ"};
+function reqDayKey(){const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function reqCounts(){try{const o=JSON.parse(localStorage.getItem("reqCountV1")||"null");
+  if(o&&o.date===reqDayKey()&&typeof o.total==="number")
+   return{date:o.date,total:o.total,auto:o.auto||0,manual:o.manual||0,
+    byCat:(o.byCat&&typeof o.byCat==="object")?o.byCat:{}}}catch(_){}
+ return{date:reqDayKey(),total:0,auto:0,manual:0,byCat:{}}}
+function capError(scope,msg){return{kind:scope==="hard"?"cap-hard":"cap",capScope:scope,msg:msg,message:msg}}
+function isCapError(e){return!!e&&(e.kind==="cap"||e.kind==="cap-hard")}
+function reserveRequest(cat,session,manual){
+ const isManual=!!(manual||(session&&session.manual));
+ const counts=reqCounts();
+ const exempt=(cat==="github"||cat==="update");
+ if(!exempt){
+  if(counts.total>=REQ_CAPS.perDayHard)
+   throw capError("hard","بلغت طلبات اليوم السقف الصلب ("+REQ_CAPS.perDayHard+" طلباً في اليوم عبر كل المحركات) حتى لا تنفجر الطلبات أو تحترق الحصص. توقفت بأمان، وكل الجاهز محفوظ ولا يُعاد. أكمل غداً من الناقص فقط.");
+  if(isManual){
+   if(session&&(session.reqCount||0)>=REQ_CAPS.perManualAction)
+    throw capError("manual-action","بلغ هذا الإجراء اليدوي سقفه ("+REQ_CAPS.perManualAction+" طلباً في الإجراء الواحد) فتوقف بأمان حتى لا تتكرر الطلبات. كل الجاهز محفوظ ولا يُعاد؛ اضغط الزر من جديد إن أردت إكمال الباقي باختيارك من الناقص فقط.");
+  }else{
+   const isWriting=!!(session&&session.scope==="writing");
+   const runCap=isWriting?REQ_CAPS.perWriting:REQ_CAPS.perProduction;
+   if(session&&(session.reqCount||0)>=runCap)
+    throw capError("run","بلغت "+(isWriting?"الكتابة":"عملية الإنتاج")+" سقف الطلبات ("+runCap+" طلباً في المرة الواحدة عبر كل المحركات) فتوقفت بأمان حتى لا تنفجر الطلبات. كل الجاهز محفوظ ولا يُعاد؛ اضغط من جديد ويكمل من الناقص فقط.");
+   if(counts.auto>=REQ_CAPS.perDaySoft)
+    throw capError("day","بلغت طلبات اليوم التلقائية سقفها ("+REQ_CAPS.perDaySoft+" طلباً اليوم عبر كل المحركات) فتوقف العمل التلقائي بأمان حتى لا تحترق الحصص. كل الجاهز محفوظ ولا يُعاد، وأكمل غداً من الناقص فقط. التقييم أو الإصلاح اليدوي الواحد باختيارك ما زال يعمل حتى السقف الصلب "+REQ_CAPS.perDayHard+".");
+  }}
+ counts.total++;if(isManual)counts.manual++;else counts.auto++;
+ counts.byCat[cat]=(counts.byCat[cat]||0)+1;
+ try{localStorage.setItem("reqCountV1",JSON.stringify(counts))}catch(_){}
+ if(session)session.reqCount=(session.reqCount||0)+1;
+ renderReqCounter();
+ return counts}
+function renderReqCounter(){try{const el=$("reqCountState");if(!el)return;
+  const c=reqCounts();
+  const parts=Object.keys(REQ_CAT_LABELS).filter(k=>c.byCat[k])
+   .map(k=>REQ_CAT_LABELS[k]+" "+c.byCat[k]);
+  el.textContent="طلبات اليوم ("+c.date+"): "+c.total+" طلباً (تلقائي "+c.auto+
+   " من سقف "+REQ_CAPS.perDaySoft+"، ويدوي باختيارك "+c.manual+")، والسقف الصلب "+
+   REQ_CAPS.perDayHard+" في اليوم."+(parts.length?" التفصيل: "+parts.join("، ")+".":"")+
+   " سقف الإنتاج الواحد "+REQ_CAPS.perProduction+" طلباً، وسقف الكتابة الواحدة "+
+   REQ_CAPS.perWriting+"، وسقف الإجراء اليدوي الواحد "+REQ_CAPS.perManualAction+
+   ". عند بلوغ أي سقف التوقف آمن والجاهز لا يُعاد، ويُستأنف من الناقص فقط."}catch(_){}}
+function knownSecretValues(){const out=[];
+ try{for(const n of["agnes","gemini","groq","openrouter"])
+  for(const v of keyList(n))out.push(v)}catch(_){}
+ try{const g=localStorage.getItem("ghToken");if(g)out.push(g)}catch(_){}
+ try{const n=JSON.parse(localStorage.getItem("notifySettings")||"{}");
+  if(n.tgToken)out.push(n.tgToken);
+  if(n.waWebhook)out.push(n.waWebhook);
+  if(n.tgChat&&String(n.tgChat).length>=6)out.push(String(n.tgChat))}catch(_){}
+ return out.filter(v=>typeof v==="string"&&v.trim().length>=6)}
+function sanitizeSecrets(x,max){let s=String(x??"");
+ for(const v of knownSecretValues()){const t=v.trim();
+  if(t&&s.includes(t))s=s.split(t).join("[مفتاح مخفي]")}
+ s=s.replace(/(authorization\s*[:=]\s*)(?:bearer|basic|token)?\s*[^\s"',;]+/gi,"$1[مفتاح مخفي]")
+  .replace(/\bbearer\s+[A-Za-z0-9._~+\/-]{8,}/gi,"Bearer [مفتاح مخفي]")
+  .replace(/((?:x-goog-api-key|x-api-key|api[_-]?key|access[_-]?token|auth[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|token)\s*[:=]\s*["']?)[^\s"',;&]+/gi,"$1[مفتاح مخفي]")
+  .replace(/([?&](?:key|api[_-]?key|access[_-]?token|auth|token|password|secret)=)[^&\s"']+/gi,"$1[مفتاح مخفي]")
+  .replace(/\bbot\d{6,}:[A-Za-z0-9_-]{20,}/g,"bot[مفتاح مخفي]")
+  .replace(/\bAIza[A-Za-z0-9_-]{10,}/g,"[مفتاح مخفي]")
+  .replace(/\bgsk_[A-Za-z0-9_-]{10,}/g,"[مفتاح مخفي]")
+  .replace(/\bsk-(?:or-|ant-|proj-)?[A-Za-z0-9_-]{10,}/g,"[مفتاح مخفي]")
+  .replace(/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}/g,"[مفتاح مخفي]")
+  .replace(/\bgithub_pat_[A-Za-z0-9_]{20,}/g,"[مفتاح مخفي]")
+  .replace(/\bAKIA[A-Z0-9]{16}\b/g,"[مفتاح مخفي]");
+ if(typeof max==="number"&&max>0)s=s.slice(0,max);
+ return s}
+function errText(e,fallback){
+ return sanitizeSecrets((e&&(e.msg||e.message))||fallback||"حدث خطأ غير متوقع.")}
+const SECRET_FIELD_RE=/^(api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|password|passwd|secret|client[_-]?secret|ghToken|tgToken|waWebhook|notifySettings)$/i;
+function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
+ if(typeof v==="string")return sanitizeSecrets(v);
+ if(Array.isArray(v))return v.map(x=>cleanForExport(x,depth+1));
+ if(v&&typeof v==="object"){const out={};
+  for(const k of Object.keys(v)){if(SECRET_FIELD_RE.test(k))continue;
+   out[k]=cleanForExport(v[k],depth+1)}return out}
+ return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="2026-12-27 — فحص صوت قبل التنزيل ومعاينة استماع بالمزج النهائي";
+const APP_VERSION="2026-12-27 — حماية: سقف طلبات وبصمة نسخ ورجوع لنسخة سابقة";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -512,11 +655,13 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
 const BUILD_COMMIT="d195f4bca2110d0d88f3a44c81657d774c1756d9";
-const BUILD_DATE="2026-12-27T14:22:04Z";
+const BUILD_DATE="2026-12-27T14:48:45Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 function refFromPath(path){const p=String(path||"").split("/").filter(Boolean);return p.length>=3?p[2]:""}
+function autoUpdateOff(){try{return localStorage.getItem("autoUpdateOff")==="1"}catch(_){return false}}
 function updateDecision(o){
+ if(o&&o.autoOff&&!o.force)return{action:"stay",reason:"auto-off"};
  if(!o||!/^[0-9a-f]{40}$/i.test(o.latestSha||""))return{action:"stay",reason:"bad-sha"};
  if(o.host!=="raw.githack.com")return{action:"stay",reason:"other-host"};
  if(o.currentRef===o.latestSha)return{action:"stay",reason:"already-latest"};
@@ -530,6 +675,7 @@ async function checkForUpdate(force){
  try{
   let ctl=null,timer=null;
   try{ctl=new AbortController();timer=setTimeout(()=>ctl.abort(),6000)}catch(_){}
+  reserveRequest("update",null,false);
   const r=await fetch("https://api.github.com/repos/"+UPDATE_REPO+"/commits/main",
    {headers:{Accept:"application/vnd.github+json"},cache:"no-store",signal:ctl?ctl.signal:undefined});
   if(timer)clearTimeout(timer);
@@ -538,7 +684,7 @@ async function checkForUpdate(force){
   const sha=d&&d.sha;
   const date=d&&d.commit&&d.commit.committer&&d.commit.committer.date;
   let last={};try{last=JSON.parse(localStorage.getItem("autoUpdateAttempt")||"{}")}catch(_){}
-  const dec=updateDecision({host:location.hostname,currentRef:refFromPath(location.pathname),
+  const dec=updateDecision({autoOff:autoUpdateOff(),host:location.hostname,currentRef:refFromPath(location.pathname),
    latestSha:sha,latestDate:date,buildCommit:BUILD_COMMIT,buildDate:BUILD_DATE,
    lastAttemptSha:last.sha,lastAttemptAt:last.at,now:Date.now(),force:!!force});
   if(dec.action!=="redirect"){
@@ -583,57 +729,75 @@ async function ensureSeed(i,force){const s=SEED[i],id="seed"+(i+1);projects=awai
  projects=await getAllProjects();return true}
 async function seedIfNeeded(){for(let i=0;i<SEED.length;i++)await ensureSeed(i,false);
  localStorage.setItem("seeded","1");projects=await getAllProjects()}
-async function mediaCounts(p){let img=0,aud=0;const totalImg=p.scenes.length*3;
- for(let i=0;i<p.scenes.length;i++){for(let sh=0;sh<3;sh++)if(await getMedia(p.id+":img:"+i+":"+sh))img++;
-  if(await getMedia(p.id+":aud:"+i))aud++}return{img,totalImg,aud,totalAud:p.scenes.length}}
+async function mediaCounts(p){let img=0,aud=0,checkPass=0,checkFail=0,checkUneval=0,checkPending=0;const totalImg=p.scenes.length*3;
+ for(let i=0;i<p.scenes.length;i++){for(let sh=0;sh<3;sh++){const m=await getMedia(p.id+":img:"+i+":"+sh);
+   if(m){img++;const st=m.imageCheck&&m.imageCheck.status;
+    if(st==="pass")checkPass++;else if(st==="fail"||st==="retry-pending")checkFail++;
+    else if(st==="pending")checkPending++;else checkUneval++}}
+  if(await getMedia(p.id+":aud:"+i))aud++}
+ return{img,totalImg,aud,totalAud:p.scenes.length,checkPass,checkFail,checkUneval,checkPending}}
 async function renderHome(){projects=(await getAllProjects()).sort((a,b)=>a.created-b.created);
  const lines=[];for(const p of projects){const c=await mediaCounts(p);
-  lines.push("«"+esc(p.title)+"»: صور "+c.img+"/"+c.totalImg+"، صوت "+c.aud+"/"+c.totalAud+(p.producing?" — قيد الإنتاج، يكمل من الناقص عند فتح الموقع":"")+(p.waiting?" — "+esc(p.waiting):""))}
+  lines.push("«"+esc(sanitizeSecrets(p.title))+"»: صور "+c.img+"/"+c.totalImg+"، صوت "+c.aud+"/"+c.totalAud+(p.producing?" — قيد الإنتاج، يكمل من الناقص عند فتح الموقع":"")+(p.waiting?" — "+esc(sanitizeSecrets(p.waiting)):""))}
  $("homeStatus").innerHTML="<b>حالة قصصك:</b><br>"+(lines.join("<br>")||"لا قصص بعد")+
   "<br><span class='note'>المفاتيح: Agnes "+(keys.agnesList.length?"✅ "+keys.agnesList.length+" محفوظ":"❌ غير مدخل")+"، Gemini "+(keys.geminiList.length?"✅ "+keys.geminiList.length+" محفوظ":"❌ غير مدخل")+"، Groq احتياط الكتابة "+(keys.groqList.length?"✅ "+keys.groqList.length+" محفوظ":"اختياري، غير مدخل")+"، OpenRouter احتياط إضافي "+(keys.openrouterList.length?"✅ "+keys.openrouterList.length+" محفوظ":"اختياري، غير مدخل")+"</span>"}
 $("btnStories").onclick=async()=>{await renderStories();show("stories")};
 $("btnRestoreEp1").onclick=async()=>{const added=await ensureSeed(0,true);await renderStories();await renderHome();
  $("restoreEp1Msg").textContent=added?"رجعت الحلقة الأولى ✅ افتحها من القائمة فوق.":"الحلقة الأولى موجودة أصلاً في قصصك ✅"};
 $("btnNew").onclick=()=>show("new");
-$("btnSettings").onclick=()=>{renderKeyStates();renderNotifySettings();renderGhSettings();show("settings")};
+$("btnSettings").onclick=()=>{renderKeyStates();renderNotifySettings();renderGhSettings();renderImageCheckSettings();renderReqCounter();renderSiteVersionsCard();show("settings")};
 $("btnWatch").onclick=async()=>{projects=(await getAllProjects()).sort((a,b)=>a.created-b.created);
  if(projects.length)openStory(projects[projects.length-1].id);else show("new")};
 async function renderStories(){projects=(await getAllProjects()).sort((a,b)=>a.created-b.created);
- $("storyList").innerHTML=projects.map(p=>'<div class="card"><h3>'+esc(p.title)+'</h3><p class="sub">'+esc(p.idea)+'</p><p class="note">'+p.scenes.length+' مشهداً</p><button class="btn" onclick="openStory(\''+p.id+'\')">افتح القصة</button></div>').join("")||"<p>لا قصص بعد.</p>"}
+ $("storyList").innerHTML=projects.map(p=>'<div class="card"><h3>'+esc(sanitizeSecrets(p.title))+'</h3><p class="sub">'+esc(sanitizeSecrets(p.idea))+'</p><p class="note">'+p.scenes.length+' مشهداً</p><button class="btn" onclick="openStory(\''+p.id+'\')">افتح القصة</button></div>').join("")||"<p>لا قصص بعد.</p>"}
 /* ---------- story open/render ---------- */
 window.openStory=async id=>{projects=await getAllProjects();current=projects.find(p=>p.id===id);if(!current)return;
- $("storyTitle").textContent=current.title;$("storyIdea").textContent=current.idea;
+ $("storyTitle").textContent=sanitizeSecrets(current.title);$("storyIdea").textContent=sanitizeSecrets(current.idea);
  $("fullStoryView").classList.add("hidden");$("fullStoryView").innerHTML="";$("btnToggleFullStory").textContent="📖 اعرض القصة كاملة";
- renderScenes();renderPublish();renderReviewReport();resetAudioCheck();await renderProd();show("story")};
+ renderScenes();renderPublish();renderReviewReport();resetAudioCheck();renderVisualRefs();renderQualityGate();await renderProd();show("story")};
 async function renderProd(){if(!current)return;const c=await mediaCounts(current);
  const pct=Math.round(100*(c.img+c.aud)/(c.totalImg+c.totalAud||1));
  $("prodBar").style.width=pct+"%";
  $("prodStatus").innerHTML="<b>الجاهزية:</b> صور ولقطات "+c.img+"/"+c.totalImg+"، صوت الراوي "+c.aud+"/"+c.totalAud+" ("+pct+"%)"+
-  (current.waiting?'<br><span class="warn">'+esc(current.waiting)+'</span>':"")+
-  (pct===100?'<br><span class="ok">الفيديو جاهز للمشاهدة والتنزيل ✅</span>':"")+
+  (current.waiting?'<br><span class="warn">'+esc(sanitizeSecrets(current.waiting))+'</span>':"")+
+  (current.visualRefs&&Array.isArray(current.visualRefs.items)?'<br>المراجع البصرية الثابتة: '+current.visualRefs.items.filter(x=>x.status==="ready").length+"/"+current.visualRefs.items.length+" جاهزة"+(current.visualRefs.items.some(x=>x.status!=="ready")?"، والناقص يُستكمل عند الإنتاج القادم أو من بطاقة المراجع":""):"")+
+  (c.img?'<br>تقييم توافق الصور: ✅ ناجحة '+c.checkPass+'، ⛔ غير مطابقة '+c.checkFail+'، ⚠️ غير مقيّمة '+c.checkUneval+(c.checkPending?'، ⏳ بانتظار التقييم '+c.checkPending:""):"")+
+  (pct===100?qualityGateProdLine():"")+
   (lastKeyNote?'<br><span class="note">'+esc(lastKeyNote)+'</span>':"");
  const mins=current.scenes.length*23/60;$("sizeNote").textContent="الحجم التقريبي للفيديو الأفقي: نحو "+Math.max(1,Math.round(714000*current.scenes.length*23/8/1048576))+" ميجابايت (جودة قوية وحجم صغير)."}
 function renderScenes(){$("sceneList").innerHTML=current.scenes.map((s,i)=>
  '<div class="scene"><b>المشهد '+(i+1)+'</b><label>نص الراوي</label><textarea rows="3" id="nar'+i+'">'+esc(s.narration)+'</textarea>'+
  '<label>وصف الصورة</label><textarea rows="2" id="vis'+i+'">'+esc(s.visual)+'</textarea>'+
- '<span class="note" id="sceneState'+i+'"></span><br><button class="btn alt" onclick="regenSceneImages('+i+')">🔄 إعادة توليد صور هذا المشهد فقط</button></div>').join("");
+ '<span class="note" id="sceneState'+i+'"></span><div id="sceneCheck'+i+'"></div><p class="note" id="sceneCheckMsg'+i+'"></p>'+
+ '<div class="row"><button class="btn" onclick="evaluateSceneImages('+i+')">🖼️ قيّم صور هذا المشهد</button>'+
+ '<button class="btn alt" onclick="regenSceneImages('+i+')">🔄 إعادة توليد صور هذا المشهد فقط</button></div></div>').join("");
  current.scenes.forEach(async(s,i)=>{let img=0;for(let sh=0;sh<3;sh++)if(await getMedia(current.id+":img:"+i+":"+sh))img++;
   const aud=await getMedia(current.id+":aud:"+i);const el=$("sceneState"+i);
-  if(el)el.textContent="الصور: "+img+"/3 — الصوت: "+(aud?"جاهز ✅":"غير جاهز")});
+  if(el)el.textContent="الصور: "+img+"/3 — الصوت: "+(aud?"جاهز ✅":"غير جاهز");
+  renderSceneCheck(i)});
  renderListenScenes()}
 window.regenSceneImages=async i=>{if(!current||producing)return;
  if(!confirm("إعادة توليد صور المشهد "+(i+1)+" فقط؟ الصوت وبقية المشاهد لا تُمس."))return;
  for(let sh=0;sh<3;sh++)await delMedia(current.id+":img:"+i+":"+sh);
+ markQualityGateStale(current);
  renderScenes();await renderProd();produce(current)};
-$("btnSaveScenes").onclick=async()=>{current.scenes.forEach((s,i)=>{const newVisual=$("vis"+i).value.trim();
-  if(newVisual!==String(s.visual||"").trim())s.prompt="";s.narration=$("nar"+i).value.trim();s.visual=newVisual;
+$("btnSaveScenes").onclick=async()=>{const changed=[];
+ current.scenes.forEach((s,i)=>{const newVisual=$("vis"+i).value.trim(),newNarration=$("nar"+i).value.trim();
+  if(newVisual!==String(s.visual||"").trim()||newNarration!==String(s.narration||"").trim())changed.push(i);
+  if(newVisual!==String(s.visual||"").trim())s.prompt="";s.narration=newNarration;s.visual=newVisual;
   if(!s.tts||hash(s.tts)!==hash(s.narration))s.tts=s.narration});
- await putProject(current);await renderProd();alert("حُفظت التعديلات. القطع التي تغيّر نصها فقط ستُعاد عند الإنتاج.")};
+ await putProject(current);
+ for(const i of changed)for(let sh=0;sh<3;sh++){const m=await getMedia(current.id+":img:"+i+":"+sh);
+  if(m&&m.imageCheck)await saveImageCheck(current,i,sh,{status:"stale",attempts:m.imageCheck.attempts||0,
+   reason:"تغيّر نص المشهد أو وصفه بعد التقييم، وستُعاد الصورة وتُقيَّم عند الإنتاج",at:Date.now()})}
+ for(const i of changed)renderSceneCheck(i);
+ if(changed.length)markQualityGateStale(current);
+ await renderProd();alert("حُفظت التعديلات. القطع التي تغيّر نصها فقط ستُعاد عند الإنتاج.")};
 $("btnExtend").onclick=async()=>{const base=current.scenes.length;
  for(let k=0;k<3;k++){const n=base+k+1;current.scenes.push({narration:"وفي المشهد "+n+" اقترب السر خطوة جديدة، ولم يعد أحد في البيت ينام كما كان.",
   tts:"وَفِي الْمَشْهَدِ التَّالِي اقْتَرَبَ السِّرُّ خُطْوَةً جَدِيدَةً، وَلَمْ يَعُدْ أَحَدٌ فِي الْبَيْتِ يَنَامُ كَمَا كَانَ.",
   visual:"العائلة مجتمعة ليلاً حول طاولة وعلامة جديدة من السر أمامهم",prompt:"Detailed photorealistic film still inside the same old Arab stone house at night: the family gathered around the same low wooden table, the mother in her fixed-color hijab leaning forward with one hand pressed to her chest, eyes fixed on the new clue lying in the center of the table in sharp foreground focus; the son beside her frozen mid-reach, the daughter in her hijab covering her mouth in shock, both looking at the clue, never at the camera; soft natural lamp light, neutral white balance, true-to-life colors, medium three-quarter shot at eye level, olive sofa and faded red rug behind them, no text, no watermark"})}
- await putProject(current);renderScenes();await renderProd();alert("أُضيف فصل من 3 مشاهد في آخر القصة، عدّل نصوصه ثم اضغط أنتج.")};
+ await putProject(current);markQualityGateStale(current);renderScenes();await renderProd();alert("أُضيف فصل من 3 مشاهد في آخر القصة، عدّل نصوصه ثم اضغط أنتج.")};
 $("btnDeleteStory").onclick=async()=>{if(!confirm("حذف هذه القصة ووسائطها نهائياً؟"))return;
  for(const id of await getAllMediaKeys())if(id.startsWith(current.id+":")){await delMedia(id);await yieldMain()}
  if(String(current.id).startsWith("seed")){const d=deletedSeeds();if(!d.includes(current.id)){d.push(current.id);localStorage.setItem("deletedSeeds",JSON.stringify(d))}}
@@ -648,9 +812,9 @@ function publishPack(p){const base=(p.publish&&p.publish.title)?p.publish:null;
   "\n\n🔔 اشترك وفعّل الجرس لتصلك قصة جديدة، واكتب في التعليقات: هل توقعت النهاية؟"+
   (p.nextTeaser?"\n👀 الحلقة القادمة: "+p.nextTeaser:"")+
   "\nتنبيه: محتوى مُنتج بمساعدة الذكاء الاصطناعي، والشخصيات خيالية.";
- return{title:titles[0],titles,desc,tags:(base?base.tags:"#قصص #غموض #قصة_عائلية #حكايات #قصص_مؤثرة #سر_العائلة"),
+ return cleanForExport({title:titles[0],titles,desc,tags:(base?base.tags:"#قصص #غموض #قصة_عائلية #حكايات #قصص_مؤثرة #سر_العائلة"),
   pinned:"هل توقعت النهاية؟ اكتب توقعك قبل آخر مشهد 👇 وأجمل تعليق نثبّته.",
-  thumbText:p.thumbText||p.title.split(/\s+/).slice(0,4).join(" ")}}
+  thumbText:p.thumbText||p.title.split(/\s+/).slice(0,4).join(" ")})}
 function renderPublish(){const pk=publishPack(current);
  $("publishPack").innerHTML=["العنوان|"+pk.title,"عناوين بديلة للاختبار|"+(pk.titles||[]).join("\n"),"نص المصغرة (3-5 كلمات)|"+(pk.thumbText||""),"الوصف|"+pk.desc,"تعليق مثبّت|"+(pk.pinned||""),"الهاشتاغات|"+pk.tags].map((x,i)=>{
   const[label,val]=x.split(/\|([\s\S]*)/);return "<label>"+label+'</label><div class="copybox" id="pk'+i+'">'+esc(val)+'</div><button class="btn alt" onclick="copyBox(\'pk'+i+'\')">نسخ</button>'}).join("")}
@@ -671,12 +835,12 @@ function storyFullText(){if(!current)return"";
  current.scenes.forEach((sc,i)=>{const ta=$("nar"+i);
   const text=ta?ta.value:(sc.narration||"");
   parts.push("المشهد "+(i+1)+"\n"+text)});
- return parts.join("\n\n")}
+ return sanitizeSecrets(parts.join("\n\n"))}
 function renderFullStory(){if(!current)return;
  const view=$("fullStoryView");
- view.innerHTML="<h3>"+esc(current.title)+"</h3>"+current.scenes.map((sc,i)=>{
+ view.innerHTML="<h3>"+esc(sanitizeSecrets(current.title))+"</h3>"+current.scenes.map((sc,i)=>{
   const ta=$("nar"+i);const text=ta?ta.value:(sc.narration||"");
-  return '<div class="fscene"><b>المشهد '+(i+1)+'</b>'+esc(text)+"</div>"}).join("")}
+  return '<div class="fscene"><b>المشهد '+(i+1)+'</b>'+esc(sanitizeSecrets(text))+"</div>"}).join("")}
 $("btnToggleFullStory").onclick=()=>{if(!current)return;const view=$("fullStoryView");
  if(view.classList.contains("hidden")){renderFullStory();view.classList.remove("hidden");
   $("btnToggleFullStory").textContent="📕 إخفاء القصة";view.scrollIntoView({behavior:"smooth",block:"start"})}
@@ -694,7 +858,7 @@ $("btnCopyStoryText").onclick=async()=>{if(!current)return;
   fb.value=text;fb.classList.remove("hidden");fb.focus();fb.select();
   msg.textContent="المتصفح منع النسخ التلقائي. النص كامل في المربع تحت ومحدد جاهز: اضغط عليه مطولاً واختر «نسخ»."}};
 $("btnDownloadStoryText").onclick=()=>{if(!current)return;
- const name=(current.title||"قصة").replace(/[\\/:*?"<>|]/g,"").trim()||"قصة";
+ const name=sanitizeSecrets(current.title||"قصة").replace(/[\\/:*?"<>|]/g,"").trim()||"قصة";
  const a=document.createElement("a");
  a.href=URL.createObjectURL(new Blob([storyFullText()],{type:"text/plain;charset=utf-8"}));
  a.download=name+".txt";document.body.appendChild(a);a.click();a.remove();
@@ -714,12 +878,13 @@ function renderWriteProgress(){const ss=writeSession;if(!ss)return;
  const secs=Math.max(0,Math.floor((Date.now()-ss.startedAt)/1000));
  const parts=[ss.stage,ss.engine].filter(Boolean);
  try{$("createMsg").textContent=(parts.join(" — ")||"جارٍ الكتابة…")+" (مرت "+secs+" ثانية، تقدر تلغي بأي وقت)"}catch(_){}}
-function writeProgress(msg,kind){const ss=writeSession;if(!ss){try{$("createMsg").textContent=msg}catch(_){}return}
+function writeProgress(msg,kind){msg=sanitizeSecrets(msg);const ss=writeSession;if(!ss){try{$("createMsg").textContent=msg}catch(_){}return}
  if(kind==="stage")ss.stage=msg;else ss.engine=msg;renderWriteProgress()}
 function beginWriting(){if(writeSession)return null;
  try{exhaustedKeys.clear();exhaustedTextKeys.clear();exhaustedGroqKeys.clear();exhaustedOpenrouterKeys.clear()}catch(_){}
  const ss={controller:(typeof AbortController!=="undefined")?new AbortController():null,
-  cancelled:false,startedAt:Date.now(),stage:"",engine:"",timer:null};
+  cancelled:false,startedAt:Date.now(),stage:"",engine:"",timer:null,
+  scope:"writing",manual:false,reqCount:0};
  writeSession=ss;
  ["btnInvent","btnCreate","btnAnotherIdea","btnRetryWrite"].forEach(id=>{try{$(id).disabled=true}catch(_){}});
  try{document.querySelectorAll("#ideaChips button").forEach(b=>b.disabled=true)}catch(_){}
@@ -739,13 +904,11 @@ function safeProviderDetail(data){
   if(typeof e==="string")raw=e;
   else if(e)raw=[e.message,e.status,e.code,e.type].filter(Boolean).join(" ");
   else if(data&&(data.message||data.detail))raw=String(data.message||data.detail)}catch(_){}
- raw=String(raw||"").replace(/gsk_[A-Za-z0-9_-]+/g,"[مفتاح مخفي]")
-  .replace(/sk-(?:or-)?[A-Za-z0-9_-]+/g,"[مفتاح مخفي]")
-  .replace(/AIza[A-Za-z0-9_-]+/g,"[مفتاح مخفي]")
-  .replace(/\s+/g," ").trim().slice(0,220);
+ raw=sanitizeSecrets(raw).replace(/\s+/g," ").trim().slice(0,220);
  return raw}
-async function fetchWriting(url,opts,timeoutMs,engineName,session){
+async function fetchWriting(url,opts,timeoutMs,engineName,session,manual){
  throwIfCancelled(session);
+ reserveRequest("writing",session,!!manual);
  const ctl=(typeof AbortController!=="undefined")?new AbortController():null;
  let timedOut=false,timer=null,onAbort=null;
  if(ctl){timer=setTimeout(()=>{timedOut=true;try{ctl.abort()}catch(_){}},timeoutMs);
@@ -776,7 +939,7 @@ function sleepWriting(ms,session){return new Promise((resolve,reject)=>{
  if(session&&session.controller)session.controller.signal.addEventListener("abort",onAbort,{once:true})})}
 /* ---------- errors ---------- */
 function apiError(status,what,detail){
- const d=String(detail||"");
+ const d=sanitizeSecrets(detail||"");
  const suffix=d?" تفاصيل الخدمة: "+d:"";
  if(status===429||status===402)return{kind:"quota",status:status,detail:d,msg:"انتهت حصة "+what+" المجانية أو وصل حد المعدل (رمز "+status+")."+suffix};
  if(status===401||status===403||/api[_ -]?key|invalid key|unauthorized|authentication|permission denied/i.test(d))
@@ -787,22 +950,26 @@ function apiError(status,what,detail){
  return{kind:"other",status:status,detail:d,msg:"خطأ من "+what+" (رمز "+status+")."+suffix}}
 function writeFailureReason(e){
  if(!e)return"سبب غير معروف";
+ if(isCapError(e))return sanitizeSecrets(e.msg);
+ const detail=e.detail?sanitizeSecrets(e.detail):"";
+ const msg=e.msg?sanitizeSecrets(e.msg):"";
  if(e.kind==="missing")return"المفتاح غير موجود / غير مدخل في الإعدادات";
- if(e.kind==="busy")return"مزدحم مؤقتاً"+(e.status?" (رمز "+e.status+")":"")+(e.detail?" — "+e.detail:"");
- if(e.kind==="quota")return"الحصة منتهية أو حد المعدل"+(e.status?" (رمز "+e.status+")":"")+(e.detail?" — "+e.detail:"");
- if(e.kind==="key")return"المفتاح مرفوض"+(e.status?" (رمز "+e.status+")":"")+(e.detail?" — "+e.detail:"");
- if(e.kind==="timeout")return"مهلة: تأخر الرد"+(e.msg?" — "+e.msg:"");
+ if(e.kind==="busy")return"مزدحم مؤقتاً"+(e.status?" (رمز "+e.status+")":"")+(detail?" — "+detail:"");
+ if(e.kind==="quota")return"الحصة منتهية أو حد المعدل"+(e.status?" (رمز "+e.status+")":"")+(detail?" — "+detail:"");
+ if(e.kind==="key")return"المفتاح مرفوض"+(e.status?" (رمز "+e.status+")":"")+(detail?" — "+detail:"");
+ if(e.kind==="timeout")return"مهلة: تأخر الرد"+(msg?" — "+msg:"");
  if(e.kind==="network")return"مشكلة شبكة / انقطع الاتصال";
- if(e.kind==="invalid")return"رد غير صالح من الخدمة"+(e.msg?" — "+e.msg:"");
- if(e.kind==="request")return"الطلب أو النموذج مرفوض"+(e.status?" (رمز "+e.status+")":"")+(e.detail?" — "+e.detail:"");
- return e.msg||("خطأ غير متوقع"+(e.status?" (رمز "+e.status+")":""))}
+ if(e.kind==="invalid")return"رد غير صالح من الخدمة"+(msg?" — "+msg:"");
+ if(e.kind==="request")return"الطلب أو النموذج مرفوض"+(e.status?" (رمز "+e.status+")":"")+(detail?" — "+detail:"");
+ return msg||("خطأ غير متوقع"+(e.status?" (رمز "+e.status+")":""))}
 function formatWriteFailures(failures){
  const order=["Gemini","Groq","OpenRouter","Agnes"];
  const lines=order.map(name=>{
   const f=(failures||[]).find(x=>x.engine===name);
   return "• "+name+": "+(f?writeFailureReason(f.error):"لم يُجرَّب")});
- return "تعذّرت كتابة القصة بالذكاء الاصطناعي. سبب كل محرك:\n"+lines.join("\n")}
+ return sanitizeSecrets("تعذّرت كتابة القصة بالذكاء الاصطناعي. سبب كل محرك:\n"+lines.join("\n"))}
 function writeErrorMessage(e){
+ if(isCapError(e))return sanitizeSecrets(e.msg);
  if(e&&Array.isArray(e.failures))return formatWriteFailures(e.failures);
  return "تعذّرت الكتابة بالذكاء الاصطناعي ("+writeFailureReason(e)+")"}
 /* ---------- production reliability: hard timeouts, gradual retry, cancel, dedupe ----------
@@ -821,7 +988,7 @@ function writeErrorMessage(e){
    and dedupeProd guarantees no two parallel requests for the same piece
    (image/sub-shot/scene audio). Ready pieces are saved after each piece
    exactly as before and are never re-requested or deleted by cancel/failure. */
-var PROD_TIMEOUTS={image:90000,audio:60000,imageDownload:60000,notify:15000};
+var PROD_TIMEOUTS={image:90000,audio:60000,imageDownload:60000,notify:15000,vision:30000};
 var PROD_RETRY_DELAYS=[5000,15000,30000];
 let prodSession=null;
 const prodInflight=new Map();
@@ -834,10 +1001,11 @@ function throwIfProdCancelled(session){
 function prodTimeoutError(what,timeoutMs){
  const msg="تأخر رد "+what+" أكثر من "+Math.round(timeoutMs/1000)+" ثانية، فأوقفت هذا الطلب حتى لا يعلّق الإنتاج.";
  return{kind:"timeout",msg:msg,message:msg}}
-function prodStatus(msg){try{$("prodStatus").textContent=msg}catch(_){}}
-function beginProduction(p){if(producing||prodSession||!p)return null;
+function prodStatus(msg){try{$("prodStatus").textContent=sanitizeSecrets(msg)}catch(_){}}
+function beginProduction(p,opts){if(producing||prodSession||!p)return null;
  const session={id:p.id,controller:(typeof AbortController!=="undefined")?new AbortController():null,
-  cancelled:false,startedAt:Date.now()};
+  cancelled:false,startedAt:Date.now(),refRequests:0,imageCheckRequests:0,imageCheckFailStreak:0,imageCheckOffReason:"",
+  scope:(opts&&opts.manual)?"manual":"production",manual:!!(opts&&opts.manual),reqCount:0};
  prodSession=session;producing=true;
  try{$("btnProduce").disabled=true}catch(_){}
  try{const c=$("btnCancelProduce");c.disabled=false;c.classList.remove("hidden");
@@ -857,8 +1025,9 @@ function otherTabProducing(){try{const lock=JSON.parse(localStorage.getItem("pro
  return !!(lock&&lock.tab&&lock.tab!==PROD_TAB_ID&&Date.now()-lock.at<8000)}catch(_){return false}}
 function clearOwnProducingLock(){try{const lock=JSON.parse(localStorage.getItem("producingLock")||"null");
  if(lock&&lock.tab===PROD_TAB_ID)localStorage.removeItem("producingLock")}catch(_){}}
-async function fetchProd(url,opts,timeoutMs,what,session,read){
+async function fetchProd(url,opts,timeoutMs,what,session,read,cat,manual){
  throwIfProdCancelled(session);
+ reserveRequest(cat||"image",session,!!manual);
  const ctl=(typeof AbortController!=="undefined")?new AbortController():null;
  let timedOut=false,timer=null,onAbort=null;
  if(ctl){timer=setTimeout(()=>{timedOut=true;try{ctl.abort()}catch(_){}},timeoutMs);
@@ -929,7 +1098,8 @@ async function agnes(path,body,writeOpts,prodOpts){const list=keys.agnesList;let
    if(out.ok){if(k>0)keyNote("استُخدم مفتاح Agnes رقم "+(k+1)+" بعد انتهاء حصة ما قبله.");return data}}
   else{const out=await fetchProd("https://apihub.agnes-ai.com/v1"+path,{method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+list[k]},body:JSON.stringify(body)},
-    (prodOpts&&prodOpts.timeoutMs)||PROD_TIMEOUTS.image,"Agnes للصور",session,r=>r.json());
+    (prodOpts&&prodOpts.timeoutMs)||PROD_TIMEOUTS.image,"Agnes للصور",session,r=>r.json(),
+    (prodOpts&&prodOpts.cat)||"image");
    status=out.status;data=out.data;detail=out.detail||"";
    if(out.ok){if(k>0)keyNote("استُخدم مفتاح Agnes رقم "+(k+1)+" بعد انتهاء حصة ما قبله، والإنتاج يكمل بدون إعادة الجاهز.");return data}}
   lastErr=apiError(status,"Agnes",detail);
@@ -994,32 +1164,609 @@ async function blobDataUri(blob){let img=null;
   releaseBitmap(img);return uri}
  catch(_){releaseBitmap(img);
   return await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(blob)})}}
-async function referenceImages(p,i,sh){const refs=[];const seen=new Set();
- const cand=[[0,0],[i,sh-1],[i-1,2],[i,0]];
- for(const[a,b]of cand){if(a<0||b<0||(a===i&&b===sh))continue;const id=p.id+":img:"+a+":"+b;
-  if(seen.has(id))continue;seen.add(id);const m=await getMedia(id);
-  if(m&&m.blob){const uri=await blobDataUri(m.blob);if(uri)refs.push(uri)}
-  if(refs.length>=2)break}
+/* ---------- fixed visual references (audit item 8) ----------
+   One fixed reference image per main character (face/age/wardrobe/hijab
+   color) and one for the house/its main rooms, generated ONCE when a new
+   story's production starts, stored as media records (id
+   "<story>:ref:char0" / "<story>:ref:house") with their plan/metadata on
+   the project (p.visualRefs), and sent in extra_body.image with every new
+   shot (house + the characters relevant to that shot + the previous shot
+   for continuity, capped), instead of relying only on the first/previous
+   shot as before. Generation uses the same free Agnes image engine with
+   the same hard timeout, gradual retries, cancel and dedupe locks, and is
+   capped (max 4 characters + 1 house per story, per-run and per-day
+   counters). If a reference fails (quota/busy/timeout/key/cap) production
+   CONTINUES on the text HOUSE/PEOPLE BIBLE exactly as before; the missing
+   reference is marked and completed on the next resume/production. A ready
+   reference is never regenerated automatically; only Hassan's explicit
+   per-reference button regenerates one, and that never regenerates ready
+   shots. Stories that already had ready shots before this feature get NO
+   automatic references (manual "أنشئ المراجع الثابتة" only). References
+   travel in backup/GitHub sync as ordinary media + project metadata; old
+   backups without them restore and work as before. */
+var VISUAL_REFS={maxCharacters:4,maxTotal:5,maxPerRun:5,maxPerDay:40,maxSentPerShot:4};
+let visualRefManualBusy=false,visualRefRenderToken=0,visualRefThumbUrls=[];
+const visualRefUriCache=new Map();
+function sanitizeVisualRefMeta(x){if(!x||typeof x!=="object")return null;
+ const kind=x.kind==="house"?"house":(x.kind==="character"?"character":null);if(!kind)return null;
+ const out={key:String(x.key||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,24)||(kind==="house"?"house":"char0"),
+  kind:kind,name:String(x.name||"").slice(0,80),label:String(x.label||x.name||"").slice(0,100),
+  desc:String(x.desc||"").slice(0,900),
+  status:["ready","missing","failed"].includes(x.status)?x.status:"missing",
+  attempts:Math.max(0,Math.min(99,parseInt(x.attempts,10)||0))};
+ if(x.reason)out.reason=sanitizeSecrets(x.reason).slice(0,260);
+ if(x.descHash)out.descHash=String(x.descHash).slice(0,40);
+ if(typeof x.at==="number")out.at=x.at;
+ return out}
+function normalizeCharacters(list){const out=[],seen=new Set();
+ for(const c of Array.isArray(list)?list:[]){if(!c||typeof c!=="object")continue;
+  const name=String(c.name||"").trim().slice(0,60);if(!name)continue;
+  const k=name.toLowerCase();if(seen.has(k))continue;seen.add(k);
+  out.push({name:name,age:Math.max(0,Math.min(120,parseInt(c.age,10)||0)),
+   relation:String(c.relation||"").trim().slice(0,80),
+   look:String(c.look||c.desc||"").trim().slice(0,500)});
+  if(out.length>=VISUAL_REFS.maxCharacters)break}
+ return out}
+function parseConsistencyCharacters(p){const out=[],seen=new Set();
+ const roleAr={mother:"الأم",daughter:"الابنة",father:"الأب",son:"الابن",grandmother:"الجدة",
+  grandfather:"الجد",wife:"الزوجة",husband:"الزوج",sister:"الأخت",brother:"الأخ",neighbor:"الجار"};
+ const personRe=/year-old|hijab|widow|son|daughter|mother|father|wife|husband|brother|sister|neighbor|grandmother|grandfather|girl|boy|woman|man/i;
+ for(const raw of String(p.consistency||"").split(";")){const seg=raw.trim();if(!seg||!personRe.test(seg))continue;
+  if(/\bhouse\b/i.test(seg)&&!/year-old|hijab/i.test(seg))continue;
+  let name=(seg.split(",")[0]||"").trim().replace(/^the\s+/i,"").replace(/\s+in$/i,"");
+  const role=name.toLowerCase().replace(/^her\s+|^his\s+/,"");
+  if(roleAr[role])name=roleAr[role];
+  name=name.split(/\s+/).slice(0,3).join(" ").slice(0,60);
+  if(!name||seen.has(name.toLowerCase()))continue;seen.add(name.toLowerCase());
+  const ageM=/(\d{1,3})-year-old/.exec(seg);
+  out.push({name:name,age:ageM?parseInt(ageM[1],10):0,relation:"",look:seg.slice(0,500)});
+  if(out.length>=VISUAL_REFS.maxCharacters)break}
+ return out}
+function storyCharacters(p){const listed=normalizeCharacters(p&&p.characters);
+ if(listed.length)return listed;
+ const parsed=parseConsistencyCharacters(p||{});
+ if(parsed.length)return parsed;
+ return[{name:"الشخصية الرئيسية",age:0,relation:"",
+  look:String((p&&p.consistency)||"the same Arab family member in modest clothing").slice(0,500)}]}
+function visualRefPlan(p){
+ if(p&&p.visualRefs&&Array.isArray(p.visualRefs.items)&&p.visualRefs.items.length){
+  const items=p.visualRefs.items.map(sanitizeVisualRefMeta).filter(Boolean).slice(0,VISUAL_REFS.maxTotal);
+  if(items.length&&!items.some(x=>x.kind==="house"))
+   items.push({key:"house",kind:"house",name:"البيت",label:"البيت وغرفه الأساسية",
+    desc:HOUSE_BIBLE,status:"missing",attempts:0});
+  if(items.length)return items}
+ const items=storyCharacters(p||{}).map((c,i)=>({key:"char"+i,kind:"character",name:c.name,
+  label:"شخصية "+c.name,age:c.age||0,relation:c.relation||"",
+  desc:[c.name,c.age?c.age+" years old":"",c.relation,c.look].filter(Boolean).join(", "),
+  status:"missing",attempts:0}));
+ items.push({key:"house",kind:"house",name:"البيت",label:"البيت وغرفه الأساسية",
+  desc:HOUSE_BIBLE,status:"missing",attempts:0});
+ return items.slice(0,VISUAL_REFS.maxTotal)}
+function syncVisualRefPlan(p){const items=visualRefPlan(p);
+ p.visualRefs={version:1,items:items,updatedAt:Date.now()};return items}
+const visualRefMediaId=(p,item)=>p.id+":ref:"+item.key;
+function visualRefPrompt(p,item){
+ if(item.kind==="house")return "EMPTY HOUSE REFERENCE IMAGE, no people at all: one wide photorealistic interior view of the exact fixed family house of this story, showing its main rooms and fixed details so every later image copies this same place. "+
+  HOUSE_BIBLE+" Show the modest living room in the foreground (same olive-green fabric sofa, same low dark-wood coffee table, same faded red patterned rug, same brass floor lamp), the narrow hallway with dark walnut wooden doors and old brass handles, arched windows with dark wooden frames and sheer cream curtains, and a glimpse of the small kitchen with pale tiles and wooden cabinets. Thick warm-grey stone walls, cream plaster above stone wainscoting. Soft natural daylight, neutral white balance, true-to-life colors, realistic textures, 16:9. Absolutely no people, no animals, no text, no signs, no watermark, no logo.";
+ return HIJAB+"CHARACTER REFERENCE IMAGE, one single person only, alone in the frame: "+
+  cleanScenePrompt(item.desc||item.name)+". Fixed character description for the whole story: "+
+  cleanScenePrompt(p.consistency||"the same Arab family")+". Show ONLY this one character ("+item.name+
+  "), waist-up, face clearly visible in a natural three-quarter view, gaze slightly to the side and never at the camera, calm natural expression, wearing exactly their fixed clothes"+
+  " and, if a woman, her fully covering hijab in its exact fixed color covering all hair, ears, neck and chest, with modest loose long clothing and long sleeves. Plain simple neutral background with soft natural light, neutral white balance, true-to-life colors, realistic skin and fabric textures, photorealistic live-action still, 16:9. No other people, no selfie, no posing for the camera, no text, no signs, no watermark, no logo."}
+function visualRefDailyCount(){try{const o=JSON.parse(localStorage.getItem("visualRefCountV1")||"null");
+ return o&&o.date===imageCheckDayKey()&&typeof o.count==="number"?o.count:0}catch(_){return 0}}
+function reserveVisualRefRequest(session){
+ if(session&&(session.refRequests||0)>=VISUAL_REFS.maxPerRun)return "run-cap";
+ if(visualRefDailyCount()>=VISUAL_REFS.maxPerDay)return "day-cap";
+ if(session)session.refRequests=(session.refRequests||0)+1;
+ try{localStorage.setItem("visualRefCountV1",
+  JSON.stringify({date:imageCheckDayKey(),count:visualRefDailyCount()+1}))}catch(_){}
+ return null}
+async function extractImageBlob(d,session){
+ const item=((d&&d.data)||[])[0]||{};let blob;
+ if(item.b64_json){const bin=atob(item.b64_json);const arr=new Uint8Array(bin.length);
+  for(let k=0;k<bin.length;k++)arr[k]=bin.charCodeAt(k);blob=new Blob([arr],{type:"image/png"})}
+ else if(item.url){let imgUrl=null;
+  try{imgUrl=new URL(String(item.url))}catch(_){}
+  if(!imgUrl||imgUrl.protocol!=="https:"||imgUrl.username||imgUrl.password)
+   throw{kind:"other",msg:"رابط الصورة الراجع من Agnes غير آمن (ليس https نظيفاً) فرفضته ولم أفتحه.",
+    message:"رابط الصورة الراجع من Agnes غير آمن (ليس https نظيفاً) فرفضته ولم أفتحه."};
+  const out=await fetchProd(imgUrl.toString(),{method:"GET"},PROD_TIMEOUTS.imageDownload,
+   "تنزيل الصورة من Agnes",session,r=>r.blob(),"image");
+  if(!out.ok)throw apiError(out.status,"تنزيل الصورة من Agnes");
+  blob=out.data}
+ else throw{kind:"other",msg:"لم ترجع صورة من Agnes.",message:"لم ترجع صورة من Agnes."};
+ return blob}
+async function genVisualRefOnce(p,item,session){
+ return dedupeProd(visualRefMediaId(p,item),async()=>{
+  throwIfProdCancelled(session);
+  const cap=reserveVisualRefRequest(session);
+  if(cap)throw{kind:"cap",msg:cap==="day-cap"?
+   "بلغت المراجع البصرية سقف "+VISUAL_REFS.maxPerDay+" طلباً اليوم حتى لا تحترق الحصة":
+   "بلغت المراجع البصرية سقف "+VISUAL_REFS.maxPerRun+" طلبات في هذا الإنتاج"};
+  const prompt=visualRefPrompt(p,item);
+  const body={model:"agnes-image-2.5-flash",prompt:prompt,size:"1K",ratio:"16:9",
+   return_base64:true,extra_body:{response_format:"b64_json"}};
+  const d=await agnes("/images/generations",body,null,{session:session,cat:"ref"});
+  const blob=await extractImageBlob(d,session);
+  throwIfProdCancelled(session);
+  const meta=Object.assign({},item,{status:"ready",at:Date.now(),descHash:hash(prompt)});
+  delete meta.reason;
+  await putMedia({id:visualRefMediaId(p,item),blob:blob,hash:hash(prompt),
+   ref:sanitizeVisualRefMeta(meta)});
+  visualRefUriCache.delete(visualRefMediaId(p,item));
+  return meta})}
+function visualRefFailureReason(e){
+ if(e&&e.kind==="quota")return "انتهت حصة مفاتيح Agnes المتاحة للصور";
+ if(e&&e.kind==="busy")return "خدمة الصور مزدحمة مؤقتاً";
+ if(e&&e.kind==="timeout")return "تأخر رد خدمة الصور وانتهت مهلة الطلب";
+ if(e&&e.kind==="network")return "انقطع الاتصال بخدمة الصور مؤقتاً";
+ if(e&&e.kind==="key")return "مفتاح Agnes مرفوض";
+ if(e&&e.kind==="cap")return errText(e,"بلغت المراجع سقف الطلبات");
+ return errText(e,"تعذّر توليد هذا المرجع")}
+async function ensureVisualRefs(p,session,opts){
+ opts=opts||{};const report=opts.onStatus||prodStatus;
+ const force=new Set(opts.forceKeys||[]),only=opts.onlyKeys?new Set(opts.onlyKeys):null;
+ const items=syncVisualRefPlan(p);
+ const summary={ready:0,generated:0,failed:0,missing:0,total:items.length};
+ await putProject(p);
+ let stopRest=false;
+ for(const item of items){
+  if(only&&!only.has(item.key))continue;
+  const ex=await getMedia(visualRefMediaId(p,item));
+  const hasBlob=!!(ex&&ex.blob);
+  if(hasBlob&&!force.has(item.key)){item.status="ready";delete item.reason;continue}
+  if(stopRest){if(!hasBlob){item.status="missing";
+    item.reason="بانتظار الاستكمال: تعذّر توليد مرجع قبله في هذا الإنتاج، وسيُستكمل عند الاستئناف أو بزر المراجع"}
+   continue}
+  throwIfProdCancelled(session);
+  report((hasBlob?"جارٍ إعادة توليد مرجع ":"جارٍ توليد المرجع البصري الثابت: ")+item.label+
+   "… (مرة واحدة، مهلة الطلب "+Math.round(PROD_TIMEOUTS.image/1000)+" ثانية، وتقدر تلغي بأي وقت)");
+  try{
+   const meta=await withProdRetry(()=>genVisualRefOnce(p,item,session),
+    "مرجع "+item.label,session,report);
+   item.status="ready";item.at=meta.at;item.descHash=meta.descHash;delete item.reason;
+   item.attempts=(item.attempts||0)+1;summary.generated++;
+   report("✅ جاهز المرجع البصري: "+item.label+"، وسيُستعمل في كل لقطة جديدة.")}
+  catch(e){
+   if((e&&e.kind==="cancelled")||(session&&session.cancelled)){
+    p.visualRefs.updatedAt=Date.now();try{await putProject(p)}catch(_){}
+    throw(e&&e.kind==="cancelled")?e:prodCancelledError()}
+   const reason=visualRefFailureReason(e);
+   item.attempts=(item.attempts||0)+1;summary.failed++;
+   if(hasBlob){item.status="ready";
+    item.reason="تعذّرت إعادة توليد هذا المرجع ("+reason+")، والمرجع القديم باقٍ كما هو"}
+   else{item.status="failed";item.reason=reason+
+    "، فسيكمل الإنتاج بالوصف النصي الثابت ويُستكمل هذا المرجع عند الاستئناف"}
+   report("⚠️ تعذّر مرجع "+item.label+": "+reason+
+    ". أكمل بالوصف النصي الثابت (نفس البيت والشخصيات) ولا أوقف الإنتاج، والناقص يُستكمل لاحقاً.");
+   if(e&&["quota","busy","timeout","network","key","cap"].includes(e.kind))stopRest=true}
+  p.visualRefs.updatedAt=Date.now();await putProject(p);renderVisualRefs()}
+ for(const item of items){const m=await getMedia(visualRefMediaId(p,item));
+  if(m&&m.blob){if(item.status!=="ready")item.status="ready";summary.ready++}
+  else summary.missing++}
+ p.visualRefs.updatedAt=Date.now();await putProject(p);renderVisualRefs();
+ return summary}
+async function renderVisualRefs(){try{
+  const box=$("visualRefs");if(!box||!current)return;
+  const p=current,pid=p.id,tok=++visualRefRenderToken;
+  const items=visualRefPlan(p),hasPlan=!!(p.visualRefs&&Array.isArray(p.visualRefs.items)&&p.visualRefs.items.length);
+  const cards=[],urls=[],readyFlags=[];
+  for(const item of items){const m=await getMedia(visualRefMediaId(p,item));
+   const ready=!!(m&&m.blob);readyFlags.push(ready);let imgHtml;
+   if(ready){const u=URL.createObjectURL(m.blob);urls.push(u);
+    imgHtml='<img src="'+u+'" alt="'+esc(item.label)+'">'}
+   else imgHtml='<div class="refph">'+(hasPlan?"المرجع ناقص بعد":"لم يُنشأ بعد")+"</div>";
+   const state=ready?'<span class="ok">✅ جاهز ويُستعمل في كل لقطة جديدة</span>':
+    item.status==="failed"?'<span class="warn">⚠️ ناقص: '+esc(sanitizeSecrets(item.reason||"تعذّر توليده"))+"</span>":
+    '<span class="note">'+(hasPlan?"ناقص، يُستكمل عند الإنتاج القادم أو بالزر":"يُنشأ تلقائياً عند بدء إنتاج قصة جديدة، أو الآن بالزر")+"</span>";
+   const dis=(producing||visualRefManualBusy)?" disabled":"";
+   cards.push('<div class="refitem">'+imgHtml+"<div><b>"+esc(item.label)+"</b></div>"+
+    '<p class="note">'+state+(ready&&item.reason?'<br><span class="warn">'+esc(sanitizeSecrets(item.reason))+"</span>":"")+"</p>"+
+    '<button class="btn alt"'+dis+' onclick="regenVisualRef(\''+item.key+'\')">'+
+    (ready?"🔄 إعادة توليد هذا المرجع فقط":"🖼️ أنشئ هذا المرجع فقط")+"</button></div>")}
+  if(!current||current.id!==pid||visualRefRenderToken!==tok){urls.forEach(revokeUrl);return}
+  const anyMissing=readyFlags.some(x=>!x);
+  box.innerHTML='<p class="note">الجاهز: '+readyFlags.filter(Boolean).length+"/"+items.length+
+   " مرجعاً (بحد أقصى "+VISUAL_REFS.maxCharacters+" شخصيات رئيسية + البيت). طلبات المراجع اليوم: "+
+   visualRefDailyCount()+" من سقف "+VISUAL_REFS.maxPerDay+".</p>"+
+   '<div class="refgrid">'+cards.join("")+"</div>"+
+   (anyMissing?'<div class="row"><button class="btn"'+((producing||visualRefManualBusy)?" disabled":"")+
+    ' onclick="createVisualRefs()">🖼️ أنشئ المراجع الثابتة (الناقص فقط)</button></div>':"");
+  visualRefThumbUrls.forEach(revokeUrl);visualRefThumbUrls=urls;
+ }catch(_){}}
+function visualRefsMsg(t){try{$("visualRefsMsg").textContent=sanitizeSecrets(t)}catch(_){}}
+async function runVisualRefsManual(forceKeys,onlyKeys,confirmText){
+ if(!current||producing||visualRefManualBusy)return;
+ if(otherTabProducing()){visualRefsMsg("الإنتاج يعمل الآن في تبويب آخر، فلم أبدأ حتى لا تتكرر الطلبات.");return}
+ if(!keys.agnes){alert("أدخل مفتاح Agnes أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return}
+ if(confirmText&&!confirm(confirmText))return;
+ const p=current,session=beginProduction(p,{manual:true});if(!session)return;
+ visualRefManualBusy=true;exhaustedKeys.clear();
+ const beat=()=>{try{localStorage.setItem("producingLock",
+  JSON.stringify({id:p.id,at:Date.now(),tab:PROD_TAB_ID}))}catch(_){}};
+ beat();const beatTimer=setInterval(beat,3000);
+ try{const summary=await ensureVisualRefs(p,session,{manual:true,forceKeys:forceKeys,onlyKeys:onlyKeys,
+   onStatus:m=>{visualRefsMsg(m);prodStatus(m)}});
+  visualRefsMsg("انتهى عمل المراجع: ✅ جاهز "+summary.ready+"/"+summary.total+
+   (summary.generated?"، وُلّد الآن "+summary.generated:"")+
+   (summary.missing?"، ⚠️ ناقص "+summary.missing+" يُستكمل لاحقاً عند تجدد الحصة أو بزر المراجع":"")+
+   ". اللقطات الجاهزة لم تُمس ولم تُعد توليدها؛ المرجع الجديد يسري على اللقطات الجديدة، وإعادة أي لقطة جاهزة قرارك وحدك من بطاقة مشهدها.");
+  markQualityGateStale(p);
+  await renderProd()}
+ catch(e){visualRefsMsg(errText(e,"تعذّر عمل المراجع. الجاهز باقٍ كما هو، واللقطات لم تُمس."))}
+ finally{clearInterval(beatTimer);clearOwnProducingLock();visualRefManualBusy=false;
+  endProduction(session);renderVisualRefs()}}
+window.createVisualRefs=()=>runVisualRefsManual([],null,
+ "إنشاء المراجع البصرية الثابتة الناقصة فقط لهذه القصة؟ يستهلك طلب صورة واحداً لكل مرجع ناقص من حصة Agnes المجانية، والجاهز لا يُعاد، واللقطات الجاهزة لا تُمس.");
+window.regenVisualRef=key=>{const item=visualRefPlan(current||{}).find(x=>x.key===key);
+ const ready=item&&item.status==="ready";
+ runVisualRefsManual(ready?[key]:[],[key],
+  (ready?"إعادة توليد مرجع «"+item.label+"» وحده باختيارك؟ يستهلك طلب صورة واحداً، والمرجع القديم يبقى حتى ينجح الجديد، وبقية المراجع واللقطات الجاهزة لا تُمس ولا تُعاد تلقائياً.":
+   "إنشاء مرجع «"+(item?item.label:key)+"» وحده؟ يستهلك طلب صورة واحداً، وبقية المراجع واللقطات لا تُمس."))};
+async function cachedRefDataUri(id,blob,stamp){
+ const ck=id+"|"+(stamp||"");const hit=visualRefUriCache.get(ck);if(hit)return hit;
+ const uri=await blobDataUri(blob);
+ if(uri){if(visualRefUriCache.size>=8)visualRefUriCache.clear();visualRefUriCache.set(ck,uri)}
+ return uri}
+async function referenceImagesDetailed(p,i,sh){
+ const scene=p.scenes[i]||{};
+ const text=(String(scene.narration||"")+" "+String(scene.visual||"")+" "+
+  phraseForShot(scene,sh)+" "+String(scene.prompt||"")).toLowerCase();
+ const items=(p.visualRefs&&Array.isArray(p.visualRefs.items))?p.visualRefs.items:[];
+ const chars=items.filter(x=>x.kind==="character");
+ let relevant=chars.filter(x=>[x.name,x.label,x.relation].filter(Boolean)
+  .some(n=>String(n).length>1&&text.includes(String(n).toLowerCase())));
+ if(!relevant.length)relevant=chars.slice(0,2);
+ const cand=[];
+ const house=items.find(x=>x.kind==="house");
+ if(house)cand.push({id:visualRefMediaId(p,house),label:"البيت الثابت وغرفه الأساسية",kind:"house",fixed:true});
+ for(const c of relevant)cand.push({id:visualRefMediaId(p,c),label:"شخصية "+c.name,kind:"character",fixed:true});
+ for(const[a,b]of[[i,sh-1],[i-1,2],[i,0],[0,0]]){
+  if(a<0||b<0||(a===i&&b===sh))continue;
+  cand.push({id:p.id+":img:"+a+":"+b,label:"لقطة سابقة من نفس القصة للاستمرارية",kind:"shot"})}
+ const refs=[],seen=new Set();
+ for(const c of cand){if(seen.has(c.id))continue;seen.add(c.id);
+  const m=await getMedia(c.id);if(!m||!m.blob)continue;
+  const uri=c.fixed?await cachedRefDataUri(c.id,m.blob,(m.ref&&m.ref.at)||m.hash):
+   await blobDataUri(m.blob);
+  if(uri)refs.push({uri:uri,label:c.label,kind:c.kind});
+  if(refs.length>=VISUAL_REFS.maxSentPerShot)break}
  return refs}
-async function genImage(p,i,sh,session){
- return dedupeProd(p.id+":img:"+i+":"+sh,()=>genImageOnce(p,i,sh,session||prodSession))}
-async function genImageOnce(p,i,sh,session){throwIfProdCancelled(session);
- const s=p.scenes[i];const prompt=shotPrompt(p,s,sh);
- const refs=await referenceImages(p,i,sh);throwIfProdCancelled(session);
- const body={model:"agnes-image-2.5-flash",prompt:refs.length?("Use the reference image(s) as the exact same house and exact same people. Keep their faces, clothes, hijab colors, rooms, walls, doors, windows and furniture identical. Create the next storytelling moment only: "+prompt):prompt,size:"1K",ratio:"16:9",return_base64:true,extra_body:{response_format:"b64_json"}};
- if(refs.length)body.extra_body.image=refs;
+async function referenceImages(p,i,sh){
+ return (await referenceImagesDetailed(p,i,sh)).map(x=>x.uri)}
+async function genImage(p,i,sh,session,opts){
+ return dedupeProd(p.id+":img:"+i+":"+sh,()=>genImageOnce(p,i,sh,session||prodSession,opts))}
+async function genImageOnce(p,i,sh,session,opts){throwIfProdCancelled(session);
+ const s=p.scenes[i];const prompt=(opts&&opts.prompt)||shotPrompt(p,s,sh);
+ const refs=await referenceImagesDetailed(p,i,sh);throwIfProdCancelled(session);
+ const refPrefix=refs.length?("REFERENCE IMAGES IN ORDER: "+
+  refs.map((r,n)=>(n+1)+") "+r.label).join("؛ ")+
+  ". Use the house reference as the exact same house, rooms, walls, doors, windows and furniture; use each character reference as that exact same person (same face, age, clothes and hijab color) and do not copy its plain background or pose; use a previous-shot reference only for continuity of place and people. Keep every fixed detail identical and create only the next storytelling moment: "):"";
+ const body={model:"agnes-image-2.5-flash",prompt:refPrefix+prompt,size:"1K",ratio:"16:9",return_base64:true,extra_body:{response_format:"b64_json"}};
+ if(refs.length)body.extra_body.image=refs.map(r=>r.uri);
  let d;try{d=await agnes("/images/generations",body,null,{session:session})}catch(e){
   if(!refs.length||e.kind!=="other")throw e;
   delete body.extra_body.image;body.prompt=prompt;
   d=await agnes("/images/generations",body,null,{session:session})}
- const item=((d&&d.data)||[])[0]||{};let blob;
- if(item.b64_json){const bin=atob(item.b64_json);const arr=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)arr[k]=bin.charCodeAt(k);blob=new Blob([arr],{type:"image/png"})}
- else if(item.url){const out=await fetchProd(item.url,{method:"GET"},PROD_TIMEOUTS.imageDownload,
-   "تنزيل الصورة من Agnes",session,r=>r.blob());
-  if(!out.ok)throw apiError(out.status,"تنزيل الصورة من Agnes");
-  blob=out.data}
- else throw{kind:"other",msg:"لم ترجع صورة من Agnes.",message:"لم ترجع صورة من Agnes."};
- await putMedia({id:p.id+":img:"+i+":"+sh,blob,hash:hash(prompt)})}
+ const blob=await extractImageBlob(d,session);
+ await putMedia({id:p.id+":img:"+i+":"+sh,blob,hash:hash(shotPrompt(p,s,sh)),
+  imageCheck:(opts&&opts.imageCheck)||{status:"pending",attempts:0,at:Date.now()}})}
+/* ---------- image/scene match evaluation (audit item 7) ----------
+   After each NEW image/sub-shot is generated it is scored by Gemini vision
+   with Hassan's existing Gemini key: the same gemini-3.8-flash model and the
+   same generateContent request shape as story writing, extended with an
+   inlineData image part (that model accepts image input and its free tier
+   is free of charge; verified 2026-12-27 against Google's model/pricing
+   docs). The image is compared with the exact sub-shot phrase, the scene
+   narration, the fixed characters/house, the required key element, hijab
+   on every visible woman, and the candid no-selfie/no-camera-look rule.
+   Score 0-100 + a short Arabic reason are saved on the shot's media record
+   (imageCheck) and shown in the scene card. Below the threshold (70) only
+   that one shot is regenerated with a corrected prompt built from the
+   failure reason, at most 2 extra attempts per shot; a passing shot is
+   never touched. If evaluation is impossible (quota/busy/timeout/no key/
+   cap) production does NOT stop: the shot is marked unevaluated and Hassan
+   can evaluate it manually later from the scene card. Hard timeout per
+   request, key switching on 429 exactly like the other Gemini paths, a
+   per-run cap and a per-day counter/cap against request explosions, a
+   circuit breaker after repeated unavailability in one run, and a settings
+   toggle for automatic evaluation (on by default). Images that were ready
+   before this feature carry no imageCheck: they are never auto-evaluated
+   or regenerated; only the manual "قيّم صور هذا المشهد" button scores them,
+   and manual evaluation itself never regenerates anything. A shot left
+   "pending" (generated, not yet scored) or "retry-pending" (scored as
+   failed, corrected regeneration not yet done) by a cancel/crash/quota stop
+   is finished first on the next production resume, without re-scoring or
+   regenerating any finished shot. */
+var IMAGE_CHECK={threshold:70,maxExtra:2,maxPerRun:60,maxPerDay:90,model:"gemini-3.8-flash"};
+const exhaustedVisionKeys=new Set();
+let imageCheckManualBusy=false;
+const sceneCheckTokens={};
+function imageCheckAutoOn(){try{return localStorage.getItem("imageCheckAuto")!=="0"}catch(_){return true}}
+function imageCheckDayKey(){const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function imageCheckDailyCount(){try{const o=JSON.parse(localStorage.getItem("imageCheckCountV1")||"null");
+ return o&&o.date===imageCheckDayKey()&&typeof o.count==="number"?o.count:0}catch(_){return 0}}
+function reserveImageCheckRequest(session){
+ if(session&&(session.imageCheckRequests||0)>=IMAGE_CHECK.maxPerRun)return "run-cap";
+ if(imageCheckDailyCount()>=IMAGE_CHECK.maxPerDay)return "day-cap";
+ if(session)session.imageCheckRequests=(session.imageCheckRequests||0)+1;
+ try{localStorage.setItem("imageCheckCountV1",
+  JSON.stringify({date:imageCheckDayKey(),count:imageCheckDailyCount()+1}))}catch(_){}
+ return null}
+function renderImageCheckSettings(){try{const box=$("imageCheckAuto"),msg=$("imageCheckState");
+  if(box)box.checked=imageCheckAutoOn();
+  if(msg)msg.textContent="طلبات تقييم الصور اليوم: "+imageCheckDailyCount()+" من سقف "+IMAGE_CHECK.maxPerDay+
+   " في اليوم، وبحد أقصى "+IMAGE_CHECK.maxPerRun+" طلباً في الإنتاج الواحد، و"+IMAGE_CHECK.maxExtra+
+   " محاولة تصحيح إضافية كحد أقصى لكل لقطة فاشلة. الدرجة الناجحة "+IMAGE_CHECK.threshold+" من 100 فأكثر."}catch(_){}}
+try{const box=$("imageCheckAuto");
+ if(box)box.onchange=()=>{try{localStorage.setItem("imageCheckAuto",box.checked?"1":"0")}catch(_){}
+  renderImageCheckSettings()};renderImageCheckSettings()}catch(_){}
+function cleanCheckText(x,max){return sanitizeSecrets(x)
+ .replace(/\s+/g," ").trim().slice(0,max||220)}
+function sanitizeImageCheck(x){if(!x||typeof x!=="object")return null;
+ const st=String(x.status||"");
+ if(!["pass","fail","unevaluated","pending","retry-pending","off","stale"].includes(st))return null;
+ const out={status:st,attempts:Math.max(0,Math.min(9,parseInt(x.attempts,10)||0))};
+ if(typeof x.score==="number"&&isFinite(x.score))out.score=Math.max(0,Math.min(100,Math.round(x.score)));
+ if(x.reason)out.reason=cleanCheckText(x.reason,260);
+ if(x.fix)out.fix=cleanCheckText(x.fix,320);
+ if(x.exhausted)out.exhausted=true;
+ if(x.model)out.model=cleanCheckText(x.model,60);
+ if(typeof x.at==="number")out.at=x.at;
+ return out}
+function imageCheckPrompt(p,i,sh){const s=p.scenes[i];
+ const shotKind=["لقطة واسعة للمكان والحدث","لقطة متوسطة من زاوية مختلفة","لقطة قريبة للعنصر الأساسي أو اليدين"][sh]||"لقطة فرعية";
+ return "أنت مدقق بصري صارم لصور قصص عائلية واقعية. قارن الصورة المرفقة بالمطلوب التالي فقط، ولا تخترع عناصر غير ظاهرة. "+
+ "أعد JSON فقط بهذا الشكل: {\"score\":0,\"reason\":\"سبب عربي قصير\",\"fix\":\"\"}\n"+
+ "المشهد رقم "+(i+1)+"، اللقطة الفرعية رقم "+(sh+1)+" ("+shotKind+").\n"+
+ "عبارة اللقطة المطلوب تصويرها حرفياً: «"+phraseForShot(s,sh)+"»\n"+
+ "نص المشهد كاملاً للسياق: «"+String(s.narration||"").slice(0,600)+"»\n"+
+ "وصف الصورة العربي: «"+String(s.visual||"").slice(0,300)+"»\n"+
+ "الشخصيات والملابس الثابتة في كل الصور: "+String(p.consistency||"نفس العائلة العربية").slice(0,700)+"\n"+
+ "البيت الثابت في كل الصور: "+HOUSE_BIBLE+"\n"+
+ (elementLock(s)?"العنصر الأساسي الذي يجب أن يظهر بوضوح لأنه مذكور في النص:"+elementLock(s)+"\n":"")+
+ "معايير الدرجة من 100: حدث عبارة اللقطة والفعل الدقيق 35، نفس الشخصيات والمكان والاستمرارية 25، العنصر الأساسي ومكانه الصحيح 20، "+
+ "حجاب ساتر وملابس محتشمة لكل امرأة ظاهرة في الصورة 10، لقطة قصصية عفوية واقعية بلا سلفي وبلا نظر للكاميرا وبلا نص أو علامة مائية 10.\n"+
+ "قواعد صارمة: إذا ظهرت أي امرأة بشعر مكشوف أو بلا حجاب ساتر، أو نظر أي شخص إلى الكاميرا أو وقف وضعية صورة/سلفي، أو غاب حدث العبارة أو العنصر الأساسي، "+
+ "فالدرجة 40 كحد أقصى. لا تعاقب اللقطة القريبة لأنها لا تُظهر الغرفة كاملة أو كل الشخصيات ما دامت تصوّر عبارة اللقطة؛ وإذا لم تظهر امرأة أصلاً فلا تفترض حجاباً، "+
+ "بل قيّم غيابها ضمن حدث العبارة إن كانت مطلوبة فيها. درجة النجاح "+IMAGE_CHECK.threshold+" فأكثر.\n"+
+ "reason: سبب عربي قصير جداً (18 كلمة كحد أقصى) يذكر أهم مطابقة أو أهم خلل. "+
+ "fix: إذا كانت الدرجة أقل من "+IMAGE_CHECK.threshold+" فاكتب تعليمات إنجليزية قصيرة ومحددة لإعادة توليد الصورة وتصحيح الخلل فقط، "+
+ "مع بقاء نفس البيت ونفس الشخصيات وحجاب كل امرأة وعدم نظر أي شخص للكاميرا؛ وإذا نجحت الصورة فاجعل fix فارغاً."}
+function parseImageCheckResult(txt){const t=String(txt||"");
+ const a=t.indexOf("{"),b=t.lastIndexOf("}");
+ if(a<0||b<=a)throw{kind:"invalid",msg:"رد التقييم ليس JSON مفهوماً"};
+ let o;try{o=JSON.parse(t.slice(a,b+1))}catch(_){throw{kind:"invalid",msg:"رد التقييم JSON ناقص"}}
+ const score=Number(o&&o.score);
+ if(!isFinite(score))throw{kind:"invalid",msg:"رد التقييم بلا درجة"};
+ const rounded=Math.max(0,Math.min(100,Math.round(score)));
+ return{status:rounded>=IMAGE_CHECK.threshold?"pass":"fail",score:rounded,
+  reason:cleanCheckText(o.reason,220)||(rounded>=IMAGE_CHECK.threshold?"الصورة مطابقة لعبارة المشهد":"الصورة غير مطابقة لعبارة المشهد"),
+  fix:rounded>=IMAGE_CHECK.threshold?"":cleanCheckText(o.fix,320),model:IMAGE_CHECK.model,at:Date.now()}}
+function correctedShotPrompt(p,i,sh,check){const s=p.scenes[i];
+ return shotPrompt(p,s,sh)+" CORRECTION REQUIRED: the previous image of this exact sub-shot failed scene-match evaluation "+
+  "with score "+((check&&typeof check.score==="number")?check.score:"?")+"/100. Failure reason (Arabic): «"+cleanCheckText(check&&check.reason,220)+"». "+
+  "Fix exactly this and do not repeat the mistake: "+(cleanCheckText(check&&check.fix,320)||
+   "depict the exact narration phrase for this sub-shot, with the required key element clearly visible in its correct place")+
+  ". Keep the exact same house, same people, same clothes and hijab colors, every woman fully hijab-covered, candid storytelling moment, nobody looking at the camera. Change ONLY what failed."}
+async function saveImageCheck(p,i,sh,check){const id=p.id+":img:"+i+":"+sh;
+ const m=await getMedia(id);if(!m)return null;
+ m.imageCheck=sanitizeImageCheck(check)||check;await putMedia(m);return m}
+function imageCheckUnavailable(session,reason,kind,offReason){
+ if(session&&offReason)session.imageCheckOffReason=offReason;
+ return{status:"unevaluated",reason:sanitizeSecrets(reason),errorKind:kind||"other",model:IMAGE_CHECK.model,at:Date.now()}}
+async function evaluateShotImage(p,i,sh,session,opts){
+ const manual=!!(opts&&opts.manual);
+ if(session&&session.imageCheckOffReason&&!manual)
+  return imageCheckUnavailable(session,session.imageCheckOffReason,"off");
+ const m=await getMedia(p.id+":img:"+i+":"+sh);
+ if(!m||!m.blob)return imageCheckUnavailable(session,"لا توجد صورة لهذه اللقطة بعد","missing");
+ const list=keys.geminiList;
+ if(!list.length)return imageCheckUnavailable(session,
+  "لا يوجد مفتاح Gemini مدخل، فتعذّر تقييم الصورة","missing",
+  "تعذّر تقييم الصور: لا يوجد مفتاح Gemini مدخل");
+ if(list.every((_,k)=>exhaustedVisionKeys.has(k)))
+  return imageCheckUnavailable(session,"انتهت حصة مفاتيح Gemini المتاحة للتقييم","quota",
+   "تعذّر تقييم بقية الصور: انتهت حصة مفاتيح Gemini المتاحة للتقييم");
+ const uri=await blobDataUri(m.blob);
+ const mm=/^data:([^;,]+);base64,([\s\S]+)$/.exec(String(uri||""));
+ if(!mm)return imageCheckUnavailable(session,"تعذّرت قراءة ملف الصورة للتقييم","invalid");
+ const prompt=imageCheckPrompt(p,i,sh);
+ let lastErr=null;
+ for(let k=0;k<list.length;k++){if(exhaustedVisionKeys.has(k))continue;
+  throwIfProdCancelled(session);
+  const cap=reserveImageCheckRequest(session);
+  if(cap==="run-cap")return imageCheckUnavailable(session,
+   "بلغ التقييم سقف "+IMAGE_CHECK.maxPerRun+" طلباً في هذا الإنتاج، فتوقف حتى لا تنفجر الطلبات","cap",
+   "توقف تقييم بقية الصور في هذا الإنتاج عند سقف "+IMAGE_CHECK.maxPerRun+" طلباً");
+  if(cap==="day-cap")return imageCheckUnavailable(session,
+   "بلغ التقييم سقف "+IMAGE_CHECK.maxPerDay+" طلباً اليوم، فتوقف حتى لا تحترق الحصة","cap",
+   "توقف تقييم بقية الصور اليوم عند سقف "+IMAGE_CHECK.maxPerDay+" طلباً");
+  let out;
+  try{out=await fetchProd("https://generativelanguage.googleapis.com/v1beta/models/"+IMAGE_CHECK.model+":generateContent",
+   {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":list[k]},
+    body:JSON.stringify({contents:[{parts:[{inlineData:{mimeType:mm[1],data:mm[2]}},{text:prompt}]}],
+     generationConfig:{temperature:0,maxOutputTokens:2048,responseMimeType:"application/json"}})},
+   PROD_TIMEOUTS.vision,"Gemini لتقييم الصورة",session,r=>r.json(),"eval")}
+  catch(e){
+   if((e&&e.kind==="cancelled")||(session&&session.cancelled))throw e;
+   lastErr=e;break}
+  if(out.ok){
+   try{const parts=((((out.data||{}).candidates||[])[0]||{}).content||{}).parts||[];
+    const txt=parts.map(x=>x.text||"").join("");
+    if(!txt)throw{kind:"invalid",msg:"رجع رد فارغ من Gemini للتقييم"};
+    const result=parseImageCheckResult(txt);
+    if(session)session.imageCheckFailStreak=0;
+    return result}
+   catch(e){lastErr=e;break}}
+  lastErr=apiError(out.status,"Gemini لتقييم الصورة",out.detail||"");
+  if(lastErr.kind==="quota"){exhaustedVisionKeys.add(k);
+   if(k<list.length-1)keyNote("انتهت حصة مفتاح Gemini رقم "+(k+1)+" للتقييم، انتقلت تلقائياً للمفتاح رقم "+(k+2)+"…");
+   continue}
+  break}
+ if(lastErr&&lastErr.kind==="quota")
+  return imageCheckUnavailable(session,"انتهت حصة مفاتيح Gemini المتاحة للتقييم (رمز "+(lastErr.status||429)+")","quota",
+   "تعذّر تقييم بقية الصور: انتهت حصة مفاتيح Gemini المتاحة للتقييم");
+ const kind=(lastErr&&lastErr.kind)||"other";
+ const reason=isCapError(lastErr)?sanitizeSecrets(lastErr.msg):
+  kind==="busy"?"Gemini مزدحم مؤقتاً فتعذّر تقييم الصورة":
+  kind==="timeout"?"تأخر رد Gemini للتقييم أكثر من "+Math.round(PROD_TIMEOUTS.vision/1000)+" ثانية":
+  kind==="network"?"انقطع الاتصال بـ Gemini أثناء التقييم":
+  kind==="key"?"مفتاح Gemini مرفوض فتعذّر تقييم الصورة":
+  kind==="invalid"?"رجع رد غير صالح من Gemini للتقييم":
+  "تعذّر تقييم الصورة"+(lastErr&&lastErr.status?" (رمز "+lastErr.status+")":"");
+ if(session){session.imageCheckFailStreak=(session.imageCheckFailStreak||0)+1;
+  if(kind==="key"||kind==="request"||isCapError(lastErr)||session.imageCheckFailStreak>=2)
+   session.imageCheckOffReason="توقف التقييم التلقائي لبقية صور هذا الإنتاج بعد تعذّره ("+reason+") حتى لا تتكرر الطلبات الفاشلة"}
+ return imageCheckUnavailable(session,reason,kind)}
+function imageCheckLineHtml(m,i,sh){
+ const head="<b>لقطة "+(sh+1)+":</b> ";
+ if(!m)return "<div class='note'>"+head+"لا صورة بعد</div>";
+ const c=m.imageCheck;
+ const btnEval="<button class='btn alt' onclick='evaluateOneShot("+i+","+sh+")'>قيّم هذه اللقطة</button>";
+ const btnRegen="<button class='btn alt' onclick='regenOneShotCorrected("+i+","+sh+")'>أعد توليد هذه اللقطة فقط بالتصحيح</button>";
+ if(!c)return "<div class='note'>"+head+"⚠️ غير مقيّمة (صورة جاهزة من قبل التقييم، لا تُقيَّم تلقائياً) "+btnEval+"</div>";
+ const score=typeof c.score==="number"?"توافق "+c.score+"/100 — ":"";
+ const reason=esc(sanitizeSecrets(c.reason||""));
+ const tried=c.attempts?" (محاولات تصحيح إضافية: "+c.attempts+")":"";
+ if(c.status==="pass")return "<div class='note'>"+head+"<span class='ok'>✅ "+score+reason+"</span>"+tried+"</div>";
+ if(c.status==="fail")return "<div class='note'>"+head+"<span class='err'>⛔ "+score+reason+"</span>"+tried+
+  (c.exhausted?" — استنفدت محاولتي التصحيح وبقيت غير مطابقة، فتوقفت إعادة توليدها تلقائياً.":" — غير مطابقة.")+" "+btnRegen+"</div>";
+ if(c.status==="retry-pending")return "<div class='note'>"+head+"<span class='err'>⛔ "+score+reason+"</span>"+tried+
+  " — بانتظار إعادة توليد مصححة لهذه اللقطة وحدها. "+btnRegen+"</div>";
+ if(c.status==="pending")return "<div class='note'>"+head+"⏳ بانتظار التقييم "+btnEval+"</div>";
+ if(c.status==="off")return "<div class='note'>"+head+"⚠️ غير مقيّمة لأن التقييم التلقائي مطفي من الإعدادات "+btnEval+"</div>";
+ if(c.status==="stale")return "<div class='note'>"+head+"⚠️ "+reason+"</div>";
+ return "<div class='note'>"+head+"⚠️ غير مقيّمة — "+reason+" "+btnEval+"</div>"}
+async function renderSceneCheck(i){try{
+  if(!current||!current.scenes[i])return;
+  const pid=current.id,p=current;
+  const tok=(sceneCheckTokens[i]=(sceneCheckTokens[i]||0)+1);
+  const records=[];
+  for(let sh=0;sh<3;sh++)records.push(await getMedia(p.id+":img:"+i+":"+sh));
+  if(!current||current.id!==pid||sceneCheckTokens[i]!==tok)return;
+  const el=$("sceneCheck"+i);
+  if(el)el.innerHTML=records.map((m,sh)=>imageCheckLineHtml(m,i,sh)).join("")}catch(_){}}
+async function generateAndCheckShot(p,i,sh,session,opts){
+ opts=opts||{};const manual=!!opts.manual;
+ const report=opts.onStatus||prodStatus;
+ const label="صورة المشهد "+(i+1)+" لقطة "+(sh+1);
+ const autoOn=manual||imageCheckAutoOn();
+ let extraUsed=opts.extraUsed||0;
+ const maxExtraTotal=(typeof opts.maxExtraTotal==="number")?opts.maxExtraTotal:IMAGE_CHECK.maxExtra;
+ const genWithRetry=(genOpts,genLabel)=>withProdRetry(()=>genImage(p,i,sh,session,genOpts),genLabel,session,report);
+ if(!autoOn){
+  if(!opts.resumeExisting)
+   await genWithRetry({imageCheck:{status:"off",attempts:0,at:Date.now(),
+    reason:"التقييم التلقائي مطفي من الإعدادات"}},label);
+  else{const ex=await getMedia(p.id+":img:"+i+":"+sh);const old=ex&&ex.imageCheck;
+   if(old&&old.status==="retry-pending")
+    await saveImageCheck(p,i,sh,Object.assign({},old,{status:"fail",
+     reason:(old.reason||"الصورة غير مطابقة")+" (أوقفتَ التقييم التلقائي فلم تُعد توليدها تلقائياً)"}));
+   else await saveImageCheck(p,i,sh,{status:"off",attempts:extraUsed,at:Date.now(),
+    reason:"التقييم التلقائي مطفي من الإعدادات"})}
+  renderSceneCheck(i);return{status:"off"}}
+ let correction=opts.correction||null;
+ if(correction){
+  await saveImageCheck(p,i,sh,Object.assign({},correction,{status:"retry-pending",attempts:extraUsed}));
+  report(label+" غير مطابقة ("+(typeof correction.score==="number"?correction.score+"/100":"")+
+   (correction.reason?": "+correction.reason:"")+"). أعيد توليد هذه اللقطة وحدها ببرومبت مصحح، محاولة إضافية "+
+   (extraUsed+1)+"… بقية الصور الناجحة لا تُمس.");
+  await genWithRetry({prompt:correctedShotPrompt(p,i,sh,correction),
+   imageCheck:{status:"pending",attempts:extraUsed+1,at:Date.now(),
+    score:correction.score,reason:correction.reason}},label+" (إعادة مصححة)");
+  extraUsed++;correction=null}
+ else if(!opts.resumeExisting){
+  report("جارٍ توليد "+label+"… (مهلة الطلب "+Math.round(PROD_TIMEOUTS.image/1000)+" ثانية، وتقدر تلغي بأي وقت)");
+  await genWithRetry({imageCheck:{status:"pending",attempts:0,at:Date.now()}},label)}
+ for(;;){
+  throwIfProdCancelled(session);
+  report("جارٍ تقييم توافق "+label+" مع عبارة المشهد والشخصيات والبيت والحجاب… (مهلة الطلب "+
+   Math.round(PROD_TIMEOUTS.vision/1000)+" ثانية)");
+  const result=await evaluateShotImage(p,i,sh,session,{manual:manual});
+  if(result.status==="unevaluated"){
+   await saveImageCheck(p,i,sh,Object.assign({},result,{attempts:extraUsed}));
+   renderSceneCheck(i);
+   report("⚠️ "+label+" غير مقيّمة: "+result.reason+". علّمتها في بطاقة المشهد وأكمل الإنتاج بدون إيقافه، وتقدر تقيّمها يدوياً لاحقاً.");
+   return result}
+  if(result.status==="pass"){
+   await saveImageCheck(p,i,sh,Object.assign({},result,{attempts:extraUsed}));
+   renderSceneCheck(i);
+   report("✅ توافق "+label+" "+result.score+"/100 — "+result.reason);
+   return result}
+  /* fail */
+  if(extraUsed>=maxExtraTotal){
+   const done=Object.assign({},result,{attempts:extraUsed,exhausted:extraUsed>=IMAGE_CHECK.maxExtra});
+   await saveImageCheck(p,i,sh,done);renderSceneCheck(i);
+   report("⛔ توافق "+label+" "+result.score+"/100 — "+result.reason+
+    ". توقفت إعادة توليدها تلقائياً عند حد محاولات التصحيح ("+IMAGE_CHECK.maxExtra+" إضافية كحد أقصى في الإنتاج)، "+
+    "وعلّمتها بوضوح في بطاقة المشهد وأكمل بقية الإنتاج. تقدر تعيدها وحدها يدوياً من بطاقة المشهد.");
+   return done}
+  await saveImageCheck(p,i,sh,Object.assign({},result,{status:"retry-pending",attempts:extraUsed}));
+  renderSceneCheck(i);
+  report("⛔ توافق "+label+" "+result.score+"/100 (أقل من "+IMAGE_CHECK.threshold+"): "+result.reason+
+   ". أعيد توليد هذه اللقطة وحدها فقط ببرومبت مصحح، محاولة إضافية "+(extraUsed+1)+" من "+IMAGE_CHECK.maxExtra+"…");
+  await genWithRetry({prompt:correctedShotPrompt(p,i,sh,result),
+   imageCheck:{status:"pending",attempts:extraUsed+1,at:Date.now(),score:result.score,reason:result.reason}},
+   label+" (إعادة مصححة)");
+  extraUsed++}}
+function manualImageCheckSession(){exhaustedVisionKeys.clear();
+ return{manual:true,scope:"manual",reqCount:0,controller:null,cancelled:false,imageCheckRequests:0,imageCheckFailStreak:0,imageCheckOffReason:""}}
+function sceneCheckMsg(i,msg){try{const el=$("sceneCheckMsg"+i);if(el)el.textContent=sanitizeSecrets(msg)}catch(_){}}
+async function evaluateOneShotManual(i,sh,session){
+ const p=current;const m=await getMedia(p.id+":img:"+i+":"+sh);
+ if(!m){sceneCheckMsg(i,"لقطة "+(sh+1)+" لا صورة لها بعد، فلا شيء لتقييمه.");return null}
+ const old=m.imageCheck;
+ if(old&&old.status==="retry-pending"){
+  sceneCheckMsg(i,"لقطة "+(sh+1)+" مقيّمة أصلاً وغير مطابقة ("+(old.score??"؟")+"/100)، وبانتظار إعادة توليد مصححة وحدها من زرها.");
+  return old}
+ sceneCheckMsg(i,"جارٍ تقييم لقطة "+(sh+1)+" من المشهد "+(i+1)+"…");
+ const result=await evaluateShotImage(p,i,sh,session,{manual:true});
+ const saved=Object.assign({},result,{attempts:(old&&old.attempts)||0,
+  exhausted:result.status==="fail"&&((old&&old.attempts)||0)>=IMAGE_CHECK.maxExtra});
+ await saveImageCheck(p,i,sh,saved);markQualityGateStale(p);await renderSceneCheck(i);await renderProd();
+ sceneCheckMsg(i,result.status==="pass"?"✅ لقطة "+(sh+1)+" توافقها "+result.score+"/100 — "+result.reason:
+  result.status==="fail"?"⛔ لقطة "+(sh+1)+" توافقها "+result.score+"/100 — "+result.reason+
+   ". التقييم اليدوي لا يعيد توليد شيء؛ تقدر تعيد هذه اللقطة وحدها بالتصحيح من زرها.":
+  "⚠️ لقطة "+(sh+1)+" غير مقيّمة: "+result.reason);
+ return saved}
+window.evaluateOneShot=async(i,sh)=>{if(!current||producing||imageCheckManualBusy)return;
+ imageCheckManualBusy=true;
+ try{await evaluateOneShotManual(i,sh,manualImageCheckSession())}
+ catch(e){sceneCheckMsg(i,errText(e,"تعذّر تقييم هذه اللقطة."))}
+ finally{imageCheckManualBusy=false;renderImageCheckSettings()}};
+window.evaluateSceneImages=async i=>{if(!current||producing||imageCheckManualBusy)return;
+ imageCheckManualBusy=true;const session=manualImageCheckSession();
+ let pass=0,fail=0,uneval=0,none=0;
+ try{for(let sh=0;sh<3;sh++){const m=await getMedia(current.id+":img:"+i+":"+sh);
+   if(!m){none++;continue}
+   const r=await evaluateOneShotManual(i,sh,session);
+   if(r&&r.status==="pass")pass++;else if(r&&(r.status==="fail"||r.status==="retry-pending"))fail++;else uneval++}
+  sceneCheckMsg(i,"انتهى تقييم صور المشهد "+(i+1)+": ✅ ناجحة "+pass+"، ⛔ غير مطابقة "+fail+
+   "، ⚠️ غير مقيّمة "+uneval+(none?"، بلا صورة "+none:"")+
+   ". التقييم اليدوي لم يعيد توليد أي صورة؛ الفاشلة تقدر تعيدها وحدها بالتصحيح من زرها.")}
+ catch(e){sceneCheckMsg(i,errText(e,"تعذّر تقييم صور هذا المشهد."))}
+ finally{imageCheckManualBusy=false;renderImageCheckSettings()}};
+window.regenOneShotCorrected=async(i,sh)=>{if(!current||producing||imageCheckManualBusy)return;
+ const p=current;const m=await getMedia(p.id+":img:"+i+":"+sh);
+ const old=m&&m.imageCheck;
+ if(!old||(old.status!=="fail"&&old.status!=="retry-pending")){
+  sceneCheckMsg(i,"هذه اللقطة ليست معلّمة غير مطابقة، فلا إعادة توليد مصححة لها.");return}
+ if(!confirm("إعادة توليد لقطة "+(sh+1)+" من المشهد "+(i+1)+" وحدها ببرومبت مصحح بناءً على سبب فشلها؟ بقية الصور والصوت لا تُمس، والصورة الحالية تبقى حتى تنجح الجديدة."))
+  return;
+ imageCheckManualBusy=true;
+ try{const session=manualImageCheckSession();
+  await generateAndCheckShot(p,i,sh,session,{manual:true,resumeExisting:true,correction:old,
+   extraUsed:old.attempts||0,maxExtraTotal:(old.attempts||0)+1,
+   onStatus:msg=>sceneCheckMsg(i,msg)});
+  markQualityGateStale(p);
+  await renderSceneCheck(i);await renderProd()}
+ catch(e){sceneCheckMsg(i,errText(e,"تعذّرت إعادة توليد هذه اللقطة، والصورة الحالية باقية كما هي."));
+  renderSceneCheck(i)}
+ finally{imageCheckManualBusy=false;renderImageCheckSettings()}};
+
 /* ---------- Gemini TTS ---------- */
 function pcmToWav(b64,rate){const bin=atob(b64);const pcm=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)pcm[i]=bin.charCodeAt(i);
  try{const dv=new DataView(pcm.buffer);const n=Math.floor(pcm.length/2);const fade=Math.min(n,Math.round(rate*0.012));
@@ -1037,9 +1784,9 @@ function cleanTts(t){let x=String(t||"");
  return x.replace(/\s{2,}/g," ").trim()}
 function audioHashOk(ex,scene){if(!ex)return false;const orig=(scene.tts||scene.narration),clean=cleanTts(orig);
  return ex.hash===hash("tts-v3:"+clean)||(clean===String(orig).trim()&&ex.hash===hash("tts-v2:"+orig))}
-async function genAudio(p,i,session){
- return dedupeProd(p.id+":aud:"+i,()=>genAudioOnce(p,i,session||prodSession))}
-async function genAudioOnce(p,i,session){throwIfProdCancelled(session);
+async function genAudio(p,i,session,opts){
+ return dedupeProd(p.id+":aud:"+i,()=>genAudioOnce(p,i,session||prodSession,opts))}
+async function genAudioOnce(p,i,session,opts){throwIfProdCancelled(session);
  const s=p.scenes[i];
  const text=cleanTts(s.tts||s.narration);
  const list=keys.geminiList;let d=null,lastErr=null;
@@ -1048,7 +1795,7 @@ async function genAudioOnce(p,i,session){throwIfProdCancelled(session);
    {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":list[k]},
     body:JSON.stringify({contents:[{parts:[{text,speechMetadata:{style:"Deep, calm, suspenseful Arabic story narrator. Slow, clear delivery with natural pauses at punctuation."}}]}],generationConfig:{responseModalities:["AUDIO"],
      speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Charon"}}}}})},
-   PROD_TIMEOUTS.audio,"Gemini لصوت الراوي",session,r=>r.json());
+   PROD_TIMEOUTS.audio,"Gemini لصوت الراوي",session,r=>r.json(),"audio",!!(opts&&opts.manual));
   if(out.ok){if(!out.data){const msg="رجع رد غير صالح من Gemini لصوت الراوي. أوقفت هذه القطعة، والجاهز محفوظ.";
     throw{kind:"invalid",msg:msg,message:msg}}
    d=out.data;
@@ -1068,19 +1815,40 @@ async function produce(p){if(producing||prodSession||!p)return false;
   return false}
  if(!keys.agnes||!keys.gemini){alert("أدخل مفتاحي Agnes وGemini أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return false}
  const session=beginProduction(p);if(!session)return false;
- exhaustedKeys.clear();p.waiting="";p.producing=true;
+ exhaustedKeys.clear();exhaustedVisionKeys.clear();p.waiting="";p.producing=true;
  const beat=()=>{try{localStorage.setItem("producingLock",
   JSON.stringify({id:p.id,at:Date.now(),tab:PROD_TAB_ID}))}catch(_){}};
  beat();const beatTimer=setInterval(beat,3000);
  try{await putProject(p);
+  /* Fixed visual references first, once: automatically only for a story
+     with no ready shots yet (new production) or one whose references were
+     already started (resume completes the missing). An old ready story
+     with no references gets none automatically; manual button only. A
+     failed reference never stops production (text bible continues). */
+  let refSummary=null;
+  const hasRefPlan=!!(p.visualRefs&&Array.isArray(p.visualRefs.items)&&p.visualRefs.items.length);
+  const readyShotKeys=(await getAllMediaKeys()).filter(id=>id.startsWith(p.id+":img:"));
+  if(hasRefPlan||!readyShotKeys.length){
+   refSummary=await ensureVisualRefs(p,session,{});
+   if(refSummary.missing){/* a reference quota/key failure must not by
+      itself block the shots: give the shots their own attempt on the text
+      bible (if the quota is truly exhausted they stop and auto-resume) */
+    for(const k of[...exhaustedKeys])if(k.startsWith("agnes:"))exhaustedKeys.delete(k);
+    prodStatus("⚠️ المراجع البصرية: جاهز "+refSummary.ready+"/"+refSummary.total+
+    "، والناقص "+refSummary.missing+" سيُستكمل عند الاستئناف. أكمل الإنتاج الآن بالوصف النصي الثابت لنفس البيت والشخصيات…")}}
   for(let i=0;i<p.scenes.length;i++){
    for(let sh=0;sh<3;sh++){throwIfProdCancelled(session);
     const id=p.id+":img:"+i+":"+sh;const ex=await getMedia(id);
-    if(ex&&(ex.hash===hash(shotPrompt(p,p.scenes[i],sh))||ex.hash===hash(bibleShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(candidShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(elementShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(prevShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(naturalShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(legacyShotPrompt(p,p.scenes[i],sh))))continue;
+    const hashOk=ex&&(ex.hash===hash(shotPrompt(p,p.scenes[i],sh))||ex.hash===hash(bibleShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(candidShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(elementShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(prevShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(naturalShotPrompt(p,p.scenes[i],sh))||ex.hash===hash(legacyShotPrompt(p,p.scenes[i],sh)));
+    const checkState=ex&&ex.imageCheck&&ex.imageCheck.status;
+    if(hashOk&&checkState!=="pending"&&checkState!=="retry-pending")continue;
     throwIfProdCancelled(session);
-    prodStatus("جارٍ توليد صورة المشهد "+(i+1)+" لقطة "+(sh+1)+"… (مهلة الطلب "+Math.round(PROD_TIMEOUTS.image/1000)+" ثانية، وتقدر تلغي بأي وقت)");
-    await withProdRetry(()=>genImage(p,i,sh,session),
-     "صورة المشهد "+(i+1)+" لقطة "+(sh+1),session);
+    if(hashOk&&checkState==="pending")
+     await generateAndCheckShot(p,i,sh,session,{resumeExisting:true,extraUsed:ex.imageCheck.attempts||0});
+    else if(hashOk&&checkState==="retry-pending")
+     await generateAndCheckShot(p,i,sh,session,{resumeExisting:true,correction:ex.imageCheck,
+      extraUsed:ex.imageCheck.attempts||0});
+    else await generateAndCheckShot(p,i,sh,session,{});
     p.lastProgress="صور المشهد "+(i+1)+" لقطة "+(sh+1);await putProject(p);await renderProd()}
    throwIfProdCancelled(session);
    const aid=p.id+":aud:"+i;const aex=await getMedia(aid);
@@ -1088,11 +1856,42 @@ async function produce(p){if(producing||prodSession||!p)return false;
     prodStatus("جارٍ توليد صوت المشهد "+(i+1)+"… (مهلة الطلب "+Math.round(PROD_TIMEOUTS.audio/1000)+" ثانية، وتقدر تلغي بأي وقت)");
     await withProdRetry(()=>genAudio(p,i,session),"صوت المشهد "+(i+1),session);
     p.lastProgress="صوت المشهد "+(i+1);await putProject(p);await renderProd()}}
-  p.waiting="";p.producing=false;p.lastProgress="اكتمل";await putProject(p);renderScenes();await renderProd();
-  localStorage.setItem("pendingBackupReminder",JSON.stringify({title:p.title,at:Date.now()}));renderBackupReminder();
-  notifyEvent("اكتملت حلقتك ✅","«"+p.title+"» اكتمل إنتاجها 100%، والفيديو جاهز للمشاهدة والتنزيل. لا تنسَ تنزيل نسخة احتياطية أو رفعها لحسابك.");
-  alert("اكتمل الإنتاج ✅ الفيديو جاهز للمشاهدة والتنزيل.\n⏰ تذكير: نزّل نسخة احتياطية من الشاشة الأولى أو ارفعها لحسابك في GitHub، حتى لا تضيع قصصك إذا تغيّر الرابط أو المتصفح.");
-  return true;
+  /* بوابة الجودة (بند 9): اكتمال الملفات وحده لا يعني نجاح الحلقة.
+     فحص محلي شامل قبل أي إعلان اكتمال أو تنبيه جاهزية نهائي؛ لا إعلان
+     إلا بلا مشاكل ❌ أو بتجاوز صريح مسجل من حسن. p.producing يبقى
+     true أثناء الفحص فإذا أُغلق الموقع وسطه استؤنف الإنتاج من الجاهز
+     (لا يُعاد شيء) وأُعيد الفحص. */
+  p.waiting="";p.lastProgress="اكتملت الملفات، جارٍ فحص بوابة الجودة";
+  await putProject(p);renderScenes();await renderProd();
+  prodStatus("اكتملت ملفات الإنتاج. أفحص الآن بوابة الجودة محلياً قبل إعلان الاكتمال: قصة وصور ومراجع وصوت وموسيقى ومزامنة وملف نهائي…");
+  let gate=null;
+  try{gate=await runQualityGate(p,{auto:true,pendingAnnounce:true})}
+  catch(e){gate=null;
+   p.producing=false;
+   p.waiting="اكتملت ملفات الإنتاج، لكن تعذّر فحص بوابة الجودة ("+errText(e,"خطأ غير متوقع")+
+    ")، فلم أعلن الاكتمال. افحص يدوياً من بطاقة 🚦 بوابة الجودة، والجاهز كله محفوظ ولا يُعاد.";
+   try{await putProject(p);await renderProd()}catch(_){}
+   prodStatus(p.waiting);alert(p.waiting);return false}
+  if(session.cancelled){p.waiting=prodCancelledError().msg;p.producing=false;
+   try{await putProject(p);await renderProd()}catch(_){}
+   prodStatus(p.waiting);return false}
+  p.producing=false;
+  if(gate&&!gate.problems){
+   /* announceCompletion داخل runQualityGate أعلن وسجّل ونبّه */
+   try{await putProject(p);await renderProd()}catch(_){}
+   return true}
+  p.lastProgress="اكتملت الملفات، بوابة الجودة فيها مشاكل";
+  try{await putProject(p);renderQualityGate();await renderProd()}catch(_){}
+  const blockedMsg="اكتملت ملفات الإنتاج، لكن بوابة الجودة 🚦 وجدت "+
+   (gate?gate.problems:"؟")+" مشكلة ❌"+
+   (gate&&gate.warnings?" و"+gate.warnings+" تحذيراً ⚠️":"")+
+   "، فلم أعلن اكتمال الحلقة ولم أرسل تنبيه جاهزية.\n"+
+   "شوف بطاقة «🚦 بوابة الجودة» في صفحة القصة: كل مشكلة معها زر إصلاح يصلحها وحدها فقط، "+
+   "أو اضغط «تجاوز البوابة وإعلان الاكتمال رغم التحذيرات/المشاكل» إن قبلتها كما هي ويُسجَّل تجاوزك مع القصة.";
+  prodStatus(blockedMsg);alert(blockedMsg);
+  const gateEl=$("qualityGateCard");
+  if(gateEl&&gateEl.scrollIntoView)gateEl.scrollIntoView({behavior:"smooth"});
+  return false;
  }catch(e){const kind=e&&e.kind;
   if(kind==="cancelled"||session.cancelled){
    /* User cancel: ready pieces and lastProgress stay exactly as saved;
@@ -1101,19 +1900,22 @@ async function produce(p){if(producing||prodSession||!p)return false;
    p.waiting=prodCancelledError().msg;p.producing=false;
    try{await putProject(p);await renderProd()}catch(_){}
    prodStatus(p.waiting);return false}
-  p.waiting=(e&&e.msg)||"توقف الإنتاج، وسيكمل من الناقص فقط عند رجوعك للموقع.";
+  p.waiting=errText(e,"توقف الإنتاج، وسيكمل من الناقص فقط عند رجوعك للموقع.");
   /* Quota/transient/other failures keep p.producing=true so the existing
      auto-resume on reopen continues from the missing piece only. A rejected
      key/request/invalid reply would fail identically on reopen, so it stops
-     auto-resume but keeps waiting + every ready piece for manual resume. */
-  p.producing=!(kind==="key"||kind==="request"||kind==="invalid");
+     auto-resume but keeps waiting + every ready piece for manual resume.
+     A request-cap stop (item 10) also stops auto-resume: reopening would
+     only hit the same cap again; Hassan resumes manually from the missing
+     pieces, tomorrow for a day cap. */
+  p.producing=!(kind==="key"||kind==="request"||kind==="invalid"||isCapError(e));
   if(!p.waiting.includes("الناقص"))p.waiting+=p.producing?
    " الجاهز محفوظ، وسيكمل من الناقص فقط عند رجوعك للموقع.":
    " الجاهز محفوظ؛ بعد إصلاح السبب اضغط «أنتج الفيديو كاملاً» ويكمل من الناقص فقط.";
   try{await putProject(p);await renderProd()}catch(_){}
   if(kind==="quota")notifyEvent("توقف الإنتاج بانتظار الحصة ⏳","«"+p.title+"»: "+p.waiting);
   alert(p.waiting);return false}
- finally{clearInterval(beatTimer);clearOwnProducingLock();endProduction(session)}}
+ finally{clearInterval(beatTimer);clearOwnProducingLock();endProduction(session);renderVisualRefs()}}
 /* ---------- create story: AI writing only, NO local template ----------
    If every writing engine fails, creation STOPS: no template story is
    opened or saved as if it were AI-written. The failure message lists each
@@ -1126,7 +1928,7 @@ let lastFailedWrite=null;
 function loadWritePartial(){try{const p=JSON.parse(localStorage.getItem("pendingWrite")||"null");
  return p&&p.v===1&&p.outline?p:null}catch(_){return null}}
 function saveWritePartial(p){try{localStorage.setItem("pendingWrite",
- JSON.stringify(Object.assign({v:1,updatedAt:Date.now()},p)))}catch(_){}}
+ JSON.stringify(cleanForExport(Object.assign({v:1,updatedAt:Date.now()},p))))}catch(_){}}
 function clearWritePartial(){try{localStorage.removeItem("pendingWrite")}catch(_){}}
 function writePartialStageLabel(p){
  if(!p)return"";
@@ -1160,13 +1962,13 @@ async function runWriteFlow(req,resume){
   catch(saveErr){
    lastFailedWrite={mode:req.invent?"invent":"idea",idea:req.idea,n:req.n};
    try{$("createMsg").textContent="اكتملت كتابة القصة لكن تعذّر حفظها على هذا الجهاز ("+
-    ((saveErr&&saveErr.msg)||"خطأ حفظ غير معروف")+
+    errText(saveErr,"خطأ حفظ غير معروف")+
     "). ما ضاع الجاهز: اضغط زر إعادة المحاولة ويكمل من حيث توقف بدون إعادة المراحل الناجحة."}catch(_){}
    show("new");return}
   clearWritePartial();lastFailedWrite=null;renderRetryWrite();
  }catch(e){
   if(e&&e.kind==="cancelled"){restoreSnapshot();
-   try{$("createMsg").textContent=e.msg}catch(_){}}
+   try{$("createMsg").textContent=errText(e)}catch(_){}}
   else{
    lastFailedWrite={mode:req.invent?"invent":"idea",idea:req.idea,n:req.n};
    const p=loadWritePartial();
@@ -1174,7 +1976,7 @@ async function runWriteFlow(req,resume){
     "\nتوقّف إنشاء القصة، وما فُتح ولا انحفظ أي قالب محلي. حُفظ ما نجح من الكتابة: "+
      writePartialStageLabel(p)+". اضغط زر إعادة المحاولة ويكمل من هناك، والجاهز لا يُعاد.":
     "\nتوقّف إنشاء القصة، وما انحفظت أي قصة ولا فُتح قالب محلي. اضغط زر إعادة المحاولة متى ما حبيت، أو جرّب فكرة ثانية.";
-   try{$("createMsg").textContent=writeErrorMessage(e)+kept}catch(_){}
+   try{$("createMsg").textContent=sanitizeSecrets(writeErrorMessage(e)+kept)}catch(_){}
    show("new")}}
  finally{endWriting();renderRetryWrite()}}
 $("btnCreate").onclick=async()=>{const idea=$("idea").value.trim();
@@ -1199,26 +2001,32 @@ function saveNotifySettings(n){localStorage.setItem("notifySettings",JSON.string
 function browserNotify(title,body){
  if(!("Notification" in window))return false;
  if(Notification.permission!=="granted")return false;
- try{new Notification(title,{body,dir:"rtl",lang:"ar"});return true}catch(_){return false}}
-async function telegramNotify(text,n){n=n||notifySettings();
+ try{new Notification(sanitizeSecrets(title),{body:sanitizeSecrets(body),dir:"rtl",lang:"ar"});return true}catch(_){return false}}
+async function telegramNotify(text,n,opts){n=n||notifySettings();
  if(!n.tgToken||!n.tgChat)throw new Error("أدخل رمز البوت ومعرّف المحادثة أولاً.");
+ text=sanitizeSecrets(text);
  let out;try{out=await fetchProd("https://api.telegram.org/bot"+encodeURIComponent(n.tgToken)+"/sendMessage",
   {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:n.tgChat,text})},
-  PROD_TIMEOUTS.notify,"تيليجرام",null,null)}catch(e){throw new Error(e.msg||"تعذّر إرسال تنبيه تيليجرام.")}
+  PROD_TIMEOUTS.notify,"تيليجرام",null,null,"notify",!!(opts&&opts.manual))}catch(e){throw new Error(errText(e,"تعذّر إرسال تنبيه تيليجرام."))}
  if(!out.ok)throw new Error("رفض تيليجرام الإرسال (رمز "+out.status+"). تأكد من الرمز والمعرّف، وأنك ضغطت Start عند بوتك.");
  return true}
-async function webhookNotify(text,n){n=n||notifySettings();
+async function webhookNotify(text,n,opts){n=n||notifySettings();
  if(!n.waWebhook)throw new Error("لا يوجد رابط webhook محفوظ.");
- let out;try{out=await fetchProd(n.waWebhook,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})},
-  PROD_TIMEOUTS.notify,"خدمة التنبيه الوسيطة",null,null)}catch(e){throw new Error(e.msg||"تعذّر إرسال التنبيه.")}
+ let hookUrl=null;try{hookUrl=new URL(String(n.waWebhook))}catch(_){}
+ if(!hookUrl||hookUrl.protocol!=="https:")
+  throw new Error("رابط الـ webhook المحفوظ ليس https صالحاً، فلم أرسل إليه شيئاً. صحّحه من الإعدادات.");
+ text=sanitizeSecrets(text);
+ let out;try{out=await fetchProd(hookUrl.toString(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})},
+  PROD_TIMEOUTS.notify,"خدمة التنبيه الوسيطة",null,null,"notify",!!(opts&&opts.manual))}catch(e){throw new Error(errText(e,"تعذّر إرسال التنبيه."))}
  if(!out.ok)throw new Error("خدمتك الوسيطة ردّت بخطأ (رمز "+out.status+").");
  return true}
 async function notifyEvent(title,body){const n=notifySettings();
+ title=sanitizeSecrets(title);body=sanitizeSecrets(body);
  if(!n.enabled)return{skipped:true};
  const out={browser:false,telegram:false,whatsapp:false};
  if(n.browser)out.browser=browserNotify(title,body);
- if(n.telegram&&n.tgToken&&n.tgChat){try{out.telegram=await telegramNotify(title+"\n"+body,n)}catch(e){out.telegramError=e.message}}
- if(n.whatsapp&&n.waWebhook){try{out.whatsapp=await webhookNotify(title+"\n"+body,n)}catch(e){out.whatsappError=e.message}}
+ if(n.telegram&&n.tgToken&&n.tgChat){try{out.telegram=await telegramNotify(title+"\n"+body,n)}catch(e){out.telegramError=errText(e)}}
+ if(n.whatsapp&&n.waWebhook){try{out.whatsapp=await webhookNotify(title+"\n"+body,n)}catch(e){out.whatsappError=errText(e)}}
  return out}
 function renderNotifySettings(){const n=notifySettings();
  $("notifyMaster").checked=!!n.enabled;$("notifyBrowser").checked=!!n.browser;
@@ -1250,9 +2058,9 @@ $("btnNotifyTest").onclick=()=>{
  $("notifyMsg").textContent="أُرسل تنبيه تجريبي؛ إذا لم تره فتأكد أن تنبيهات المتصفح غير مكتومة في جهازك."};
 $("btnTgTest").onclick=async()=>{const n=collectNotifySettings();saveNotifySettings(n);
  $("notifyMsg").textContent="جارٍ إرسال رسالة تجريبية إلى تيليجرام…";
- try{await telegramNotify("🔔 تجربة تنبيه من استوديو قصصك: هكذا سيصلك خبر اكتمال الحلقة.",n);
+ try{await telegramNotify("🔔 تجربة تنبيه من استوديو قصصك: هكذا سيصلك خبر اكتمال الحلقة.",n,{manual:true});
   $("notifyMsg").textContent="وصلت الرسالة التجريبية إلى تيليجرام ✅ فعّل خيار تيليجرام أعلاه ليصلك تنبيه كل حلقة."}
- catch(e){$("notifyMsg").textContent=e.message}};
+ catch(e){$("notifyMsg").textContent=errText(e)}};
 $("btnMailReady").onclick=()=>{const n=collectNotifySettings();saveNotifySettings(n);
  if(!n.email){$("notifyMsg").textContent="أدخل بريدك الإلكتروني أولاً.";return}
  const subject=encodeURIComponent("تنبيه استوديو القصص");
@@ -1271,7 +2079,7 @@ function renderKeyStates(){renderKeyList("agnes","Agnes");renderKeyList("gemini"
  $("agnesKey").value="";$("geminiKey").value="";$("groqKey").value="";$("openrouterKey").value=""}
 function addKey(name,label){const v=$(name+"Key").value.trim();if(!v){alert("الصق المفتاح أولاً.");return}
  const list=keyList(name);if(list.includes(v)){alert("هذا المفتاح مضاف أصلاً.");return}
- list.push(v);saveKeyList(name,list);exhaustedKeys.clear();try{exhaustedTextKeys.clear();exhaustedGroqKeys.clear();exhaustedOpenrouterKeys.clear()}catch(_){}renderKeyStates();
+ list.push(v);saveKeyList(name,list);exhaustedKeys.clear();try{exhaustedTextKeys.clear();exhaustedGroqKeys.clear();exhaustedOpenrouterKeys.clear();exhaustedVisionKeys.clear()}catch(_){}renderKeyStates();
  alert("أُضيف مفتاح "+label+" رقم "+list.length+" وحُفظ على جهازك فقط.")}
 $("saveAgnes").onclick=()=>addKey("agnes","Agnes");
 $("saveGemini").onclick=()=>addKey("gemini","Gemini");
@@ -1284,13 +2092,13 @@ $("btnVoiceTest").onclick=async()=>{if(!keys.gemini){alert("أدخل مفتاح 
  try{const tmp={id:"voicetest",scenes:[{narration:"في تلك الليلة، لم يكن في البيت أحد، سوى صوت المفتاح وهو يدور ببطء في القفل.",
    tts:"فِي تِلْكَ اللَّيْلَةِ، لَمْ يَكُنْ فِي الْبَيْتِ أَحَدٌ، سِوَى صَوْتِ الْمِفْتَاحِ وَهُوَ يَدُورُ بِبُطْءٍ فِي الْقُفْلِ."}]};
   if(!(await getMedia("voicetest:aud:0")))
-   await withProdRetry(()=>genAudio(tmp,0,null),"عيّنة صوت الراوي",null,
+   await withProdRetry(()=>genAudio(tmp,0,null,{manual:true}),"عيّنة صوت الراوي",null,
     msg=>{$("voiceTestMsg").textContent=msg});
   const m=await getMedia("voicetest:aud:0");const vurl=URL.createObjectURL(m.blob);
   const a=new Audio(vurl);a.onended=a.onerror=()=>revokeUrl(vurl);
   try{await a.play()}catch(e){revokeUrl(vurl);throw e}
   $("voiceTestMsg").textContent="هذا صوت الراوي الثابت لكل الحلقات."}
- catch(e){$("voiceTestMsg").textContent=e.msg||"تعذّر توليد العيّنة."}
+ catch(e){$("voiceTestMsg").textContent=errText(e,"تعذّر توليد العيّنة.")}
  finally{try{$("btnVoiceTest").disabled=false}catch(_){}}};
 /* ---------- backup / restore / GitHub sync ---------- */
 const OFFICIAL_LINK="https://raw.githack.com/hassanalasaba7-bit/story-studio/main/index.html";
@@ -1311,22 +2119,198 @@ async function b64ToBlob(b64,type){const CH=65536,parts=[];let n=0;
  return new Blob(parts,{type})}
 function b64ToText(b64){const bin=atob(String(b64).replace(/\s/g,""));const bytes=new Uint8Array(bin.length);
  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes)}
+/* ---------- backup integrity (audit item 10) ----------
+   New backups (version 2) carry a SHA-256 fingerprint of their exact
+   payload (app/version/exportedAt/projects/media, i.e. the whole file
+   without the integrity member itself), computed incrementally while the
+   backup streams out chunk by chunk, so creation never loads the whole
+   backup into memory (crypto.subtle.digest is one-shot and would force
+   exactly that; the incremental hasher below is plain SHA-256 and is
+   verified against the platform digest in tests). On restore, structure
+   is validated completely (fields, types, stories, scenes, media ids,
+   base64 shape, size limits, duplicates) and the fingerprint is
+   recomputed (crypto.subtle when available, the same incremental hasher
+   otherwise) and compared BEFORE any current data is touched: a modified
+   or corrupted backup is rejected with a clear Arabic message and current
+   stories are untouched. Old backups without a fingerprint (version 1)
+   get the same strict structure check plus an explicit warning and
+   Hassan's confirmation before anything is restored. The same path serves
+   the file restore and the GitHub restore. Keys never enter a backup:
+   projects pass through cleanForExport (secret-named fields dropped,
+   every string scrubbed) and media metadata is sanitized, so a planted
+   or echoed key cannot ride along. */
+function sha256Hasher(){
+ const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+ const w=new Uint32Array(64),enc=new TextEncoder();
+ let buf=new Uint8Array(0),total=0;
+ function process(block){
+  for(let i=0;i<16;i++)w[i]=(block[i*4]<<24)|(block[i*4+1]<<16)|(block[i*4+2]<<8)|block[i*4+3];
+  for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];
+   const s0=((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3);
+   const s1=((y>>>17)|(y<<15))^((y>>>19)|(y<<13))^(y>>>10);
+   w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+  let a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+  for(let i=0;i<64;i++){
+   const S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));
+   const ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])|0;
+   const S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));
+   const mj=(a&b)^(a&c)^(b&c),t2=(S0+mj)|0;
+   h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
+  H=[(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,
+     (H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0]}
+ return{
+  update(data){const bytes=typeof data==="string"?enc.encode(data):data;
+   total+=bytes.length;
+   const merged=new Uint8Array(buf.length+bytes.length);
+   merged.set(buf);merged.set(bytes,buf.length);
+   let off=0;
+   while(merged.length-off>=64){process(merged.subarray(off,off+64));off+=64}
+   buf=merged.slice(off)},
+  hex(){const bitHi=Math.floor(total/0x20000000),bitLo=(total<<3)>>>0;
+   const padLen=buf.length<56?56-buf.length:120-buf.length;
+   const tail=new Uint8Array(buf.length+padLen+8);
+   tail.set(buf);tail[buf.length]=0x80;
+   const dv=new DataView(tail.buffer);
+   dv.setUint32(tail.length-8,bitHi>>>0);dv.setUint32(tail.length-4,bitLo);
+   for(let off=0;off<tail.length;off+=64)process(tail.subarray(off,off+64));
+   return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")}}}
+async function backupHashHex(text){
+ try{if(typeof crypto!=="undefined"&&crypto.subtle&&crypto.subtle.digest){
+   const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+   return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("")}}catch(_){}
+ const h=sha256Hasher();
+ for(let i=0;i<text.length;){let end=Math.min(text.length,i+1048576);
+  if(end<text.length){const cc=text.charCodeAt(end-1);
+   if(cc>=0xd800&&cc<=0xdbff)end++}
+  h.update(text.slice(i,end));i=end;await yieldMain()}
+ return h.hex()}
+function backupMediaJson(m){return'{"id":'+JSON.stringify(m.id)+
+ (m.hash!==undefined?',"hash":'+JSON.stringify(m.hash):"")+
+ (m.imageCheck?',"imageCheck":'+JSON.stringify(m.imageCheck):"")+
+ (m.ref?',"ref":'+JSON.stringify(m.ref):"")+
+ ',"type":'+JSON.stringify(m.type||"")+',"data":'+JSON.stringify(m.data||"")+"}"}
+function backupCanonicalText(d){
+ return'{"app":"independent-studio","version":2,"exportedAt":'+
+  JSON.stringify(d.exportedAt)+',"projects":'+JSON.stringify(d.projects)+
+  ',"media":['+(d.media||[]).map(backupMediaJson).join(",")+"]}"}
+const BACKUP_LIMITS={projects:100,scenesPerProject:40,media:3000,
+ mediaDataChars:60000000,titleChars:500,narrationChars:12000,idChars:160};
+function backupErrors(d){const errs=[];
+ const bad=m=>{if(errs.length<8)errs.push(m)};
+ if(!d||typeof d!=="object"||Array.isArray(d))
+  return["الملف ليس كائن نسخة احتياطية"];
+ if(d.app!=="independent-studio")bad("هذا الملف ليس نسخة من استوديو القصص");
+ if(d.version!==1&&d.version!==2)
+  bad("إصدار النسخة غير معروف ("+sanitizeSecrets(String(d.version))+")");
+ if(d.version===2&&(!d.exportedAt||typeof d.exportedAt!=="string"||
+   isNaN(Date.parse(d.exportedAt))))
+  bad("تاريخ إنشاء النسخة ناقص أو غير صالح");
+ if(!Array.isArray(d.projects))bad("قائمة القصص ناقصة");
+ else{if(d.projects.length>BACKUP_LIMITS.projects)
+   bad("عدد القصص أكبر من الحد المعقول");
+  const seen=new Set();
+  d.projects.forEach((p,i)=>{const at="القصة رقم "+(i+1);
+   if(!p||typeof p!=="object"||Array.isArray(p)){bad(at+" ليست كائناً صالحاً");return}
+   if(typeof p.id!=="string"||!p.id||p.id.length>BACKUP_LIMITS.idChars||
+      /[\s:]/.test(p.id))bad(at+": معرّف غير صالح");
+   else if(seen.has(p.id))bad(at+": معرّف مكرر");else seen.add(p.id);
+   if(typeof p.title!=="string"||!p.title.trim()||
+      p.title.length>BACKUP_LIMITS.titleChars)bad(at+": العنوان ناقص أو طويل جداً");
+   for(const f of["idea","consistency","hook","thumbText","nextTeaser",
+        "waiting","lastProgress"])
+    if(p[f]!==undefined&&p[f]!==null&&typeof p[f]!=="string")
+     bad(at+": حقل "+f+" ليس نصاً");
+   if(p.created!==undefined&&typeof p.created!=="number")
+    bad(at+": تاريخ الإنشاء ليس رقماً");
+   if(p.characters!==undefined&&p.characters!==null&&
+      !Array.isArray(p.characters))bad(at+": الشخصيات ليست قائمة");
+   for(const f of["publish","reviewReport","qualityGate"])
+    if(p[f]!==undefined&&p[f]!==null&&typeof p[f]!=="object")
+     bad(at+": حقل "+f+" غير صالح");
+   if(p.visualRefs!==undefined&&p.visualRefs!==null){
+    if(typeof p.visualRefs!=="object"||!Array.isArray(p.visualRefs.items)||
+       p.visualRefs.items.length>5)bad(at+": المراجع البصرية غير صالحة");
+    else for(const it of p.visualRefs.items)
+     if(!sanitizeVisualRefMeta(it)){bad(at+": مرجع بصري غير صالح");break}}
+   if(!Array.isArray(p.scenes)||!p.scenes.length||
+      p.scenes.length>BACKUP_LIMITS.scenesPerProject)
+    bad(at+": المشاهد ناقصة أو أكثر من الحد المعقول");
+   else p.scenes.forEach((sc,j)=>{const sat=at+" مشهد "+(j+1);
+    if(!sc||typeof sc!=="object"){bad(sat+" غير صالح");return}
+    if(typeof sc.narration!=="string"||!sc.narration.trim()||
+       sc.narration.length>BACKUP_LIMITS.narrationChars)
+     bad(sat+": نص الراوي ناقص أو طويل جداً");
+    for(const f of["tts","visual","prompt"])
+     if(sc[f]!==undefined&&sc[f]!==null&&typeof sc[f]!=="string")
+      bad(sat+": حقل "+f+" ليس نصاً")})})}
+ if(d.media!==undefined&&!Array.isArray(d.media))bad("قائمة الوسائط غير صالحة");
+ else{const media=d.media||[];
+  if(media.length>BACKUP_LIMITS.media)bad("عدد الوسائط أكبر من الحد المعقول");
+  const seenM=new Set();
+  media.forEach((m,i)=>{const at="الوسيط رقم "+(i+1);
+   if(!m||typeof m!=="object"){bad(at+" غير صالح");return}
+   if(typeof m.id!=="string"||
+      !/^[^:\s]{1,160}:(img:\d+:\d+|aud:\d+|ref:[A-Za-z0-9_-]{1,24})$/.test(m.id))
+    bad(at+": معرّف غير صالح");
+   else if(seenM.has(m.id))bad(at+": معرّف مكرر");else seenM.add(m.id);
+   if(m.type!==undefined&&m.type!==null&&(typeof m.type!=="string"||
+      !/^$|^[a-z]+\/[a-z0-9.+-]+$/i.test(m.type)))
+    bad(at+": نوع الملف غير صالح");
+   if(typeof m.data!=="string"||m.data.length%4!==0||
+      m.data.length>BACKUP_LIMITS.mediaDataChars||
+      !/^[A-Za-z0-9+/]*={0,2}$/.test(m.data))
+    bad(at+": بيانات الملف تالفة أو ليست Base64 صالحة");
+   if(m.hash!==undefined&&typeof m.hash!=="string")
+    bad(at+": بصمة القطعة غير صالحة");
+   if(m.imageCheck!==undefined&&m.imageCheck!==null&&
+      !sanitizeImageCheck(m.imageCheck))bad(at+": تقييم الصورة غير صالح");
+   if(m.ref!==undefined&&m.ref!==null&&!sanitizeVisualRefMeta(m.ref))
+    bad(at+": بيانات المرجع غير صالحة")})}
+ if(d.integrity!==undefined){const g=d.integrity;
+  if(!g||typeof g!=="object"||g.algo!=="SHA-256"||
+     !/^[0-9a-f]{64}$/.test(String(g.hash||"")))
+   bad("بصمة التحقق ناقصة أو غير صالحة الشكل");
+  else if(typeof g.projects==="number"&&Array.isArray(d.projects)&&
+     g.projects!==d.projects.length)bad("عدد القصص لا يطابق بصمة النسخة");
+  else if(typeof g.media==="number"&&Array.isArray(d.media)&&
+     g.media!==d.media.length)bad("عدد الوسائط لا يطابق بصمة النسخة")}
+ return errs}
 /* النسخة الاحتياطية تُبنى على دفعات: وسيط واحد في الذاكرة كل مرة،
    وتُبثّ قطعاً صغيرة إلى وجهتها (أجزاء Blob للتنزيل، أو مرمّز Base64
    متدفق للرفع) فلا توجد نسخة JSON كاملة ولا كائن يحمل كل الوسائط معاً.
-   الصيغة نفسها كما قبل حرفياً، فالنسخ القديمة تُسترجع كما هي. */
+   الصيغة إصدار 2 ببصمة SHA-256 في آخر الملف (بند 10)، والنسخ القديمة
+   إصدار 1 بلا بصمة تُسترجع بعد فحص صارم وتحذير وموافقة صريحة. */
 async function streamBackup(emit,onProgress){
- const projects=await getAllProjects();
- await emit('{"app":"independent-studio","version":1,"exportedAt":'+JSON.stringify(new Date().toISOString())+',"projects":'+JSON.stringify(projects)+',"media":[');
+ const projects=cleanForExport(await getAllProjects());
+ const hasher=sha256Hasher();
+ const send=async t=>{hasher.update(t);await emit(t)};
+ await send('{"app":"independent-studio","version":2,"exportedAt":'+
+  JSON.stringify(new Date().toISOString())+',"projects":'+
+  JSON.stringify(projects)+',"media":[');
  const ids=await getAllMediaKeys();let count=0;
  for(const id of ids){let m=await getMedia(id);if(!m||!m.blob)continue;
-  await emit((count?",":"")+'{"id":'+JSON.stringify(m.id)+(m.hash!==undefined?',"hash":'+JSON.stringify(m.hash):"")+',"type":'+JSON.stringify(m.blob.type||"")+',"data":"');
-  await emitBlobB64(m.blob,emit);
-  await emit('"}');m=null;count++;
+  await send((count?",":"")+'{"id":'+JSON.stringify(m.id)+
+   (m.hash!==undefined?',"hash":'+JSON.stringify(m.hash):"")+
+   (m.imageCheck?',"imageCheck":'+JSON.stringify(sanitizeImageCheck(m.imageCheck)||m.imageCheck):"")+
+   (m.ref?',"ref":'+JSON.stringify(sanitizeVisualRefMeta(m.ref)||m.ref):"")+
+   ',"type":'+JSON.stringify(m.blob.type||"")+',"data":"');
+  await emitBlobB64(m.blob,send);
+  await send('"}');m=null;count++;
   if(onProgress)onProgress(count,ids.length);
   await yieldMain()}
- await emit("]}");
- return{projectCount:projects.length,mediaCount:count}}
+ hasher.update("]}");
+ const hashHex=hasher.hex();
+ await emit('],"integrity":{"algo":"SHA-256","hash":"'+hashHex+
+  '","projects":'+projects.length+',"media":'+count+"}}");
+ return{projectCount:projects.length,mediaCount:count,hash:hashHex}}
 /* مرمّز Base64 متدفق لنص يُبثّ قطعاً (رفع GitHub): يحمل باقي 0-2 بايت
    بين القطع فقط، ويخرج قطعاً جاهزة لأجزاء جسم الطلب دون سلسلة كاملة. */
 function b64StreamEncoder(out){let carry=new Uint8Array(0);const enc=new TextEncoder();let n=0;
@@ -1340,46 +2324,84 @@ function b64StreamEncoder(out){let carry=new Uint8Array(0);const enc=new TextEnc
    carry=bytes.slice(usable)},
   finish(){if(carry.length){let bin="";for(const b of carry)bin+=String.fromCharCode(b);
    out.push(btoa(bin));carry=new Uint8Array(0)}}}}
-async function applyBackup(d){if(!d||d.app!=="independent-studio"||!Array.isArray(d.projects))throw new Error("bad");
- const existing=await getAllProjects();
- for(const p of d.projects){const ex=existing.find(x=>x.id===p.id);
-  if(ex&&ex.title!==p.title){p.id=p.id+"-r"+Date.now()+"-"+Math.random().toString(36).slice(2,6);await putProject(p)}
+async function applyBackup(d,opts){opts=opts||{};
+ const errs=backupErrors(d);
+ if(errs.length)throw new Error("رفضت استرجاع هذه النسخة لأن بنيتها غير سليمة: "+
+  errs.join("؛ ")+". لم يُمسّ أي شيء من قصصك الحالية.");
+ const hasIntegrity=!!(d.integrity&&d.integrity.hash);
+ if(d.version===2&&!hasIntegrity)
+  throw new Error("رفضت استرجاع هذه النسخة: إصدارها جديد لكن بصمة التحقق مفقودة، فقد تكون معدّلة. لم يُمسّ أي شيء من قصصك الحالية.");
+ if(hasIntegrity){
+  const actual=await backupHashHex(backupCanonicalText(d));
+  if(actual!==d.integrity.hash)
+   throw new Error("رفضت استرجاع هذه النسخة: بصمة التحقق لا تطابق محتواها، فالملف معدّل أو تالف. لم يُمسّ أي شيء من قصصك الحالية، وجرّب نسخة أخرى سليمة.")}
+ else{
+  const warn="⚠️ هذه نسخة احتياطية قديمة بلا بصمة تحقق، فلا أستطيع التأكد أنها لم تُعدَّل أو تتلف. فحصت بنيتها بصرامة ووجدتها سليمة الشكل ("+
+   d.projects.length+" قصة، "+(d.media||[]).length+
+   " وسيطاً). الاسترجاع سيضيف/يحدّث قصص النسخة على هذا المتصفح. هل توافق على استرجاعها رغم غياب البصمة؟";
+  let ok=false;
+  if(typeof opts.confirmLegacy==="function")ok=await opts.confirmLegacy(warn);
+  else if(opts.confirmLegacy===true)ok=true;
+  else if(typeof confirm!=="undefined")ok=confirm(warn);
+  if(!ok){const msg="ألغيت استرجاع النسخة القديمة بلا بصمة. لم يُمسّ أي شيء من قصصك الحالية.";
+   throw{kind:"legacy-cancelled",msg:msg,message:msg}}}
+ /* البنية والبصمة (أو موافقة النسخة القديمة) اجتازت؛ الآن فقط نلمس البيانات */
+ const projects=cleanForExport(d.projects);
+ const existing=await getAllProjects();const idMap={};
+ for(const p of projects){const ex=existing.find(x=>x.id===p.id);
+  if(ex&&ex.title!==p.title){const oldId=p.id;
+   p.id=p.id+"-r"+Date.now()+"-"+Math.random().toString(36).slice(2,6);
+   idMap[oldId]=p.id;await putProject(p)}
   else if(!ex)await putProject(p)}
- const media=d.media||[];
+ const media=d.media||[];let mediaCount=0;
  for(let k=0;k<media.length;k++){const m=media[k];media[k]=null; /* تحرير سلسلة Base64 فور أخذها */
-  if(m&&m.id)await putMedia({id:m.id,hash:m.hash,blob:await b64ToBlob(m.data||"",m.type)});
+  if(m&&m.id){let mid=m.id;
+   for(const oldId of Object.keys(idMap))
+    if(mid.startsWith(oldId+":")){mid=idMap[oldId]+mid.slice(oldId.length);break}
+   const rec={id:mid,hash:m.hash,blob:await b64ToBlob(m.data||"",m.type)};
+   const ic=sanitizeImageCheck(m.imageCheck);if(ic)rec.imageCheck=ic;
+   const rf=sanitizeVisualRefMeta(m.ref);if(rf)rec.ref=rf;await putMedia(rec);
+   mediaCount++}
   await yieldMain()}
- localStorage.setItem("seeded","1");await renderHome()}
+ localStorage.setItem("seeded","1");await renderHome();
+ return{projectCount:projects.length,mediaCount:mediaCount,legacy:!hasIntegrity}}
 function clearBackupReminder(){localStorage.removeItem("pendingBackupReminder");renderBackupReminder()}
 function renderBackupReminder(){const el=$("backupReminder");if(!el)return;let r=null;
  try{r=JSON.parse(localStorage.getItem("pendingBackupReminder")||"null")}catch(_){}
  if(r&&r.title){el.style.display="block";
-  $("backupReminderText").textContent="اكتمل إنتاج «"+r.title+"». نزّل نسخة احتياطية أو ارفعها لحسابك الآن حتى لا تضيع إذا تغيّر الرابط أو المتصفح."}
+  $("backupReminderText").textContent="اكتمل إنتاج «"+sanitizeSecrets(r.title)+"». نزّل نسخة احتياطية أو ارفعها لحسابك الآن حتى لا تضيع إذا تغيّر الرابط أو المتصفح."}
  else el.style.display="none"}
 async function downloadBackup(msgEl){msgEl.textContent="جارٍ تجهيز النسخة الاحتياطية…";
  try{const parts=[];
-  await streamBackup(s=>{parts.push(s)},
+  const info=await streamBackup(s=>{parts.push(s)},
    (done,total)=>{msgEl.textContent="جارٍ تجهيز النسخة الاحتياطية… وسائط "+done+"/"+total});
   const blob=new Blob(parts,{type:"application/json"});parts.length=0;
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download="نسخة-استوديو-القصص.json";document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>revokeUrl(a.href),4000);clearBackupReminder();
-  msgEl.textContent="نزلت النسخة الاحتياطية ✅ (بدون المفاتيح). احفظ الملف عندك."}
- catch(_){msgEl.textContent="تعذّر تجهيز النسخة الاحتياطية. جرّب مرة أخرى."}}
+  msgEl.textContent="نزلت النسخة الاحتياطية ✅ ("+info.projectCount+" قصة، "+info.mediaCount+
+   " وسيطاً، بدون المفاتيح، وبصمة تحقق SHA-256 تبدأ بـ "+info.hash.slice(0,12)+
+   "). احفظ الملف عندك، وعند الاسترجاع تُفحص البصمة قبل لمس قصصك."}
+ catch(e){msgEl.textContent=errText(e,"تعذّر تجهيز النسخة الاحتياطية. جرّب مرة أخرى.")}}
 async function restoreFromFile(file,msgEl){if(!file)return;
- try{const d=JSON.parse(await file.text());await applyBackup(d);
-  msgEl.textContent="استُعيدت النسخة ✅ افتح «قصصي السابقة» وستجد قصصك."}
- catch(_){msgEl.textContent="هذا الملف ليس نسخة احتياطية صالحة."}}
+ try{let d;
+  try{d=JSON.parse(await file.text())}
+  catch(_){throw new Error("هذا الملف ليس نسخة احتياطية صالحة (ليس JSON سليماً). لم يُمسّ أي شيء من قصصك الحالية.")}
+  const info=await applyBackup(d);
+  msgEl.textContent="استُعيدت النسخة ✅ ("+info.projectCount+" قصة، "+info.mediaCount+" وسيطاً"+
+   (info.legacy?"، نسخة قديمة بلا بصمة وافقتَ عليها بعد التحذير":"، وبصمة تحققها سليمة")+
+   "). افتح «قصصي السابقة» وستجد قصصك."}
+ catch(e){msgEl.textContent=errText(e,"هذا الملف ليس نسخة احتياطية صالحة. لم يُمسّ أي شيء من قصصك الحالية.")}}
 $("btnBackup").onclick=()=>downloadBackup($("backupMsg"));
 $("btnBackupHome").onclick=()=>downloadBackup($("homeBackupMsg"));
 $("btnReminderBackup").onclick=()=>downloadBackup($("homeBackupMsg"));
 $("btnReminderLater").onclick=()=>{$("backupReminder").style.display="none"};
-$("restoreFile").onchange=e=>restoreFromFile(e.target.files[0],$("backupMsg"));
-$("restoreFileHome").onchange=e=>restoreFromFile(e.target.files[0],$("homeBackupMsg"));
+$("restoreFile").onchange=e=>{const f=e.target.files[0];e.target.value="";restoreFromFile(f,$("backupMsg"))};
+$("restoreFileHome").onchange=e=>{const f=e.target.files[0];e.target.value="";restoreFromFile(f,$("homeBackupMsg"))};
 $("btnCopyOfficial").onclick=async()=>{try{await navigator.clipboard.writeText(OFFICIAL_LINK);
  $("homeBackupMsg").textContent="نُسخ رابطك الرسمي ✅ احفظه وأضفه للشاشة الرئيسية."}
  catch(_){$("homeBackupMsg").textContent="انسخ الرابط الظاهر أعلاه يدوياً واحفظه."}};
-function openCloudSettings(){renderKeyStates();renderNotifySettings();renderGhSettings();show("settings");
+function openCloudSettings(){renderKeyStates();renderNotifySettings();renderGhSettings();renderImageCheckSettings();renderReqCounter();renderSiteVersionsCard();show("settings");
  setTimeout(()=>{const c=$("cloudCard");if(c)c.scrollIntoView({behavior:"smooth"})},50)}
 $("btnCloudHome").onclick=openCloudSettings;
 $("btnReminderCloud").onclick=openCloudSettings;
@@ -1398,13 +2420,14 @@ $("saveGh").onclick=()=>{const owner=$("ghOwner").value.trim(),repo=$("ghRepo").
 $("delGh").onclick=()=>{localStorage.removeItem("ghToken");renderGhSettings();
  $("backupMsg").textContent="حُذف مفتاح GitHub من هذا الجهاز. نسختك في حسابك كما هي."};
 async function ghApi(path,opts){const g=ghSettings();
+ reserveRequest("github",null,true);
  const r=await fetch("https://api.github.com/repos/"+encodeURIComponent(g.owner)+"/"+encodeURIComponent(g.repo)+path,
   Object.assign({headers:{"Authorization":"Bearer "+g.token,"Accept":"application/vnd.github+json",
    "X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"}},opts||{}));
  if(r.status===404)return null;
  if(!r.ok){let detail="";try{detail=(await r.json()).message||""}catch(_){}
   if(r.status===401||r.status===403)throw new Error("مفتاح GitHub غير مقبول أو صلاحيته ناقصة. تأكد أنه Fine-grained ومختار فيه مستودع النسخ وحده وصلاحية Contents: Read and write.");
-  throw new Error("خطأ من GitHub (رمز "+r.status+")"+(detail?": "+detail:""))}
+  throw new Error("خطأ من GitHub (رمز "+r.status+")"+(detail?": "+sanitizeSecrets(detail):""))}
  return r.json()}
 function requireGh(){const g=ghSettings();
  if(!g.owner||!g.repo||!g.token)throw new Error("أدخل حساب GitHub ومستودع النسخ الخاص والمفتاح أولاً، ثم اضغط حفظ إعدادات GitHub.");
@@ -1431,7 +2454,7 @@ async function cloudUpload(){const g=requireGh();$("backupMsg").textContent="ج�
    {message:"نسخة احتياطية استوديو القصص "+new Date().toISOString(),tree:tree.sha,parents:[headSha]})});
   await ghApi("/git/refs/heads/"+g.branch,{method:"PATCH",body:JSON.stringify({sha:commit.sha})})}
  localStorage.setItem("ghLastSync",new Date().toLocaleString("ar"));clearBackupReminder();renderGhSettings();
- $("backupMsg").textContent="رُفعت نسختك لحسابك في GitHub ✅ ("+info.projectCount+" قصة). تقدر تسترجعها من أي متصفح بنفس الإعدادات."}
+ $("backupMsg").textContent="رُفعت نسختك لحسابك في GitHub ✅ ("+info.projectCount+" قصة، وبصمة تحقق SHA-256 تبدأ بـ "+info.hash.slice(0,12)+"). تقدر تسترجعها من أي متصفح بنفس الإعدادات، وتُفحص بصمتها قبل الاسترجاع."}
 async function cloudDownload(){const g=requireGh();
  if(!confirm("استرجاع النسخة من حسابك؟ ستُضاف/تُحدّث القصص الموجودة في النسخة على هذا المتصفح."))return;
  $("backupMsg").textContent="جارٍ الاسترجاع من حسابك…";
@@ -1442,11 +2465,118 @@ async function cloudDownload(){const g=requireGh();
  const entry=(tree.tree||[]).find(x=>x.path===g.path);
  if(!entry)throw new Error("لا توجد نسخة احتياطية في المستودع بعد. ارفع نسخة أولاً.");
  const blob=await ghApi("/git/blobs/"+entry.sha);
- let btext=b64ToText(blob.content);blob.content="";const d=JSON.parse(btext);btext=null;await applyBackup(d);
+ let btext=b64ToText(blob.content);blob.content="";
+ let d;try{d=JSON.parse(btext)}catch(_){btext=null;
+  throw new Error("النسخة الموجودة في حسابك ليست JSON سليماً، فرفضت استرجاعها. لم يُمسّ أي شيء من قصصك الحالية.")}
+ btext=null;const info=await applyBackup(d);
  localStorage.setItem("ghLastSync",new Date().toLocaleString("ar"));renderGhSettings();
- $("backupMsg").textContent="استُرجعت نسختك من حسابك ✅ افتح «قصصي السابقة» وستجد قصصك."}
-$("btnCloudUp").onclick=async()=>{try{await cloudUpload()}catch(e){$("backupMsg").textContent=e.message||"تعذّر الرفع، جرّب لاحقاً."}};
-$("btnCloudDown").onclick=async()=>{try{await cloudDownload()}catch(e){$("backupMsg").textContent=e.message||"تعذّر الاسترجاع، جرّب لاحقاً."}};
+ $("backupMsg").textContent="استُرجعت نسختك من حسابك ✅ ("+info.projectCount+" قصة، "+info.mediaCount+" وسيطاً"+
+  (info.legacy?"، نسخة قديمة بلا بصمة وافقتَ عليها بعد التحذير":"، وبصمة تحققها سليمة")+
+  "). افتح «قصصي السابقة» وستجد قصصك."}
+$("btnCloudUp").onclick=async()=>{try{await cloudUpload()}catch(e){$("backupMsg").textContent=errText(e,"تعذّر الرفع، جرّب لاحقاً.")}};
+$("btnCloudDown").onclick=async()=>{try{await cloudDownload()}catch(e){$("backupMsg").textContent=errText(e,"تعذّر الاسترجاع، جرّب لاحقاً.")}};
+/* ---------- site versions: rollback from inside the site (audit item 10) ----------
+   Lists recent commits of index.html in Hassan's public repo through the
+   public GitHub API (no key, read-only) and lets him roll back to a chosen
+   earlier version on the same origin (raw.githack.com/<repo>/<commit>/
+   index.html), so his stories and keys in this browser stay exactly as
+   they are. Rolling back pauses the automatic update (autoUpdateOff) so
+   the site does not bounce him straight back to the newest version; the
+   same switch lives in settings, and "عودة لأحدث نسخة" clears it and
+   returns to the official main link. A failed list fetch only shows an
+   Arabic message and breaks nothing. */
+function siteVersionsMsg(t){try{$("siteVersionsMsg").textContent=sanitizeSecrets(t)}catch(_){}}
+function renderSiteVersionsCard(){try{
+  const ref=refFromPath(location.pathname);
+  const refLabel=/^[0-9a-f]{40}$/i.test(ref)?("نسخة برقم "+ref.slice(0,12)):
+   ref==="main"?"رابط main (أحدث نسخة منشورة)":"نسخة محلية/غير معروفة الرقم";
+  const el=$("siteVersionCurrent");
+  if(el)el.textContent="نسختك الحالية: "+APP_VERSION+" — "+refLabel+
+   " (آخر commit معروف وقت تحرير هذا الملف: "+BUILD_COMMIT.slice(0,12)+"). "+
+   (autoUpdateOff()?"التحديث التلقائي موقوف مؤقتاً عندك، فستبقى على هذه النسخة حتى تعود للأحدث بنفسك.":
+    "التحديث التلقائي يعمل، وينقلك لأحدث نسخة عند فتح الموقع.");
+  const box=$("autoUpdateOff");if(box)box.checked=autoUpdateOff();
+  renderReqCounter()}catch(_){}}
+async function fetchSiteVersions(){
+ const listEl=$("siteVersionsList"),btn=$("btnSiteVersions");
+ if(btn)btn.disabled=true;
+ siteVersionsMsg("جارٍ جلب قائمة نسخ الموقع من مستودعك العام في GitHub (بدون مفتاح)…");
+ try{
+  reserveRequest("update",null,true);
+  let ctl=null,timer=null;
+  try{ctl=new AbortController();timer=setTimeout(()=>ctl.abort(),8000)}catch(_){}
+  let r;
+  try{r=await fetch("https://api.github.com/repos/"+UPDATE_REPO+
+    "/commits?path=index.html&per_page=10",
+    {headers:{Accept:"application/vnd.github+json"},cache:"no-store",
+     signal:ctl?ctl.signal:undefined})}
+  finally{if(timer)clearTimeout(timer)}
+  if(!r.ok)throw new Error("http "+r.status);
+  const d=await r.json();
+  if(!Array.isArray(d)||!d.length)throw new Error("empty");
+  const curRef=refFromPath(location.pathname);
+  const items=d.filter(x=>x&&/^[0-9a-f]{40}$/i.test(x.sha||"")).slice(0,10);
+  if(!items.length)throw new Error("empty");
+  if(listEl)listEl.innerHTML=items.map(x=>{
+   const date=x.commit&&x.commit.committer&&x.commit.committer.date;
+   const when=date?new Date(date).toLocaleString("ar"):"تاريخ غير معروف";
+   const msg=sanitizeSecrets(String((x.commit&&x.commit.message)||"")
+    .split("\n")[0]).slice(0,120);
+   const isCur=x.sha===curRef;
+   return '<div class="checkrow"><b>'+esc(when)+'</b> — رقم النسخة <code>'+
+    esc(x.sha.slice(0,12))+"</code>"+
+    (isCur?' <span class="ok">✅ نسختك الحالية</span>':"")+
+    (msg?'<div class="nums">'+esc(msg)+"</div>":"")+
+    (isCur?"":'<div class="row"><button class="btn alt" onclick="rollbackToVersion(\''+
+     x.sha+'\')">↩ رجوع لهذه النسخة</button></div>')+"</div>"}).join("");
+  siteVersionsMsg("هذه أحدث "+items.length+" نسخة من ملف الموقع. الرجوع لأي نسخة يبقيك على نفس رابط الموقع، وقصصك ومفاتيحك تبقى كما هي، ويُوقف التحديث التلقائي مؤقتاً حتى لا يعيدك للأحدث فوراً.");
+  return items;
+ }catch(e){
+  if(listEl)listEl.innerHTML="";
+  siteVersionsMsg("تعذّر جلب قائمة النسخ الآن (لا نت أو حد GitHub المؤقت للطلبات العامة). موقعك وقصصك يعملان عادياً ولم يتغير شيء؛ جرّب بعد قليل.");
+  return null}
+ finally{if(btn)btn.disabled=false;renderSiteVersionsCard()}}
+window.rollbackToVersion=sha=>{
+ if(!/^[0-9a-f]{40}$/i.test(String(sha||""))){
+  siteVersionsMsg("رقم النسخة غير صالح، فلم أنقلك لأي مكان.");return false}
+ const sameOrigin=location.hostname==="raw.githack.com";
+ const warn="الرجوع لنسخة الموقع رقم "+sha.slice(0,12)+"؟\n"+
+  (sameOrigin?"ستبقى على نفس رابط الموقع (نفس الأصل)، فقصصك ومفاتيحك في هذا المتصفح تبقى كما هي تماماً.\n":
+   "⚠️ أنت الآن على رابط مختلف عن رابطك الرسمي، وقصصك ومفاتيحك محفوظة على رابطك الحالي ولن تنتقل معك لهذه النسخة.\n")+
+  "سيُوقف التحديث التلقائي مؤقتاً حتى لا يعيدك الموقع لأحدث نسخة فوراً. "+
+  "للعودة للأحدث لاحقاً: افتح رابطك الرسمي (main) أو اضغط «عودة لأحدث نسخة» في إعدادات النسخة التي ترجع إليها إن وجد، وفعّل التحديث التلقائي من جديد.";
+ if(!confirm(warn))return false;
+ try{localStorage.setItem("autoUpdateOff","1")}catch(_){}
+ renderSiteVersionsCard();
+ const base=sameOrigin?location.origin:"https://raw.githack.com";
+ const target=new URL(base+"/"+UPDATE_REPO+"/"+sha+"/index.html");
+ try{const cur=new URL(location.href);cur.searchParams.delete("v");
+  cur.searchParams.forEach((v,k)=>target.searchParams.set(k,v))}catch(_){}
+ target.hash=location.hash||"";
+ siteVersionsMsg("جارٍ الرجوع للنسخة "+sha.slice(0,12)+"… قصصك ومفاتيحك تبقى كما هي، والتحديث التلقائي موقوف مؤقتاً.");
+ location.replace(target.toString());
+ return true};
+function goLatestVersion(){
+ try{localStorage.removeItem("autoUpdateOff")}catch(_){}
+ renderSiteVersionsCard();
+ const ref=refFromPath(location.pathname);
+ if(location.hostname==="raw.githack.com"&&(ref==="main"||ref==="")){
+  siteVersionsMsg("فعّلت التحديث التلقائي من جديد، وأفحص الآن أحدث نسخة…");
+  checkForUpdate(true);return true}
+ siteVersionsMsg("جارٍ العودة لأحدث نسخة على رابطك الرسمي، وفعّلت التحديث التلقائي من جديد. قصصك ومفاتيحك تبقى كما هي.");
+ location.replace(OFFICIAL_LINK);
+ return true}
+try{$("btnSiteVersions").onclick=fetchSiteVersions}catch(_){}
+try{$("btnLatestVersion").onclick=goLatestVersion}catch(_){}
+try{const box=$("autoUpdateOff");
+ if(box)box.onchange=()=>{
+  try{if(box.checked)localStorage.setItem("autoUpdateOff","1");
+   else localStorage.removeItem("autoUpdateOff")}catch(_){}
+  renderSiteVersionsCard();
+  siteVersionsMsg(box.checked?
+   "أوقفت التحديث التلقائي مؤقتاً: ستبقى على نسختك الحالية عند كل فتح، حتى تضغط «عودة لأحدث نسخة» أو تفعّله من جديد هنا.":
+   "فعّلت التحديث التلقائي من جديد: عند فتح الموقع سينقلك لأحدث نسخة، وقصصك ومفاتيحك تبقى كما هي.")}}catch(_){}
+try{renderSiteVersionsCard()}catch(_){}
 /* ---------- player ---------- */
 function phrases(text){const out=[];
  for(const part of text.split(/(?<=[.!؟…،])\s+/).map(x=>x.trim()).filter(Boolean)){
@@ -2190,14 +3320,14 @@ async function runAudioCheck(p,indices,opts){
 /* إصلاح منفرد: صوت مشهد واحد فقط باختيار حسن من التقرير.
    القديم لا يُحذف قبل نجاح الجديد، وبقية المشاهد والصور لا تُمس. */
 window.regenSceneAudio=async i=>{
- if(!current||producing||playing||exporting||audioChecking)return;
+ if(!current||producing||playing||exporting||audioChecking)return false;
  if(!keys.gemini){alert("أدخل مفتاح Gemini أولاً من الإعدادات والمفاتيح.");
-  show("settings");renderKeyStates();return}
+  show("settings");renderKeyStates();return false}
  if(!confirm("إعادة توليد صوت المشهد "+(i+1)+" فقط؟\n"+
   "سيُستبدل صوت هذا المشهد وحده ويستهلك طلباً من حصة Gemini، "+
-  "وبقية المشاهد والصور لا تُمس. الصوت القديم يبقى حتى ينجح الجديد."))return;
+  "وبقية المشاهد والصور لا تُمس. الصوت القديم يبقى حتى ينجح الجديد."))return false;
  try{stopListen(true)}catch(_){}
- const p=current,session=beginProduction(p);if(!session)return;
+ const p=current,session=beginProduction(p,{manual:true});if(!session)return false;
  exhaustedKeys.clear();
  try{
   prodStatus("جارٍ إعادة توليد صوت المشهد "+(i+1)+
@@ -2205,6 +3335,7 @@ window.regenSceneAudio=async i=>{
   await withProdRetry(()=>genAudio(p,i,session),
    "صوت المشهد "+(i+1),session);
   prodStatus("أُعيد توليد صوت المشهد "+(i+1)+" وحده ✅ أفحصه الآن…");
+  markQualityGateStale(p);
   await renderProd();renderScenes();
   let decodeCtx=null;
   try{decodeCtx=new(window.OfflineAudioContext||
@@ -2224,9 +3355,10 @@ window.regenSceneAudio=async i=>{
      one.status==="warn"?"⚠️ ما زال فيه تحذير (شوف التقرير)":
      "⛔ ما زالت فيه مشكلة (شوف التقرير)")+". بقية المشاهد لم تُمس."}
   else await runAudioCheck(p,p.scenes.map((_,x)=>x));
+  return true;
  }catch(e){
-  const m=(e&&e.msg)||"تعذّرت إعادة توليد الصوت. الصوت القديم باقٍ كما هو، وبقية المشاهد لم تُمس.";
-  prodStatus(m);alert(m)}
+  const m=errText(e,"تعذّرت إعادة توليد الصوت. الصوت القديم باقٍ كما هو، وبقية المشاهد لم تُمس.");
+  prodStatus(m);alert(m);return false}
  finally{endProduction(session)}};
 /* معاينة استماع بالمزج النهائي: نفس scheduleVoice وscheduleSceneAudio
    وسلسلة المسارات الأربعة والخفض التلقائي في التصدير، بنافذة
@@ -2309,6 +3441,551 @@ Object.assign(window.__studioAudio,{analyzeAudioData,analyzeAudioBuffer,
  expectedNarrationSec,applyGapWarnings,AUDIO_CHECK,scheduleVoice,
  runAudioCheck,listenMix,stopListen,
  getAudioCheck:()=>audioCheckState,isListening:()=>listening});
+/* ===== بوابة الجودة قبل إعلان النجاح (بند 9 من التدقيق) =====
+   بعد اكتمال ملفات إنتاج قصة، وقبل أي «اكتمل بنجاح» أو تنبيه جاهزية
+   نهائي، فحص جودة شامل محلي غالباً بلا حرق حصة (لا طلبات شبكة في
+   الفحص نفسه؛ فحص الصوت يفكّ كل مقطع وحده ويحرّره كما في بند 6):
+   (أ) القصة وتدقيقها، (ب) ترابط المشاهد، (ج) توافق الصور من نتائج
+   بند 7، (د) ثبات الشخصيات من مراجع بند 8، (هـ) صوت الراوي وفحص
+   بند 6، (و) موسيقى/مؤثرات/أجواء مسموعة وجدولة مؤثرات، (ز) مزامنة
+   وترجمة عبارة-عبارة من مدة الصوت الفعلية، (ح) ملف نهائي قابل
+   للتصدير وحجمه التقديري، وبعد التصدير فعلياً حجمه ومدته.
+   كل عنصر سليم ✅/تحذير ⚠️/مشكلة ❌ مع تقرير عربي وزر إصلاح منفرد
+   يصلح ذلك العنصر وحده فقط. لا إعلان اكتمال إلا بلا مشاكل أو بتجاوز
+   صريح من حسن يُسجَّل مع القصة؛ التحذيرات وحدها لا تمنع لكن تظهر.
+   النتيجة تُحفظ مع القصة (qualityGate) فتدخل النسخة الاحتياطية
+   والمزامنة كما هي، والقصص القديمة فحصها يدوي فقط بلا إعادة تلقائية. */
+let qualityGateBusy=false,qualityGateFixBusy=false;
+function qualityGateMsg(t){try{const el=$("qualityGateMsg");if(el)el.textContent=sanitizeSecrets(t)}catch(_){}}
+function gateItem(key,label,status,detail,fixes,data){
+ return{key:key,label:label,status:status,detail:detail,fixes:fixes||[],data:data||null}}
+function gateStatusIcon(st){return st==="ok"?"✅ سليم":st==="warn"?"⚠️ تحذير":"❌ مشكلة"}
+function qualityGateProdLine(){
+ const qg=current&&current.qualityGate;
+ if(!qg||qg.stale)return '<br><span class="warn">الملفات مكتملة 100%، وبوابة الجودة 🚦 '+
+  (qg?"نتيجتها قديمة لأن القصة تغيّرت بعد فحصها":"لم تُفحص بعد")+
+  ' — افحصها من بطاقة بوابة الجودة قبل اعتبار الحلقة مكتملة.</span>';
+ if(qg.problems&&!qg.override)return '<br><span class="err">الملفات مكتملة، لكن بوابة الجودة فيها '+
+  qg.problems+' مشكلة ❌ — لم يُعلن اكتمال الحلقة بعد. أصلحها من بطاقة 🚦 أو تجاوز صراحة.</span>';
+ return '<br><span class="ok">الفيديو جاهز للمشاهدة والتنزيل ✅ وبوابة الجودة '+
+  (qg.override?"تجاوزتها باختيارك وسُجّل التجاوز مع القصة":"اجتازتها بلا مشاكل")+
+  (qg.warnings?"، مع "+qg.warnings+" تحذير ⚠️ ظاهر في بطاقتها":"")+'</span>'}
+function markQualityGateStale(p){
+ if(!p||!p.qualityGate||p.qualityGate.stale)return;
+ p.qualityGate.stale=true;
+ if(qualityGateFixBusy)return; /* الإصلاح الجاري سيعيد الفحص ويكتب نتيجة جديدة */
+ try{putProject(p).catch(()=>{})}catch(_){}
+ try{renderQualityGate()}catch(_){}}
+function sanitizeGateAudioResult(r){
+ const num=x=>(typeof x==="number"&&isFinite(x))?Math.round(x*100)/100:null;
+ return{i:r.i,status:r.status,blocking:!!r.blocking,duration:num(r.duration)||0,
+  peakDb:num(r.peakDb),activeRmsDb:num(r.activeRmsDb),
+  longestSilence:num(r.longestSilence)||0,
+  reasons:(r.reasons||[]).map(x=>({level:x.level,code:x.code,
+   text:String(x.text||"").slice(0,260)}))}}
+async function computeQualityGate(p,opts){
+ opts=opts||{};
+ const scenes=Array.isArray(p.scenes)?p.scenes:[];
+ const items=[];
+ /* (أ) القصة وتدقيقها */
+ {
+  const empty=[],short=[];
+  scenes.forEach((sc,i)=>{const t=String((sc&&sc.narration)||"").trim();
+   if(!t)empty.push(i+1);else if(t.length<20)short.push(i+1)});
+  const r=p.reviewReport;
+  const fixes=[];
+  let status="ok",detail=scenes.length+" مشهداً، نص كل مشهد غير فارغ";
+  if(r&&typeof r==="object"&&!r.legacy)
+   detail+="، وتقرير المدقق المنطقي والمحرر الأدبي موجود (وجد المدقق "+
+    (Array.isArray(r.issues)?r.issues.length:0)+" ملاحظة، وطبّق المحرر "+
+    (Array.isArray(r.editorFixes)?r.editorFixes.length:0)+" إصلاحاً)";
+  else if(r&&r.legacy){status="warn";
+   detail+="، لكن تدقيقها بالطريقة القديمة المدمجة قبل فصل المدقق عن المحرر، فلا تقرير مفصّل لها"}
+  else{status="warn";
+   detail+="، ولا تقرير مدقق/محرر لها (قصة قديمة أو ملصوقة لم تمر بمراحل الكتابة الخمس)"}
+  if(short.length){if(status==="ok")status="warn";
+   detail+="؛ نص قصير جداً في المشهد "+short.join("، ")}
+  if(!String(p.title||"").trim()){if(status==="ok")status="warn";detail+="؛ بلا عنوان"}
+  if(scenes.length<6&&scenes.length>=3){if(status==="ok")status="warn";
+   detail+="؛ قصة قصيرة ("+scenes.length+" مشاهد فقط)"}
+  if(empty.length){status="problem";
+   detail="نص فارغ في المشهد "+empty.join("، ")+" من "+scenes.length+" مشاهد"}
+  if(scenes.length<3){status="problem";
+   detail="عدد المشاهد "+scenes.length+" فقط، لا يكفي قصة كاملة"}
+  if(status!=="ok")fixes.push({action:"scrollScenes",arg:empty.length?empty[0]-1:0,
+   label:"✏️ حرّر نص المشاهد ثم أعد الفحص"});
+  items.push(gateItem("story","القصة وتدقيقها",status,detail,fixes));
+ }
+ /* (ب) ترابط المشاهد */
+ {
+  const fixes=[];let status="ok";const notes=[];
+  const chars=normalizeCharacters(p.characters);
+  const allText=normAr(scenes.map(sc=>String((sc&&sc.narration)||"")+" "+
+   String((sc&&sc.visual)||"")).join(" "));
+  const variants={"الأم":["الأم","أمي","أمها","امها"],"الأب":["الأب","أبي","أبوها","ابوها","أبوه"],
+   "الابنة":["الابنة","ابنتها","بنتي","ابنتي"],"الابن":["الابن","ابنها","ابني"],
+   "الجدة":["الجدة","جدتي","جدتها"],"الجد":["الجد","جدي","جدها"],
+   "الزوجة":["الزوجة","زوجته","زوجتي"],"الزوج":["الزوج","زوجها","زوجي"],
+   "الأخت":["الأخت","أختي","أختها"],"الأخ":["الأخ","أخي","أخوها"]};
+  if(chars.length){
+   const missingNames=chars.filter(c=>{
+    const names=[c.name].concat(variants[c.name]||[]);
+    return !names.some(n=>allText.includes(normAr(n)))});
+   if(missingNames.length){status="warn";
+    notes.push("أسماء شخصيات ثابتة لا تظهر في نص أي مشهد: "+
+     missingNames.map(c=>c.name).join("، "))}
+   else notes.push("أسماء الشخصيات الثابتة ظاهرة في المشاهد: "+
+    chars.map(c=>c.name).join("، "))}
+  else{status="warn";
+   notes.push("لا قائمة شخصيات ثابتة محفوظة مع القصة (قديمة أو ملصوقة)، فلا أتحقق من ثبات الأسماء إلا من وصف الثبات النصي")}
+  const seen=new Map(),dups=[];
+  scenes.forEach((sc,i)=>{
+   const k=normAr(String((sc&&sc.narration)||"")).replace(/[^\u0621-\u064A0-9 ]/g,"")
+    .replace(/\s+/g," ").trim();
+   if(!k)return;
+   if(seen.has(k))dups.push([seen.get(k)+1,i+1]);else seen.set(k,i)});
+  if(dups.length){status="problem";
+   notes.push("مشهد مكرر حرفياً: "+dups.map(d=>"المشهد "+d[1]+" يطابق المشهد "+d[0]).join("؛ "));
+   fixes.push({action:"scrollScenes",arg:dups[0][1]-1,
+    label:"✏️ حرّر المشهد المكرر "+dups[0][1]+" وحده ثم أعد الفحص"})}
+  else notes.push("لا مشهد مكرر حرفياً");
+  const last=scenes.length?String((scenes[scenes.length-1]||{}).narration||"").trim():"";
+  if(!last||last.length<20){status="problem";
+   notes.push("النهاية غير موجودة أو قصيرة جداً في آخر مشهد");
+   fixes.push({action:"scrollScenes",arg:Math.max(0,scenes.length-1),
+    label:"✏️ اكتب نهاية آخر مشهد ثم أعد الفحص"})}
+  else if(/[؟?…]\s*$/.test(last)||/يتبع/.test(last)){
+   if(status==="ok")status="warn";
+   notes.push("آخر مشهد ينتهي بسؤال أو تعليق مفتوح، فقد تبدو النهاية غير محسومة");
+   fixes.push({action:"scrollScenes",arg:scenes.length-1,
+    label:"✏️ راجع نهاية آخر مشهد ثم أعد الفحص"})}
+  else notes.push("النهاية موجودة في آخر مشهد");
+  if(status==="warn"&&!fixes.length)
+   fixes.push({action:"scrollScenes",arg:0,label:"✏️ راجع نص المشاهد ثم أعد الفحص"});
+  items.push(gateItem("coherence","ترابط المشاهد",status,notes.join("؛ "),fixes));
+ }
+ /* وسائط الصور والمراجع: قراءة سجلات فقط، بلا توليد وبلا شبكة */
+ const imgRecords=[];
+ for(let i=0;i<scenes.length;i++){const row=[];
+  for(let sh=0;sh<3;sh++){let m=await getMedia(p.id+":img:"+i+":"+sh);
+   /* لا نحتفظ بالـBlob نفسه في الذاكرة (بند 4): وجوده وتقييمه فقط */
+   row.push(m?{blob:!!m.blob,imageCheck:m.imageCheck||null}:null);m=null;
+   await yieldMain()}
+  imgRecords.push(row)}
+ /* (ج) توافق الصور من نتائج بند 7 */
+ {
+  let present=0,pass=0,fail=0,uneval=0,missing=0;
+  const failList=[],unevalList=[],missingList=[];
+  imgRecords.forEach((row,i)=>row.forEach((m,sh)=>{
+   if(!m||!m.blob){missing++;missingList.push("مشهد "+(i+1)+" لقطة "+(sh+1));return}
+   present++;
+   const st=m.imageCheck&&m.imageCheck.status;
+   if(st==="pass")pass++;
+   else if(st==="fail"||st==="retry-pending"){fail++;failList.push("مشهد "+(i+1)+" لقطة "+(sh+1)+
+     (m.imageCheck&&typeof m.imageCheck.score==="number"?" ("+m.imageCheck.score+"/100)":""))}
+   else{uneval++;unevalList.push("مشهد "+(i+1)+" لقطة "+(sh+1))}}));
+  const total=scenes.length*3,fixes=[];
+  let status="ok";
+  let detail="ناجحة "+pass+" من "+total+" لقطة، فاشلة "+fail+"، غير مقيّمة "+uneval+
+   "، ناقصة "+missing;
+  if(failList.length)detail+="؛ الفاشلة: "+failList.join("، ");
+  if(missingList.length)detail+="؛ الناقصة: "+missingList.join("، ");
+  if(unevalList.length)detail+="؛ غير المقيّمة: "+unevalList.join("، ");
+  if(fail||missing)status="problem";else if(uneval)status="warn";
+  if(uneval)fixes.push({action:"evalUneval",arg:0,
+   label:"🖼️ قيّم غير المقيّمة فقط ("+uneval+")"});
+  if(fail)fixes.push({action:"regenFailed",arg:0,
+   label:"🔄 أعد اللقطات الفاشلة فقط بالتصحيح ("+fail+")"});
+  if(missing)fixes.push({action:"genMissingImages",arg:0,
+   label:"🎨 ولّد اللقطات الناقصة فقط ("+missing+")"});
+  items.push(gateItem("images","توافق الصور مع المشاهد",status,detail,fixes,
+   {present:present,pass:pass,fail:fail,uneval:uneval,missing:missing,total:total}));
+ }
+ /* (د) ثبات الشخصيات: مراجع بند 8 */
+ {
+  const plan=visualRefPlan(p),ready=[],missingRefs=[];
+  for(const item of plan){
+   const m=await getMedia(visualRefMediaId(p,item));
+   if(m&&m.blob)ready.push(item.label);else missingRefs.push(item)}
+  const fixes=[];
+  let status="ok";
+  let detail="مراجع ثابتة جاهزة "+ready.length+" من "+plan.length+
+   (ready.length?" ("+ready.join("، ")+")":"");
+  if(missingRefs.length){status="problem";
+   detail+="؛ ناقص: "+missingRefs.map(x=>x.label).join("، ")+
+    "، فثبات الوجه/البيت يعتمد على الوصف النصي وحده في اللقطات الجديدة";
+   fixes.push({action:"createRefs",arg:0,
+    label:"🖼️ أنشئ المرجع الناقص فقط ("+missingRefs.length+")"})}
+  items.push(gateItem("refs","ثبات الشخصيات والبيت (المراجع الثابتة)",status,detail,fixes,
+   {ready:ready.length,total:plan.length,missing:missingRefs.map(x=>x.key)}));
+ }
+ /* (هـ) صوت الراوي وفحص بند 6 — محلي، مقطعاً مقطعاً مع التحرير.
+    إعادة استخدام نتيجة سابقة فقط حين يطلبها إصلاح لم يمسّ الصوت. */
+ let audioResults=null;
+ const prevVoice=p.qualityGate&&Array.isArray(p.qualityGate.items)?
+  p.qualityGate.items.find(x=>x.key==="voice"):null;
+ if(opts.reuseAudio&&prevVoice&&prevVoice.data&&
+    Array.isArray(prevVoice.data.results)&&
+    prevVoice.data.results.length===scenes.length&&scenes.length)
+  audioResults=prevVoice.data.results;
+ else{
+  const ac=await runAudioCheck(p,scenes.map((_,i)=>i));
+  audioResults=ac.results.map(sanitizeGateAudioResult)}
+ {
+  const okN=audioResults.filter(r=>r.status==="ok").length;
+  const warnN=audioResults.filter(r=>r.status==="warn").length;
+  const bad=audioResults.filter(r=>r.status==="problem");
+  const missingN=audioResults.filter(r=>
+   r.reasons.some(x=>x.code==="missing")).length;
+  const fixes=[];
+  let status="ok";
+  let detail="صوت جاهز وسليم في "+okN+" من "+scenes.length+" مشهداً"+
+   (warnN?"، تحذير في "+warnN:"")+(bad.length?"، مشكلة في "+bad.length:"")+
+   (missingN?"، ناقص في "+missingN:"");
+  const badNotes=audioResults.filter(r=>r.status!=="ok").map(r=>
+   "المشهد "+(r.i+1)+": "+(r.reasons.length?r.reasons[0].text:r.status));
+  if(badNotes.length)detail+="؛ "+badNotes.join("؛ ");
+  if(bad.length)status="problem";else if(warnN)status="warn";
+  for(const r of audioResults)if(r.status!=="ok")
+   fixes.push({action:"regenAudio",arg:r.i,
+    label:"🔄 أعد صوت المشهد "+(r.i+1)+" وحده"});
+  items.push(gateItem("voice","صوت الراوي",status,detail,fixes,
+   {results:audioResults,ok:okN,warn:warnN,problem:bad.length,missing:missingN}));
+ }
+ /* (و) موسيقى/مؤثرات/أجواء مسموعة وجدولة مؤثرات */
+ {
+  const fixes=[],notes=[];let status="ok";
+  const trackNote=(name,label,minLevel)=>{
+   const t=audioMix[name],gain=trackGainValue(name);
+   if(!t.on||t.level<=0||gain<=0){if(status==="ok")status="warn";
+    notes.push(label+" مطفأ أو مستواه صفر فلن يُسمع");
+    fixes.push({action:"enableTrack",arg:name,
+     label:"🔊 فعّل مسار "+label+" وارفع مستواه"})}
+   else if(t.level<.15){if(status==="ok")status="warn";
+    notes.push(label+" مفعّل لكن مستواه خافت جداً ("+Math.round(t.level*100)+"%)");
+    fixes.push({action:"enableTrack",arg:name,
+     label:"🔊 ارفع مستوى مسار "+label})}
+   else notes.push(label+" مفعّل بمستوى "+Math.round(t.level*100)+"%")};
+  if(!audioMix.voice.on||audioMix.voice.level<=0){status="problem";
+   notes.push("مسار صوت الراوي مطفأ أو مستواه صفر، فالفيديو سيخرج بلا راوٍ مسموع");
+   fixes.push({action:"enableTrack",arg:"voice",label:"🔊 فعّل مسار صوت الراوي وارفع مستواه"})}
+  else notes.push("الراوي مفعّل بمستوى "+Math.round(audioMix.voice.level*100)+"%");
+  trackNote("music","الموسيقى",.6);
+  trackNote("fx","المؤثرات",.65);
+  trackNote("amb","الأجواء",.55);
+  let cueTotal=0,cueScenes=0;const moods=[];
+  scenes.forEach((sc,i)=>{const cues=sceneCues(sc);
+   cueTotal+=cues.length;if(cues.length)cueScenes++;
+   const mood=MOOD_DEFS[sceneMood(sc,i,scenes.length).mood].label;
+   if(!moods.includes(mood))moods.push(mood)});
+  notes.push("موسيقى محلية مجدولة لكل مشهد بأنواع: "+moods.join("، ")+
+   "، وتنخفض تحت كلام الراوي");
+  if(cueTotal)notes.push("مؤثرات مجدولة "+cueTotal+" في "+cueScenes+" مشهداً بتوقيت كلماتها");
+  else{if(status==="ok")status="warn";
+   notes.push("لا مؤثرات مجدولة في أي مشهد (لا كلمات مؤثرات معروفة في النصوص)");
+   fixes.push({action:"scrollMixer",arg:0,label:"🎚️ راجع مسارات الصوت والمؤثرات"})}
+  items.push(gateItem("musicFx","الموسيقى والمؤثرات والأجواء",status,
+   notes.join("؛ "),fixes,{cues:cueTotal,cueScenes:cueScenes,moods:moods}));
+ }
+ /* (ز) مزامنة وترجمة من مدة الصوت الفعلية */
+ {
+  const fixes=[],perScene=[];let status="ok",totalDur=0;
+  const noDur=[];
+  scenes.forEach((sc,i)=>{
+   const r=audioResults[i],dur=r?Number(r.duration)||0:0;
+   const text=cleanTts(String((sc&&sc.narration)||""));
+   const ph=text?phrases(text):[];
+   const subOk=!!text&&!!subtitleAt(text,0).phrase&&
+    !!subtitleAt(text,.5).phrase&&!!subtitleAt(text,.99).phrase;
+   if(!(dur>0)||!subOk)noDur.push(i+1);
+   else{totalDur+=dur;
+    perScene.push("مشهد "+(i+1)+" "+fmtSec(dur)+" ("+ph.length+" عبارات ترجمة)")}
+   if(dur>0&&dur<2&&status==="ok")status="warn"});
+  let detail="مدة صوت فعلية لكل مشهد وترجمة عبارة-عبارة محسوبة منها: "+
+   perScene.join("، ")+"؛ المجموع "+fmtSec(totalDur);
+  if(noDur.length){status="problem";
+   detail="لا مدة صوت فعلية أو لا ترجمة محسوبة للمشهد "+noDur.join("، ")+
+    "، فالمزامنة ناقصة هناك؛ "+detail;
+   for(const n of noDur)fixes.push({action:"regenAudio",arg:n-1,
+    label:"🔄 أعد صوت المشهد "+n+" وحده لتثبيت مدته ومزامنته"})}
+  else if(status==="warn")detail+="؛ مشهد أقصر من ثانيتين قد تمر ترجمته بسرعة";
+  items.push(gateItem("sync","المزامنة والترجمة",status,detail,fixes,
+   {totalDurationSec:Math.round(totalDur*10)/10,noDuration:noDur}));
+ }
+ /* (ح) ملف نهائي */
+ {
+  const fixes=[];
+  const totalDur=items.find(x=>x.key==="sync").data.totalDurationSec;
+  const estSec=totalDur>0?totalDur+TITLE_CARD_SEC:scenes.length*23;
+  const estMB=Math.max(.1,(714000/8)*estSec/1048576);
+  const recorderOk=typeof MediaRecorder!=="undefined"&&
+   (!MediaRecorder.isTypeSupported||
+    ["video/mp4;codecs=avc1,mp4a.40.2","video/mp4",
+     "video/webm;codecs=vp9,opus","video/webm"]
+     .some(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(_){return false}}));
+  const missingMedia=[];
+  scenes.forEach((sc,i)=>{
+   const hasImg=imgRecords[i].some(m=>m&&m.blob);
+   const r=audioResults[i],hasAud=!!r&&!r.reasons.some(x=>x.code==="missing");
+   if(!hasImg||!hasAud)missingMedia.push(i+1)});
+  let status="ok",detail="";
+  const le=p.lastExport;
+  if(!recorderOk){status="problem";
+   detail="هذا المتصفح لا يدعم تركيب الفيديو داخل الصفحة (MediaRecorder)، فلا يمكن تصدير ملف نهائي منه"}
+  else if(missingMedia.length){status="problem";
+   detail="لا يمكن تصدير فيديو كامل: مشاهد ناقصة صورة أو صوتاً: "+
+    missingMedia.join("، ")+". الحجم التقديري بعد الإكمال نحو "+
+    estMB.toFixed(1)+" ميجابايت";
+   fixes.push({action:"produceMissing",arg:0,
+    label:"🎬 أنتج الناقص فقط (الجاهز لا يُعاد)"})}
+  else if(le&&le.size>0){
+   detail="التصدير ممكن، وآخر ملف نهائي صُدّر فعلاً حجمه "+
+    (le.size/1048576).toFixed(1)+" ميجابايت"+
+    (le.durationSec?" ومدته "+fmtSec(le.durationSec):"")+
+    (le.vertical?" (مقطع عمودي 9:16)":" (أفقي 16:9)")+
+    "؛ الحجم التقديري لتصدير جديد نحو "+estMB.toFixed(1)+" ميجابايت"}
+  else{status="warn";
+   detail="التصدير ممكن داخل جوالك والحجم التقديري نحو "+estMB.toFixed(1)+
+    " ميجابايت، لكن لم يُصدَّر ملف نهائي بعد";
+   fixes.push({action:"exportNow",arg:0,label:"⬇ صدّر الفيديو الأفقي الآن"})}
+  items.push(gateItem("export","الملف النهائي",status,detail,fixes,
+   {estimatedMB:Math.round(estMB*10)/10,recorderOk:recorderOk,
+    lastExport:le&&le.size>0?le:null}));
+ }
+ return items}
+async function announceCompletion(p,gate,opts){
+ opts=opts||{};
+ if(!gate||gate.announcedAt)return false;
+ if(opts.override)gate.override={at:Date.now(),
+  problems:gate.problems,warnings:gate.warnings};
+ gate.announcedAt=Date.now();gate.pendingAnnounce=false;
+ p.qualityGate=gate;p.lastProgress="اكتمل";p.waiting="";
+ await putProject(p);
+ if(current&&current.id===p.id){renderQualityGate();await renderProd()}
+ try{localStorage.setItem("pendingBackupReminder",
+  JSON.stringify({title:sanitizeSecrets(p.title),at:Date.now()}));renderBackupReminder()}catch(_){}
+ const warnNote=gate.warnings?"\n⚠️ مع "+gate.warnings+
+  " تحذير ظاهر في بطاقة بوابة الجودة، والتحذيرات وحدها لا تمنع الاكتمال.":"";
+ const overNote=gate.override?"\n⚠️ أعلنتَ الاكتمال بتجاوز بوابة الجودة رغم "+
+  gate.override.problems+" مشكلة و"+gate.override.warnings+
+  " تحذيراً، وسُجّل تجاوزك مع القصة.":"";
+ notifyEvent("اكتملت حلقتك ✅","«"+p.title+"» اكتمل إنتاجها"+
+  (gate.override?" بتجاوزك بوابة الجودة":" واجتازت بوابة الجودة")+
+  "، والفيديو جاهز للمشاهدة والتنزيل."+warnNote+overNote+
+  " لا تنسَ تنزيل نسخة احتياطية أو رفعها لحسابك.");
+ alert("اكتمل الإنتاج ✅ الفيديو جاهز للمشاهدة والتنزيل."+
+  (gate.override?" أعلنتَ الاكتمال بتجاوز بوابة الجودة وسُجّل التجاوز مع القصة.":
+   " اجتازت الحلقة بوابة الجودة 🚦 بلا مشاكل.")+warnNote+overNote+
+  "\n⏰ تذكير: نزّل نسخة احتياطية من الشاشة الأولى أو ارفعها لحسابك في GitHub، حتى لا تضيع قصصك إذا تغيّر الرابط أو المتصفح.");
+ return true}
+async function runQualityGate(p,opts){
+ opts=opts||{};
+ if(!p||qualityGateBusy)return p&&p.qualityGate||null;
+ qualityGateBusy=true;
+ if(current&&current.id===p.id)renderQualityGate();
+ qualityGateMsg("جارٍ فحص بوابة الجودة محلياً داخل جوالك، بلا حرق حصة: قصة وترابط وصور ومراجع وصوت وموسيقى ومزامنة وملف نهائي…");
+ try{
+  const prev=p.qualityGate||null;
+  const items=await computeQualityGate(p,opts);
+  const problems=items.filter(x=>x.status==="problem").length;
+  const warnings=items.filter(x=>x.status==="warn").length;
+  /* دورة إنتاج جديدة بعد تعديل قصة أُعلن اكتمالها سابقاً: الإعلان
+     والتجاوز القديمان لا يغطيان الحالة الجديدة */
+  const newCycle=!!(opts.pendingAnnounce&&prev&&prev.announcedAt&&prev.stale);
+  const gate={version:1,at:Date.now(),manual:!!opts.manual,
+   auto:!!opts.auto,fromExport:!!opts.fromExport,
+   status:problems?"fail":warnings?"warn":"pass",
+   problems:problems,warnings:warnings,items:items,stale:false,
+   override:newCycle?null:(prev?prev.override||null:null),
+   announcedAt:newCycle?null:(prev?prev.announcedAt||null:null),
+   pendingAnnounce:opts.pendingAnnounce?true:
+    !!(prev&&prev.pendingAnnounce)};
+  p.qualityGate=gate;
+  await putProject(p);
+  if(current&&current.id===p.id){renderQualityGate();await renderProd()}
+  qualityGateMsg(problems?
+   "بوابة الجودة: ❌ "+problems+" مشكلة تمنع إعلان الاكتمال"+
+    (warnings?"، و⚠️ "+warnings+" تحذيراً":"")+
+    ". أصلح كل عنصر من زره وحده، أو تجاوز صراحة بالزر أسفل البطاقة.":
+   warnings?"بوابة الجودة: ✅ اجتازت بلا مشاكل، مع ⚠️ "+warnings+
+    " تحذيراً ظاهراً لا يمنع الاكتمال.":
+    "بوابة الجودة: ✅ اجتازت كل العناصر بلا مشاكل ولا تحذيرات.");
+  if(!problems&&gate.pendingAnnounce&&!gate.announcedAt&&
+     opts.announce!==false)
+   await announceCompletion(p,gate,{});
+  return gate;
+ }finally{qualityGateBusy=false;
+  if(current&&current.id===p.id)renderQualityGate()}}
+function renderQualityGate(){
+ const box=$("qualityGateReport");if(!box)return;
+ const btn=$("btnQualityCheck");
+ const busy=qualityGateBusy||qualityGateFixBusy||producing||exporting||
+  playing||audioChecking||imageCheckManualBusy||visualRefManualBusy;
+ if(btn)btn.disabled=busy;
+ if(!current){box.innerHTML="";return}
+ const gate=current.qualityGate;
+ if(!gate){
+  box.innerHTML="<p class='note'>لم تُفحص جودة هذه القصة بعد. اضغط «افحص الجودة الآن» متى ما حبيت؛ الفحص محلي بلا حصة ولا يعيد توليد أي شيء، والقصص القديمة لا تُفحص تلقائياً.</p>";
+  return}
+ const when=new Date(gate.at||Date.now()).toLocaleString("ar");
+ let html="<p><b>نتيجة البوابة:</b> "+
+  (gate.problems?"<span class='err'>❌ "+gate.problems+" مشكلة تمنع إعلان الاكتمال</span>":
+   "<span class='ok'>✅ اجتازت بلا مشاكل</span>")+
+  (gate.warnings?" — <span class='warn'>⚠️ "+gate.warnings+" تحذيراً</span>":"")+
+  "<br><span class='note'>آخر فحص: "+esc(when)+
+  (gate.auto?" (تلقائياً عند اكتمال الإنتاج)":gate.fromExport?
+   " (بعد التصدير)":" (يدوياً)")+
+  (gate.stale?" — ⚠️ نتيجة قديمة: تغيّرت القصة أو وسائطها بعد هذا الفحص، أعد الفحص":"")+
+  "</span></p>";
+ if(gate.override)html+="<p class='warn'>⚠️ تجاوزتَ البوابة صراحة في "+
+  esc(new Date(gate.override.at).toLocaleString("ar"))+" رغم "+
+  gate.override.problems+" مشكلة و"+gate.override.warnings+
+  " تحذيراً، وسُجّل التجاوز مع القصة ويدخل النسخة الاحتياطية.</p>";
+ if(gate.announcedAt)html+="<p class='ok'>✅ أُعلن اكتمال هذه الحلقة في "+
+  esc(new Date(gate.announcedAt).toLocaleString("ar"))+".</p>";
+ else if(gate.pendingAnnounce&&gate.problems)
+  html+="<p class='err'>لم يُعلن اكتمال هذه الحلقة بعد، ولم يُرسل تنبيه جاهزية نهائي، حتى تُصلح المشاكل أو تتجاوز صراحة.</p>";
+ for(const item of gate.items||[]){
+  const cls=item.status==="ok"?"ok":item.status==="warn"?"warn":"err";
+  html+="<div class='checkrow'><b>"+esc(item.label)+"</b> — <span class='"+
+   cls+"'>"+gateStatusIcon(item.status)+"</span>"+
+   "<div class='nums'>"+esc(sanitizeSecrets(item.detail||""))+"</div>";
+  if(item.status!=="ok"&&Array.isArray(item.fixes)&&item.fixes.length){
+   html+="<div class='row'>";
+   for(const fix of item.fixes)
+    html+="<button class='btn alt'"+(busy?" disabled":"")+
+     " onclick='qualityGateFix("+JSON.stringify(fix.action)+","+
+     JSON.stringify(fix.arg===undefined?0:fix.arg)+")'>"+
+     esc(fix.label)+"</button>";
+   html+="</div>"}
+  html+="</div>"}
+ if(gate.problems&&!gate.announcedAt)
+  html+="<div class='row' style='margin-top:10px'><button class='btn danger'"+
+   (busy?" disabled":"")+
+   " onclick='overrideQualityGate()'>تجاوز البوابة وإعلان الاكتمال رغم التحذيرات/المشاكل</button></div>"+
+   "<p class='note'>التجاوز قرارك وحدك: يُسجَّل مع القصة بتاريخه وعدد المشاكل والتحذيرات، ويدخل النسخة الاحتياطية، وبعده يُعلن الاكتمال ويصلك تنبيه الجاهزية.</p>";
+ box.innerHTML=html}
+window.overrideQualityGate=async()=>{
+ if(!current||qualityGateBusy||qualityGateFixBusy||producing)return;
+ const gate=current.qualityGate;
+ if(!gate||!gate.problems||gate.announcedAt)return;
+ if(!confirm("تجاوز بوابة الجودة وإعلان اكتمال «"+current.title+
+   "» رغم "+gate.problems+" مشكلة ❌ و"+gate.warnings+" تحذيراً ⚠️؟\n"+
+   "سيُسجَّل تجاوزك مع القصة ويدخل النسخة الاحتياطية، ويُعلن الاكتمال ويصلك تنبيه الجاهزية النهائي."))
+  return;
+ gate.pendingAnnounce=true;
+ await announceCompletion(current,gate,{override:true});
+ qualityGateMsg("تجاوزتَ البوابة صراحة وسُجّل التجاوز مع القصة، وأُعلن الاكتمال.")};
+/* إصلاح منفرد لكل عنصر: يصلح ذلك العنصر وحده فقط، ثم يعيد فحص
+   البوابة محلياً (بإعادة استخدام فحص الصوت إن لم يمسّ الإصلاح الصوت)
+   فإذا اجتازت وكان إعلان الاكتمال معلّقاً أُعلن عندها. */
+window.qualityGateFix=async(action,arg)=>{
+ if(!current||qualityGateBusy||qualityGateFixBusy||producing||
+    exporting||playing||audioChecking||imageCheckManualBusy||
+    visualRefManualBusy)return;
+ const p=current;
+ const rerun=reuseAudio=>runQualityGate(p,{manual:true,reuseAudio:!!reuseAudio});
+ qualityGateFixBusy=true;renderQualityGate();
+ try{
+  if(action==="scrollScenes"){
+   const el=$("nar"+(Number(arg)||0))||$("sceneList");
+   if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"center"});
+   if(el&&el.focus)try{el.focus()}catch(_){}
+   qualityGateMsg("حرّر النص هنا، احفظ التعديلات، ثم اضغط «افحص الجودة الآن». لم أغيّر أو أعيد توليد أي شيء.");
+   return}
+  if(action==="scrollMixer"){
+   const el=$("mixer");
+   if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"center"});
+   qualityGateMsg("راجع مسارات الصوت هنا. لم أغيّر أي شيء.");
+   return}
+  if(action==="enableTrack"){
+   const mins={voice:.9,music:.6,fx:.65,amb:.55};
+   if(!(arg in mins))return;
+   ensureTrack(arg,mins[arg]);
+   qualityGateMsg("فعّلت المسار وحده ورفعت مستواه، وأعيد فحص البوابة…");
+   qualityGateFixBusy=false;
+   await rerun(true);return}
+  if(action==="evalUneval"||action==="regenFailed"||
+     action==="genMissingImages"){
+   const targets=[];
+   for(let i=0;i<p.scenes.length;i++)for(let sh=0;sh<3;sh++){
+    const m=await getMedia(p.id+":img:"+i+":"+sh);
+    const st=m&&m.imageCheck&&m.imageCheck.status;
+    if(action==="evalUneval"&&m&&m.blob&&st!=="pass"&&
+       st!=="fail"&&st!=="retry-pending")targets.push([i,sh,m]);
+    if(action==="regenFailed"&&m&&m.blob&&
+       (st==="fail"||st==="retry-pending"))targets.push([i,sh,m]);
+    if(action==="genMissingImages"&&(!m||!m.blob))targets.push([i,sh,m])}
+   if(!targets.length){qualityGateMsg("لا شيء من هذا العنصر يحتاج إصلاحاً الآن. أعيد فحص البوابة…");
+    qualityGateFixBusy=false;await rerun(true);return}
+   if(action==="evalUneval"&&!keys.gemini){
+    alert("أدخل مفتاح Gemini أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return}
+   if(action!=="evalUneval"&&!keys.agnes){
+    alert("أدخل مفتاح Agnes أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return}
+   const what=action==="evalUneval"?
+     "تقييم "+targets.length+" لقطة غير مقيّمة فقط؟ يستهلك طلب رؤية واحداً لكل لقطة من حصة Gemini المجانية، ولا يعيد توليد أي صورة ولا يمس الصوت أو بقية اللقطات.":
+     action==="regenFailed"?
+     "إعادة توليد "+targets.length+" لقطة فاشلة فقط ببرومبت مصحح؟ يستهلك طلب صورة لكل لقطة، واللقطات الناجحة والصوت والمراجع لا تُمس.":
+     "توليد "+targets.length+" لقطة ناقصة فقط؟ يستهلك طلب صورة لكل لقطة، والجاهز لا يُعاد ولا يُمس الصوت.";
+   if(!confirm(what))return;
+   imageCheckManualBusy=true;
+   try{
+    const session=manualImageCheckSession();
+    for(const[i,sh,m]of targets){
+     qualityGateMsg("إصلاح عنصر الصور وحده: مشهد "+(i+1)+" لقطة "+(sh+1)+"…");
+     if(action==="evalUneval")await evaluateOneShotManual(i,sh,session);
+     else if(action==="regenFailed"){
+      const old=m.imageCheck;
+      await generateAndCheckShot(p,i,sh,session,{manual:true,
+       resumeExisting:true,correction:old,extraUsed:old.attempts||0,
+       maxExtraTotal:(old.attempts||0)+1,
+       onStatus:msg=>qualityGateMsg(msg)})}
+     else await generateAndCheckShot(p,i,sh,session,{manual:true,
+       onStatus:msg=>qualityGateMsg(msg)});
+     await renderSceneCheck(i)}
+    await renderProd();
+   }finally{imageCheckManualBusy=false;renderImageCheckSettings()}
+   qualityGateFixBusy=false;
+   await rerun(true);return}
+  if(action==="createRefs"){
+   const plan=visualRefPlan(p),missing=[];
+   for(const item of plan){
+    const m=await getMedia(visualRefMediaId(p,item));
+    if(!m||!m.blob)missing.push(item.key)}
+   if(!missing.length){qualityGateMsg("المراجع كلها جاهزة الآن. أعيد فحص البوابة…");
+    qualityGateFixBusy=false;await rerun(true);return}
+   qualityGateFixBusy=false;
+   await runVisualRefsManual([],missing,
+    "إنشاء "+missing.length+" مرجع بصري ناقص فقط لهذه القصة؟ يستهلك طلب صورة واحداً لكل مرجع ناقص من حصة Agnes المجانية، والمراجع الجاهزة واللقطات والصوت لا تُمس ولا تُعاد.");
+   await rerun(true);return}
+  if(action==="regenAudio"){
+   const i=Number(arg)||0;
+   qualityGateFixBusy=false;
+   /* بصمة الصوت نفسها لنفس النص، فنجاح الإعادة يُعرف من رجوع الدالة
+      لا من تغيّر البصمة */
+   const done=await window.regenSceneAudio(i);
+   if(done)await rerun(false);
+   else qualityGateMsg("لم يتغيّر صوت المشهد "+(i+1)+"، فبقيت نتيجة البوابة كما هي.");
+   return}
+  if(action==="exportNow"){
+   qualityGateFixBusy=false;
+   await exportVideo(false);return}
+  if(action==="produceMissing"){
+   qualityGateFixBusy=false;
+   await produce(p);return}
+ }catch(e){
+  qualityGateMsg(errText(e,"تعذّر إصلاح هذا العنصر وحده. الجاهز باقٍ كما هو، وبقية المشروع لم تُمس."))}
+ finally{qualityGateFixBusy=false;renderQualityGate()}};
+try{$("btnQualityCheck").onclick=()=>{
+ if(!current||qualityGateBusy||qualityGateFixBusy||producing||
+    exporting||playing||audioChecking)return;
+ try{stopListen(true)}catch(_){}
+ runQualityGate(current,{manual:true})}}catch(_){}
+window.__studioQualityGate={runQualityGate,computeQualityGate,
+ renderQualityGate,announceCompletion,
+ getGate:()=>current?current.qualityGate||null:null,
+ isBusy:()=>qualityGateBusy||qualityGateFixBusy};
+
 
 $("btnStop").onclick=()=>stopPlay();
 function stopPlay(){playing=false;playToken++;clearFxTimers();stopTestSources();try{stopListen(true)}catch(_){}
@@ -2421,7 +4098,7 @@ async function playStory(){if(!current||playing)return;const p=current;playing=t
   loaded.clear();
   if(tok===playToken){playing=false;clearFxTimers();stopPlaySources()}}}
 /* ---------- export / download ---------- */
-function setDlMsg(t){$("dlMsg").textContent=t;const e=$("dlMsgPreview");if(e)e.textContent=t}
+function setDlMsg(t){t=sanitizeSecrets(t);$("dlMsg").textContent=t;const e=$("dlMsgPreview");if(e)e.textContent=t}
 function drawCover(ctx,img,w,h,zoom){const s=Math.max(w/img.width,h/img.height)*zoom;const dw=img.width*s,dh=img.height*s;
  ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh)}
 function wrapText(ctx,text,x,y,maxW,lh){const words=text.split(/\s+/);let line="",yy=y;
@@ -2574,9 +4251,17 @@ async function exportVideo(vertical){if(!current||exporting)return;const p=curre
  const blob=new Blob(chunks,{type:mime.split(";")[0]||"video/webm"});chunks.length=0;
  const ext=blob.type.includes("mp4")?"mp4":"webm";
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
- a.download=p.title+(vertical?"-عمودي":"")+"."+ext;a.click();
+ a.download=sanitizeSecrets(p.title).replace(/[\\/:*?"<>|]/g,"")+(vertical?"-عمودي":"")+"."+ext;a.click();
  setTimeout(()=>revokeUrl(a.href),4000);
- setDlMsg("نزل الفيديو ✅ حجمه "+(blob.size/1048576).toFixed(1)+" ميجابايت")}
+ setDlMsg("نزل الفيديو ✅ حجمه "+(blob.size/1048576).toFixed(1)+" ميجابايت");
+ /* بوابة الجودة (بند 9): سجّل الملف النهائي الفعلي مع القصة وحدّث
+    عنصر «الملف النهائي» في نتيجة البوابة إن وُجدت، بإعادة استخدام
+    فحص الصوت السابق لأن التصدير لم يغيّر الصوت */
+ p.lastExport={at:Date.now(),size:blob.size,type:blob.type,vertical:!!vertical,
+  durationSec:Math.round((totalEnd+TITLE_CARD_SEC)*10)/10,scenes:sceneIdx.length};
+ try{await putProject(p);
+  if(p.qualityGate)await runQualityGate(p,{fromExport:true,reuseAudio:true});
+  renderQualityGate()}catch(_){}}
 $("btnDlMain").onclick=()=>exportVideo(false);
 $("btnDlTeaser").onclick=()=>exportVideo(true);
 $("btnDlMainPreview").onclick=()=>exportVideo(false);
@@ -2590,11 +4275,11 @@ $("btnThumb").onclick=async()=>{if(!current)return;const m=await sceneMedia(curr
  ctx.font="900 104px system-ui,Tahoma";ctx.lineWidth=10;ctx.strokeStyle="#000";ctx.fillStyle="#ffd23e";
  const tt=pkT.thumbText||current.title;wrapText(ctx,tt,640,600,1160,120);
  const save=blob=>{if(!blob)return;const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);a.download="صورة-مصغرة-"+current.title+".png";a.click();
+  a.href=URL.createObjectURL(blob);a.download="صورة-مصغرة-"+sanitizeSecrets(current.title).replace(/[\\/:*?"<>|]/g,"")+".png";a.click();
   setTimeout(()=>revokeUrl(a.href),4000)};
  if(canvas.toBlob)canvas.toBlob(save,"image/png");
  else{const a=document.createElement("a");a.href=canvas.toDataURL("image/png");
-  a.download="صورة-مصغرة-"+current.title+".png";a.click()}};
+  a.download="صورة-مصغرة-"+sanitizeSecrets(current.title).replace(/[\\/:*?"<>|]/g,"")+".png";a.click()}};
 /* ---------- invent idea / suggestions / paste ---------- */
 const IDEA_BANK=[
  "أم تصلها كل ليلة رسالة صوتية من رقم زوجها الراحل، وفي كل رسالة كلمة واحدة فقط",
@@ -2612,7 +4297,7 @@ const IDEA_BANK=[
  "أم تسمع طرقاً على بابها كل فجر، وحين تفتح لا تجد إلا وردة من حديقة زوجها الراحل",
  "عائلة تنتقل لبيت جديد فتجد على الجدار علامات طول أطفال بأسماء أبنائها قبل أن يولدوا"];
 function usedIdeas(){try{return JSON.parse(localStorage.getItem("usedIdeas")||"[]")}catch(_){return[]}}
-function markIdea(x){const u=usedIdeas();if(x&&!u.includes(x)){u.push(x);localStorage.setItem("usedIdeas",JSON.stringify(u.slice(-60)))}}
+function markIdea(x){x=sanitizeSecrets(x||"");const u=usedIdeas();if(x&&!u.includes(x)){u.push(x);localStorage.setItem("usedIdeas",JSON.stringify(u.slice(-60)))}}
 /* ---------- story writing in stages (Gemini, then Groq, then Agnes) ----------
    Verified 2026-12-27 in Google's official Gemini API pricing docs
    (ai.google.dev/gemini-api/docs/pricing): gemini-3.8-flash input and output
@@ -2720,6 +4405,7 @@ async function tryWriteEngine(engine,prompt,temperature,onProgress,session,next,
    try{return parseJsonLoose(await geminiText(prompt,temperature,session))}
    catch(e){
     if(e&&e.kind==="cancelled")throw e;
+    if(isCapError(e))throw e;
     record("Gemini",e);
     const transient=e&&(e.kind==="busy"||e.kind==="network");
     if(transient&&attempt<GEMINI_RETRY_DELAYS.length){
@@ -2732,6 +4418,7 @@ async function tryWriteEngine(engine,prompt,temperature,onProgress,session,next,
   try{return parseJsonLoose(await groqText(prompt,temperature,session))}
   catch(e){
    if(e&&e.kind==="cancelled")throw e;
+   if(isCapError(e))throw e;
    record("Groq",e);
    if(e&&e.kind==="quota"){
     if(onProgress)onProgress("Groq وصل حد المعدل، أنتظر قليلاً وأعيد المحاولة مرة واحدة…");
@@ -2763,6 +4450,7 @@ async function llmJsonMeta(prompt,temperature,onProgress,session,opts){
    return{data:data,engine:engine}}
   catch(e){
    if(e&&e.kind==="cancelled")throw e;
+   if(isCapError(e))throw e;
    record(engine,e);
    if(next&&onProgress&&!(e&&e.announced))
     onProgress("تعذّرت كتابة "+engine+" ("+writeFailureReason(e)+") أكمل الكتابة بـ "+next+"…")}}
@@ -2782,7 +4470,7 @@ async function checkOneWriteEngine(engine){
     {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
      body:JSON.stringify({contents:[{parts:[{text:'أعد JSON فقط: {"ok":true}'}]}],
       generationConfig:{temperature:0,maxOutputTokens:16,responseMimeType:"application/json"}})},
-    15000,"Gemini",null);
+    15000,"Gemini",null,true);
    if(!out.ok)throw apiError(out.status,"Gemini",out.detail);
    const txt=((((out.data||{}).candidates||[])[0]||{}).content||{}).parts?.map(x=>x.text||"").join("")||"";
    if(!txt)throw{kind:"invalid",msg:"رد فارغ"}}
@@ -2795,7 +4483,7 @@ async function checkOneWriteEngine(engine){
        messages:[{role:"user",content:'أعد JSON فقط: {"ok":true}'}]}:
       {model:"openrouter/free",temperature:0,max_tokens:16,
        messages:[{role:"user",content:'أعد JSON فقط: {"ok":true}'}]})},
-    15000,engine,null);
+    15000,engine,null,true);
    if(!out.ok)throw apiError(out.status,engine,out.detail);
    const txt=((((out.data||{}).choices||[])[0]||{}).message||{}).content||"";
    if(!txt)throw{kind:"invalid",msg:"رد فارغ"}}
@@ -2804,12 +4492,12 @@ async function checkOneWriteEngine(engine){
     {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
      body:JSON.stringify({model:"agnes-3.0-flash",temperature:0,max_tokens:16,messages:[
       {role:"user",content:'أعد JSON فقط: {"ok":true}'}]})},
-    15000,"Agnes",null);
+    15000,"Agnes",null,true);
    if(!out.ok)throw apiError(out.status,"Agnes",out.detail);
    const txt=((((out.data||{}).choices||[])[0]||{}).message||{}).content||"";
    if(!txt)throw{kind:"invalid",msg:"رد فارغ"}}
   return engine+": ✅ المفتاح موجود والمحرك يعمل (المفتاح رقم "+(ki+1)+" من "+list.length+")"}
- catch(e){lastErr=e}}
+ catch(e){lastErr=e;if(isCapError(e))break}}
  const icon=lastErr&&lastErr.kind==="busy"?"⏳":lastErr&&lastErr.kind==="quota"?"⏳":lastErr&&lastErr.kind==="key"?"❌":"⚠";
  return engine+": "+icon+" المفتاح موجود ("+list.length+") لكن "+writeFailureReason(lastErr)}
 async function checkWriteKeys(){
@@ -2819,15 +4507,15 @@ async function checkWriteKeys(){
  const lines=[];
  try{
   for(const engine of["Gemini","Groq","OpenRouter","Agnes"]){
-   if(msg)msg.textContent=(lines.length?lines.join("\n")+"\n":"")+"جارٍ فحص "+engine+"…";
+   if(msg)msg.textContent=sanitizeSecrets((lines.length?lines.join("\n")+"\n":"")+"جارٍ فحص "+engine+"…");
    lines.push(await checkOneWriteEngine(engine))}
-  if(msg)msg.textContent=lines.join("\n")+"\nالفحص طلب صغير واحد لكل مفتاح حتى ينجح واحد، ولم تظهر أي مفاتيح.";
+  if(msg)msg.textContent=sanitizeSecrets(lines.join("\n")+"\nالفحص طلب صغير واحد لكل مفتاح حتى ينجح واحد، ولم تظهر أي مفاتيح.");
   return lines}
  finally{if(btn)btn.disabled=false}}
 try{$("btnCheckWriteKeys").onclick=checkWriteKeys}catch(_){}
 const STORY_RULES="قواعد ثابتة لا تُكسر أبداً: غموض عائلي واقعي داخل بيت عائلة عربية، سرّ إنساني مؤثر لا خارق. ممنوع منعاً باتاً: الرعب، العظام، الجثث، الرفات، الدماء، الأشباح، الجن، القتل، الانتحار، العنف. كل النساء محجبات بحجاب ساتر وملابس محتشمة. أسماء الشخصيات ثابتة لا تتغير ولا تتبدل العلاقات (أبي يبقى أبي، لا يصير والدها). كل عنصر أو سؤال يُذكر في القصة يجب أن يُحسم ويُجاب عنه قبل النهاية، لا دفتر مقفل يبقى مقفلاً ولا عنصر بلا دور. النهاية واضحة مفهومة تجيب عن السر كاملاً وفيها عبرة إنسانية، لا نهاية شعرية غامضة. أول جملة في القصة خطّاف يطرح السر والسؤال فوراً بلا مقدمات ولا وصف أثاث.";
 function stripTashkeel(t){return String(t||"").replace(/[ً-ٰٟ]/g,"").replace(/\s+/g," ").trim()}
-async function aiStory(idea,n,invent,onProgress,session,resume){const avoid=usedIdeas().slice(-20).join("؛ ");
+async function aiStory(idea,n,invent,onProgress,session,resume){const avoid=usedIdeas().slice(-20).map(x=>sanitizeSecrets(x)).join("؛ ");
  const say=m=>{throwIfCancelled(session);if(onProgress)onProgress(m,"stage")};
  const mode=invent?"invent":"idea";
  const partial=(resume&&resume.mode===mode&&String(resume.idea||"")===String(idea||"")&&resume.n===n)?resume:null;
@@ -2856,7 +4544,7 @@ async function aiStory(idea,n,invent,onProgress,session,resume){const avoid=used
   " من "+n+" مشهداً. "+STORY_RULES+
   (invent?" لا تكرر هذه الأفكار السابقة: "+avoid+".":"")+
   " فكّر في الحبكة كاملة قبل الكتابة: ما السر؟ من يخفيه ولماذا؟ ما الكشف الكبير في الثلث الأخير؟ كيف تنتهي القصة بحيث يُجاب عن كل سؤال؟ قدّم كل الشخصيات من المشهد الأول أو الثاني، لا شخصية تظهر فجأة في النهاية. أعد JSON بهذا الشكل فقط: "+
-  '{"title":"عنوان فضولي لا يكشف النهاية","idea":"الفكرة في جملة واحدة","hook":"جملة الخطاف الأولى كما ستُقال حرفياً","thumbText":"نص مصغرة 3-5 كلمات لا يكرر العنوان","nextTeaser":"تشويق سطر واحد لحلقة قادمة مختلفة","characters":[{"name":"الاسم","age":40,"relation":"علاقته بالراوي","look":"وصف شكلي قصير ثابت"}],"narrator":"من الراوي وضميره ثابت طوال القصة","secret":"السر الحقيقي كاملاً","reveal":"الكشف الكبير وكيف يعرفه الجميع","ending":"النهاية المنطقية المجيبة عن كل سؤال","moral":"العبرة","consistency":"ENGLISH fixed description of the same people and same house for images, with a fixed hijab color for every woman and modest clothing","scenes":[{"beat":"ما يحدث في هذا المشهد بجملة أو جملتين","question":"السؤال المفتوح أو الكشف الصغير الذي ينتهي به المشهد"}]}'+
+  '{"title":"عنوان فضولي لا يكشف النهاية","idea":"الفكرة في جملة واحدة","hook":"جملة الخطاف الأولى كما ستُقال حرفياً","thumbText":"نص مصغرة 3-5 كلمات لا يكرر العنوان","nextTeaser":"تشويق سطر واحد لحلقة قادمة مختلفة","characters":[{"name":"الاسم","age":40,"relation":"علاقته بالراوي","look":"وصف شكلي ثابت مفصل: الوجه والعمر والملابس، وللمرأة لون حجابها الثابت وحجاب ساتر وملابس محتشمة"}],"narrator":"من الراوي وضميره ثابت طوال القصة","secret":"السر الحقيقي كاملاً","reveal":"الكشف الكبير وكيف يعرفه الجميع","ending":"النهاية المنطقية المجيبة عن كل سؤال","moral":"العبرة","consistency":"ENGLISH fixed description of the same people and same house for images, with a fixed hijab color for every woman and modest clothing","scenes":[{"beat":"ما يحدث في هذا المشهد بجملة أو جملتين","question":"السؤال المفتوح أو الكشف الصغير الذي ينتهي به المشهد"}]}'+
   " عدد عناصر scenes يجب أن يكون "+n+" بالضبط.",.7,onProgress,session);
  outline=outlineRes.data;outlineEngine=outlineRes.engine;
  if(!outline||!Array.isArray(outline.scenes)||!outline.scenes.length)throw{kind:"invalid",msg:"رجع مخطط قصة غير صالح (لا مشاهد فيه)."};
@@ -2941,14 +4629,14 @@ async function aiStory(idea,n,invent,onProgress,session,resume){const avoid=used
  throwIfCancelled(session);say("اكتملت كتابة القصة وتدقيقها وتحريرها ✅");
  return{title:outline.title||"قصة جديدة",idea:outline.idea||idea||"",hook:outline.hook||"",
   thumbText:outline.thumbText||"",nextTeaser:outline.nextTeaser||"",
-  consistency:outline.consistency||"",
+  consistency:outline.consistency||"",characters:normalizeCharacters(outline.characters),
   reviewReport:{writerEngine:writerEngine||null,outlineEngine:outlineEngine||null,
    auditorEngine:auditorEngine||null,editorEngine:editorEngine||null,
    verdict:audit?audit.verdict:null,issues:audit?audit.issues:[],
    editorFixes:editorFixes||[],legacy:legacyReviewed,at:Date.now()},
   scenes:finalScenes.map((x,i)=>({narration:String(x.narration).trim(),tts:ttsList[i],visual:"",prompt:""}))}}
 async function saveStory(story,idea){const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:story.title||"قصة جديدة",idea:story.idea||idea||"",
- consistency:story.consistency||"",scenes:story.scenes.slice(0,20),hook:story.hook||"",thumbText:story.thumbText||"",nextTeaser:story.nextTeaser||"",reviewReport:story.reviewReport||null,publish:null,created:Date.now(),waiting:""};
+ consistency:story.consistency||"",characters:normalizeCharacters(story.characters),scenes:story.scenes.slice(0,20),hook:story.hook||"",thumbText:story.thumbText||"",nextTeaser:story.nextTeaser||"",reviewReport:story.reviewReport||null,publish:null,created:Date.now(),waiting:""};
  markIdea(p.idea);markIdea(p.title);await putProject(p);openStory(p.id);return p}
 async function inventFlow(){const n=parseInt($("sceneCount").value,10);
  await runWriteFlow({idea:"",n:n,invent:true,startMsg:"أخترع فكرة وأكتب قصة كاملة…"},null)}
@@ -2971,11 +4659,11 @@ $("btnPaste").onclick=async()=>{const text=$("pasteStory").value.trim();
  const body=title===lines[0]?lines.slice(1).join("\n"):text;
  await saveStory({title,idea:"قصة جاهزة لصقها حسن",consistency:"Arab family in an old stone house; mother in a deep navy hijab and modest abaya; daughter in a burgundy hijab",
   scenes:splitPasted(body)},"قصة جاهزة ملصوقة")};
-$("btnBundle").onclick=()=>{if(!current)return;const pk=publishPack(current);const slug=current.id;
- const bundle={app:"independent-studio-publish-bundle",version:1,storyId:slug,title:current.title,idea:current.idea,
+$("btnBundle").onclick=()=>{if(!current)return; const pk=publishPack(current);const slug=String(current.id).replace(/[^A-Za-z0-9_-]/g,"")||"story";
+ const bundle=cleanForExport({app:"independent-studio-publish-bundle",version:1,storyId:slug,title:current.title,idea:current.idea,
   youtube:{title:pk.title,titleOptions:pk.titles,thumbnailText:pk.thumbText,pinnedComment:pk.pinned,description:pk.desc,hashtags:pk.tags,videoFile:slug+"/video-16x9.mp4",thumbnailFile:slug+"/thumbnail.png"},
   shorts:{videoFile:slug+"/video-9x16.mp4",caption:pk.title+" "+pk.tags},
-  scenes:current.scenes.length,createdAt:new Date().toISOString()};
+  scenes:current.scenes.length,createdAt:new Date().toISOString()});
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:"application/json"}));
  a.download=slug+"-publish-bundle.json";a.click();setTimeout(()=>revokeUrl(a.href),4000)};
 /* ---------- init ---------- */

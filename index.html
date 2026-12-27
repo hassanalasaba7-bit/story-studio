@@ -96,6 +96,14 @@ a{color:#f2c14e}code{background:#0d1020;padding:2px 7px;border-radius:7px;direct
  <button class="btn alt" data-home>⬅ الرئيسية</button>
  <h2 id="storyTitle"></h2><p class="sub" id="storyIdea"></p>
  <div class="card">
+  <div class="row">
+   <button class="btn" id="btnCopyStoryText" style="flex:1;font-size:17px;padding:14px">📋 انسخ نص القصة كاملاً</button>
+   <button class="btn alt" id="btnDownloadStoryText" style="flex:1;font-size:17px;padding:14px">⬇ نزّل نص القصة</button>
+  </div>
+  <p class="note" id="storyTextMsg">ينسخ أو ينزّل عنوان القصة ونص كل مشهد كما هو بالضبط، مرتباً بالمشاهد، بدون تشكيل أو تعليمات.</p>
+  <textarea id="storyTextFallback" rows="10" class="hidden" readonly style="width:100%"></textarea>
+ </div>
+ <div class="card">
   <div id="prodStatus">…</div><div class="progress"><div id="prodBar"></div></div>
   <button class="bigbtn" id="btnProduce">🎬 أنتج الفيديو كاملاً</button>
   <button class="btn alt" id="btnAnotherIdea">🔄 فكرة أخرى (قصة جديدة، لا تحذف هذه)</button>
@@ -420,7 +428,7 @@ const keys={get agnesList(){return keyList("agnes")},get geminiList(){return key
 let lastKeyNote="";const exhaustedKeys=new Set();
 function keyNote(msg){lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="2026-12-27 — انتقالات ناعمة وصوت أنظف بين المشاهد";
+const APP_VERSION="2026-12-27 — نسخ وتنزيل نص القصة كاملاً";
 let fxOn=true;try{fxOn=localStorage.getItem("fxOn")!=="0"}catch(_){}
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 try{$("btnForceUpdate").onclick=()=>{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}}catch(_){}
@@ -504,6 +512,31 @@ function renderPublish(){const pk=publishPack(current);
  $("publishPack").innerHTML=["العنوان|"+pk.title,"عناوين بديلة للاختبار|"+(pk.titles||[]).join("\n"),"نص المصغرة (3-5 كلمات)|"+(pk.thumbText||""),"الوصف|"+pk.desc,"تعليق مثبّت|"+(pk.pinned||""),"الهاشتاغات|"+pk.tags].map((x,i)=>{
   const[label,val]=x.split(/\|([\s\S]*)/);return "<label>"+label+'</label><div class="copybox" id="pk'+i+'">'+esc(val)+'</div><button class="btn alt" onclick="copyBox(\'pk'+i+'\')">نسخ</button>'}).join("")}
 window.copyBox=async id=>{await navigator.clipboard.writeText($(id).textContent);alert("نُسخ ✅")};
+function storyFullText(){if(!current)return"";
+ const parts=[current.title];
+ current.scenes.forEach((sc,i)=>{const ta=$("nar"+i);
+  const text=ta?ta.value:(sc.narration||"");
+  parts.push("المشهد "+(i+1)+"\n"+text)});
+ return parts.join("\n\n")}
+$("btnCopyStoryText").onclick=async()=>{if(!current)return;
+ const text=storyFullText(),msg=$("storyTextMsg"),fb=$("storyTextFallback");
+ fb.classList.add("hidden");
+ try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error("no clipboard");
+  await navigator.clipboard.writeText(text);
+  msg.textContent="نُسخ نص القصة كاملاً ✅ الصقه الآن أين ما تريد.";return}catch(_){}
+ try{fb.value=text;fb.classList.remove("hidden");fb.focus();fb.select();
+  if(document.execCommand&&document.execCommand("copy")){fb.classList.add("hidden");
+   msg.textContent="نُسخ نص القصة كاملاً ✅ الصقه الآن أين ما تريد.";return}
+  throw new Error("copy blocked")}catch(_){
+  fb.value=text;fb.classList.remove("hidden");fb.focus();fb.select();
+  msg.textContent="المتصفح منع النسخ التلقائي. النص كامل في المربع تحت ومحدد جاهز: اضغط عليه مطولاً واختر «نسخ»."}};
+$("btnDownloadStoryText").onclick=()=>{if(!current)return;
+ const name=(current.title||"قصة").replace(/[\\/:*?"<>|]/g,"").trim()||"قصة";
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([storyFullText()],{type:"text/plain;charset=utf-8"}));
+ a.download=name+".txt";document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ $("storyTextMsg").textContent="نزّل ملف نص القصة ✅ افتحه وانسخ منه أو ارفعه كما هو."};
 /* ---------- errors ---------- */
 function apiError(status,what){if(status===429)return{kind:"quota",msg:"انتهت حصة "+what+" المجانية اليوم. انتظر تجددها وافتح الموقع لاحقاً، وسيكمل من الناقص فقط."};
  if(status===401||status===403)return{kind:"key",msg:"المفتاح غير مقبول عند "+what+". تأكد من المفتاح في الإعدادات."};

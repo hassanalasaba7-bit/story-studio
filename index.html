@@ -321,6 +321,7 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
    <div class="brand-ico">🎬</div>
    <div><h1>استوديو القصص برو</h1><p class="sub">قصص يوتيوب 16:9 وريلز 9:16 مجاناً من متصفحك</p></div>
   </div>
+  <span class="head-pill" id="saveState" style="display:none"></span>
   <button class="head-pill" id="btnForceUpdate" title="فحص وتحديث النسخة">🔄 تحديث</button>
  </div>
 </header>
@@ -1237,7 +1238,14 @@ function db(){if(dbP)return dbP;dbP=new Promise((res,rej)=>{const r=indexedDB.op
 async function store(name,mode,fn){const d=await db();return new Promise((res,rej)=>{const tx=d.transaction(name,mode);const rq=fn(tx.objectStore(name));
  rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);tx.onerror=()=>rej(tx.error)})}
 const getAllProjects=()=>store("projects","readonly",s=>s.getAll());
-const putProject=p=>store("projects","readwrite",s=>s.put(p));
+let lastSaveProject=null;
+function setSaveState(txt,failed){const el=$("saveState");if(!el)return;el.style.display="";el.textContent=txt;
+ el.style.cursor=failed?"pointer":"";el.title=failed?"اضغط لإعادة محاولة الحفظ":"";
+ el.onclick=failed?()=>{if(lastSaveProject)putProject(lastSaveProject).catch(()=>{})}:null}
+const putProject=async p=>{lastSaveProject=p;setSaveState("جارٍ الحفظ…");
+ try{const r=await store("projects","readwrite",s=>s.put(p));
+  setSaveState("تم الحفظ ✓ "+new Date().toLocaleTimeString("ar",{hour:"numeric",minute:"2-digit"}));return r}
+ catch(e){setSaveState("⚠ لم يُحفظ — اضغط لإعادة المحاولة",true);throw e}};
 const delProject=id=>store("projects","readwrite",s=>s.delete(id));
 const getMedia=id=>store("media","readonly",s=>s.get(id));
 const putMedia=m=>store("media","readwrite",s=>s.put(m));
@@ -1365,7 +1373,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v3.3 — إصلاح جذري للصور والترجمة العربية والصوت والنص — 2026-12-27";
+const APP_VERSION="v3.4 — مؤشر تم الحفظ ✓ — 2026-12-28";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،

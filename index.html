@@ -4653,6 +4653,57 @@ function scheduleSceneFxExport(ctx,dest,scene,startAt,dur){ /* التنزيل: �
 function clearFxTimers(){fxTimers.forEach(clearTimeout);fxTimers=[]}
 /* جدولة صوت الراوي بدالة واحدة للمعاينة والتصدير ومعاينة الاستماع:
    تلاشٍ قصير في أول الحلقة وآخرها فقط، ولا خفوت بين المشاهد */
+/* إزالة نبضة التشويش العالي (وشة ~180ms) التي يتركها Gemini TTS في ذيل
+   بعض المقاطع بعد سكتة صمت قصيرة في نهاية الكلام: تعمل على AudioBuffer
+   المفكوك محلياً فتصلح القصص الجاهزة والجديدة بلا أي توليد جديد أو تغيير
+   بصمات، ولا تمس الكلمات المنتهية بـ س/ش لغياب سكتة الصمت السابقة. */
+function cleanTtsTailStatic(buf){
+ if(!buf||!buf.length||buf.duration<1.0)return buf?buf.duration:0;
+ const ch=buf.getChannelData(0),sr=buf.sampleRate,len=ch.length,dur=len/sr;
+ const frameLen=Math.max(1,Math.round(sr*.02));
+ const scanSec=Math.min(1.0,dur-.4);
+ const startSample=Math.max(0,len-Math.round(sr*scanSec));
+ const rc=1/(2*Math.PI*2000),dt=1/sr,alpha=rc/(rc+dt);
+ const frames=[];
+ let hp=0,prevX=startSample>0?ch[startSample-1]:0;
+ for(let i=startSample;i+frameLen<=len;i+=frameLen){
+  let sq=0,hpSq=0,zcr=0,pk=0;
+  for(let j=i;j<i+frameLen;j++){
+   const v=ch[j];hp=alpha*(hp+v-prevX);prevX=v;
+   sq+=v*v;hpSq+=hp*hp;
+   if(Math.abs(v)>pk)pk=Math.abs(v);
+   if(j>i&&((v>=0&&ch[j-1]<0)||(v<0&&ch[j-1]>=0)))zcr++}
+  const rms=Math.sqrt(sq/frameLen),hpRms=Math.sqrt(hpSq/frameLen);
+  const db=rms>1e-9?20*Math.log10(rms):-120;
+  const hfRatio=rms>1e-6?hpRms/rms:0;
+  const zcrHz=(zcr/(frameLen/sr))/2;
+  frames.push({i,t:i/sr,rms,db,hfRatio,zcrHz,pk})}
+ const isQuiet=f=>f.db<=-33||f.rms<.022;
+ let endIdx=frames.length-1;
+ while(endIdx>0&&frames[endIdx].db<-36)endIdx--;
+ if(endIdx<=2||dur-frames[endIdx].t>.45)return dur;
+ let gapIdx=endIdx;
+ while(gapIdx>1){if(isQuiet(frames[gapIdx])&&isQuiet(frames[gapIdx-1]))break;gapIdx--}
+ if(!(gapIdx>0&&isQuiet(frames[gapIdx])&&isQuiet(frames[gapIdx-1])))return dur;
+ let islandStart=gapIdx+1;
+ while(islandStart<endIdx&&isQuiet(frames[islandStart]))islandStart++;
+ const island=frames.slice(islandStart,endIdx+1);
+ const islandMs=island.length*20;
+ if(islandMs<60||islandMs>420)return dur;
+ let hissFrames=0,sumHf=0,maxPk=0,sumZcr=0;
+ for(const f of island){
+  sumHf+=f.hfRatio;sumZcr+=f.zcrHz;
+  if(f.pk>maxPk)maxPk=f.pk;
+  if(f.hfRatio>=.45&&f.zcrHz>=1400)hissFrames++}
+ const meanHf=sumHf/island.length,meanZcr=sumZcr/island.length;
+ if(maxPk<.10||meanHf<.48||meanZcr<1500||hissFrames/island.length<.60)return dur;
+ const cutSample=Math.max(Math.round(sr*.5),frames[islandStart].i-Math.round(sr*.01));
+ const fadeLen=Math.min(cutSample,Math.round(sr*.02));
+ for(let c=0;c<buf.numberOfChannels;c++){
+  const d=buf.getChannelData(c);
+  for(let k=0;k<fadeLen;k++)d[cutSample-fadeLen+k]*=.5*(1+Math.cos((k/fadeLen)*Math.PI));
+  d.fill(0,cutSample)}
+ return cutSample/sr}
 const VOICE_XFADE=.03;
 function scheduleVoice(ctx,chain,buf,at,dur,isFirst,isLast,reg){
  const src=ctx.createBufferSource();src.buffer=buf;
@@ -5087,7 +5138,8 @@ async function checkOneSceneAudio(p,i,decodeCtx){
  let buf=null;
  try{
   buf=await decodeCtx.decodeAudioData(await blobArrayBuffer(m.blob));
-  if(scene)scene.audioDur=Math.round(buf.duration*100)/100;
+  const cleanDur=cleanTtsTailStatic(buf);
+  if(scene)scene.audioDur=Math.round(cleanDur*100)/100;
   const r=analyzeAudioBuffer(buf,text);r.i=i;return r;
  }catch(_){const r=corruptAudioResult(text,false);r.i=i;return r}
  finally{buf=null} /* تحرير Buffer فور انتهاء المشهد (بند 4) */}
@@ -5210,7 +5262,8 @@ async function listenMix(indices,label){
    const m=await getMedia(p.id+":aud:"+i);
    if(!m||!m.blob)return null;
    const buf=await ctx.decodeAudioData(await blobArrayBuffer(m.blob));
-   return{i,buf,dur:buf.duration}};
+   const dur=cleanTtsTailStatic(buf);
+   return{i,buf,dur}};
   asset=await load(indices[0]);
   if(tok!==listenToken)return false;
   if(!asset)throw new Error("corrupt");
@@ -5251,7 +5304,7 @@ $("btnListenScene").onclick=()=>{
   "المشهد "+(Number(sel.value)+1))};
 $("btnListenStop").onclick=()=>stopListen(false);
 Object.assign(window.__studioAudio,{analyzeAudioData,analyzeAudioBuffer,
- expectedNarrationSec,applyGapWarnings,AUDIO_CHECK,scheduleVoice,
+ expectedNarrationSec,applyGapWarnings,AUDIO_CHECK,scheduleVoice,cleanTtsTailStatic,
  runAudioCheck,listenMix,stopListen,
  getAudioCheck:()=>audioCheckState,isListening:()=>listening});
 /* ===== بوابة الجودة قبل إعلان النجاح (بند 9 من التدقيق) =====
@@ -5821,7 +5874,8 @@ function stopPlaySources(){playSources.forEach(x=>{try{x.stop()}catch(_){}});pla
 let previewShownUrls=[];
 async function loadPreviewScene(p,i,ctx){const m=await sceneMedia(p,i);if(!m.aud)return null;
  const buf=await ctx.decodeAudioData(await blobArrayBuffer(m.aud));
- return{i,urls:m.imgs.map(b=>URL.createObjectURL(b)),buf,dur:buf.duration,src:null}}
+ const dur=cleanTtsTailStatic(buf);
+ return{i,urls:m.imgs.map(b=>URL.createObjectURL(b)),buf,dur,src:null}}
 function releasePreviewAsset(a,front,back){if(!a)return;
  const shown=new Set();
  for(const el of[front,back]){if(el&&el.dataset&&el.dataset.k){
@@ -6003,7 +6057,8 @@ async function loadExportScene(p,i,actx){const m=await sceneMedia(p,i);
  if(!m.aud||!m.imgs.length)return null;
  const imgs=[];for(const b of m.imgs){imgs.push(await loadBitmap(b));await yieldMain()}
  const buf=await actx.decodeAudioData(await blobArrayBuffer(m.aud));
- return{i,imgs,buf,dur:buf.duration,src:null}}
+ const dur=cleanTtsTailStatic(buf);
+ return{i,imgs,buf,dur,src:null}}
 function releaseExportAsset(a){if(!a)return;
  for(const img of a.imgs)releaseBitmap(img);
  a.imgs=[];a.buf=null;
@@ -6232,7 +6287,7 @@ try{$("btnExportSrt").onclick=async()=>{if(!current)return;
   const m=await getMedia(current.id+":aud:"+i);
   let dur=18,sr={start:0,end:18};
   if(m&&m.blob){try{const buf=await decodeCtx.decodeAudioData(await blobArrayBuffer(m.blob));
-   dur=buf.duration;sr=speechRange(buf)}catch(_){}}
+   dur=cleanTtsTailStatic(buf);sr=speechRange(buf)}catch(_){}}
   const ph=phrases(cleanTts(current.scenes[i].narration||""));
   const wts=ph.map(x=>x.length+2+punctWeight(x));const tw=wts.reduce((a,b)=>a+b,0)||1;
   const span=Math.max(.5,sr.end-sr.start);let t=cursor+sr.start;
@@ -7137,7 +7192,7 @@ try{$("btnExportZip").onclick=async()=>{if(!current)return;
    let dur=18,sr={start:0,end:18};
    if(am&&am.blob){entries.push({name:"audio/scene-"+String(i+1).padStart(2,"0")+".wav",blob:am.blob});
     try{const buf=await decodeCtx.decodeAudioData(await blobArrayBuffer(am.blob));
-     dur=buf.duration;sr=speechRange(buf)}catch(_){}}
+     dur=cleanTtsTailStatic(buf);sr=speechRange(buf)}catch(_){}}
    const ph=phrases(cleanTts(p.scenes[i].narration||""));
    const wts=ph.map(x=>x.length+2+punctWeight(x));const tw=wts.reduce((a,b)=>a+b,0)||1;
    const span=Math.max(.5,sr.end-sr.start);let t=cursor+sr.start;

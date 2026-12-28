@@ -1373,7 +1373,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v3.4 — مؤشر تم الحفظ ✓ — 2026-12-28";
+const APP_VERSION="v3.5 — إصلاح وشيش انتقالات الصوت — 2026-12-28";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -3921,7 +3921,8 @@ function trackGainValue(name){const t=audioMix[name];
  return t&&t.on?TRACK_BASE[name]*t.level:0}
 /* Ducking: الموسيقى تنخفض إلى 32% والأجواء إلى 45% أثناء كلام الراوي
    الفعلي (مقاس من موجة صوته) وترتفع في الفواصل بين الجمل والمشاهد */
-const DUCK={music:.3,amb:.38,ceilMusic:.62,ceilAmb:.5,attack:.25,release:.9};
+const DUCK={music:.3,amb:.38,ceilMusic:.62,ceilAmb:.5,attack:.25,release:.9,
+ holdMusic:.39,holdAmb:.41,boundaryRelease:1.8};
 /* سلسلة صوت سينمائية بصدى غرفة دافئ (Studio Reverb) ومعالجة وضوح لصوت الراوي:
    الراوي جاف وواضح في المقدمة، والموسيقى والمؤثرات تأخذ عمقاً مكانياً طبيعياً
    عبر ConvolverNode مولّد محلياً بدون أي ملفات خارجية، ثم ضاغط أمان موحّد. */
@@ -3956,11 +3957,11 @@ function makeAudioChain(ctx,dest){
  fx.connect(fxLp);
  const fxDry=ctx.createGain();fxDry.gain.value=.8;fxLp.connect(fxDry);fxDry.connect(comp);
  if(reverbIn){const fxWet=ctx.createGain();fxWet.gain.value=.1;fxLp.connect(fxWet);fxWet.connect(reverbIn)}
- const musicDuck=ctx.createGain();
+ const musicDuck=ctx.createGain();musicDuck.gain.value=DUCK.ceilMusic;
  const mDry=ctx.createGain();mDry.gain.value=.74;musicDuck.connect(mDry);mDry.connect(comp);
  if(reverbIn){const mWet=ctx.createGain();mWet.gain.value=.2;musicDuck.connect(mWet);mWet.connect(reverbIn)}
  const music=ctx.createGain();music.connect(musicDuck);
- const ambDuck=ctx.createGain();ambDuck.connect(comp);
+ const ambDuck=ctx.createGain();ambDuck.gain.value=DUCK.ceilAmb;ambDuck.connect(comp);
  const amb=ctx.createGain();amb.connect(ambDuck);
  const chain={ctx,voice,music,fx,amb,musicDuck,ambDuck,comp,master,reverbIn};
  for(const k of["voice","music","fx","amb"])chain[k].gain.value=trackGainValue(k);
@@ -3969,8 +3970,9 @@ function applyMix(chain){if(!chain)return;
  for(const k of["voice","music","fx","amb"])
   chain[k].gain.setTargetAtTime(trackGainValue(k),chain.ctx.currentTime,.05)}
 function resetDuck(chain){if(!chain)return;const t=chain.ctx.currentTime;
- for(const g of[chain.musicDuck,chain.ambDuck]){
-  try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(.6,t)}catch(_){}}}
+ chain._duckPlan=null;
+ for(const[g,v]of[[chain.musicDuck,DUCK.ceilMusic],[chain.ambDuck,DUCK.ceilAmb]]){
+  try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(v,t)}catch(_){}}}
 function voiceSegments(buf){if(!buf||!buf.duration)return[];
  const ch=buf.getChannelData(0),sr=buf.sampleRate,win=Math.floor(sr*.08);
  const rms=[];let mx=0;
@@ -3989,21 +3991,54 @@ function voiceSegments(buf){if(!buf||!buf.duration)return[];
  return merged.filter(sg=>sg.end-sg.start>=.18)
   .map(sg=>({start:Math.max(0,sg.start-.05),
    end:Math.min(buf.duration,sg.end+.15)}))}
+/* خفض الخلفية تحت الراوي بلا قفزات: نتتبّع منحنى الكسب المخطط لكل مسار
+   (chain._duckPlan) فتبدأ جدولة كل مشهد من القيمة الفعلية عند حدّه،
+   ولا تُفرض قيمة السقف فجأة بـ setValueAtTime. بعد آخر كلام في المشهد
+   ترتفع الخلفية ببطء إلى مستوى «بين المشاهد» المنخفض فقط (hold) وتمتد
+   الارتفاعة عبر الحدّ بدل قصّها عنده، فلا انتفاخ هسيس عند الانتقال.
+   الارتفاع لسقف ceil يبقى فقط في فواصل الجمل داخل المشهد نفسه. */
+function duckPlanValue(plan,t,fallback){
+ if(!plan||!plan.length)return fallback;
+ let prev=null;
+ for(const ev of plan){
+  if(ev.t>=t){
+   if(!prev)return ev.v;
+   if(ev.t===prev.t)return ev.v;
+   return prev.v+(ev.v-prev.v)*((t-prev.t)/(ev.t-prev.t))}
+  prev=ev}
+ return prev?prev.v:fallback}
 function scheduleDucking(chain,segs,at,dur){
- for(const[g,factor,ceil]of[[chain.musicDuck,DUCK.music,DUCK.ceilMusic],
-   [chain.ambDuck,DUCK.amb,DUCK.ceilAmb]]){
-  /* لا انتفاخ عند حدود المشاهد: الخلفية لا ترجع لكامل مستواها بين
-     المشاهد، فلا يُسمع هسيس كتشويش راديو عند كل انتقال. */
-  g.gain.setValueAtTime(ceil,at);
-  for(const sg of segs){
+ if(!chain._duckPlan)chain._duckPlan={};
+ for(const[key,g,factor,ceil,hold]of[
+   ["music",chain.musicDuck,DUCK.music,DUCK.ceilMusic,DUCK.holdMusic],
+   ["amb",chain.ambDuck,DUCK.amb,DUCK.ceilAmb,DUCK.holdAmb]]){
+  const startVal=duckPlanValue(chain._duckPlan[key],at,ceil);
+  /* إلغاء أي ذيل مخطط من المشهد السابق بعد هذا الحدّ، ثم التثبيت على
+     القيمة الفعلية عند الحدّ نفسها: لا قفزة مستوى. */
+  try{g.gain.cancelScheduledValues(at)}catch(_){}
+  const evs=[{t:at,v:startVal}];
+  const push=(t,v)=>{const last=evs[evs.length-1];
+   if(t<=last.t){last.v=v;return}evs.push({t,v})};
+  if(!segs.length){
+   push(at+DUCK.boundaryRelease,hold)}
+  segs.forEach((sg,i)=>{
    const downStart=Math.max(at,sg.start+at-.18);
-   const downEnd=Math.min(at+dur,Math.max(downStart+.05,sg.start+at+DUCK.attack-.18));
-   g.gain.setValueAtTime(ceil,downStart);
-   g.gain.linearRampToValueAtTime(factor,downEnd);
-   const upStart=Math.min(at+dur,sg.end+at);
-   const upEnd=Math.min(at+dur,upStart+DUCK.release);
-   g.gain.setValueAtTime(factor,upStart);
-   g.gain.linearRampToValueAtTime(ceil,Math.max(upStart+.05,upEnd))}}}
+   const downEnd=Math.max(downStart+.05,sg.start+at+DUCK.attack-.18);
+   /* قيمة المنحنى عند بدء النزول (قد تقطع ارتفاعة لم تكتمل) */
+   push(downStart,duckPlanValue(evs,downStart,startVal));
+   push(downEnd,factor);
+   const upStart=Math.max(downEnd,sg.end+at);
+   push(upStart,factor);
+   if(i<segs.length-1)push(upStart+DUCK.release,ceil);
+   else push(upStart+DUCK.boundaryRelease,hold)});
+  const hadPrev=(chain._duckPlan[key]||[]).some(ev=>ev.t<at);
+  for(const ev of evs){
+   /* التثبيت عند الحدّ يكون منحدراً من آخر حدث سابق لا قفزة setValue:
+      قيمة البدء محسوبة على منحنى الذيل الملغي نفسه فيستمر الميل ذاته */
+   if(ev===evs[0]&&!hadPrev)g.gain.setValueAtTime(ev.v,ev.t);
+   else g.gain.linearRampToValueAtTime(ev.v,ev.t)}
+  chain._duckPlan[key]=(chain._duckPlan[key]||[])
+   .filter(ev=>ev.t<at).concat(evs)}}
 /* تصنيف مزاج المشهد (8 مزاجات سينمائية) مع احترام الاختيار اليدوي إن وجد */
 const MOOD_WORDS={
  sad:["حزن","حزين","دموع","بكاء","يبكي","تبكي","وفاه","مات","رحل","فراق","وحده","وجع","فقد","عزاء","قبر","قلب مكسور","اشتاق","دفن","وداع"],
@@ -4062,13 +4097,24 @@ function regNode(reg,node){if(!reg)return node;reg.push(node);
  node.onended=()=>{try{node.disconnect()}catch(_){}
   try{node.buffer=null}catch(_){}
   const i=reg.indexOf(node);if(i>=0)reg.splice(i,1)};return node}
-function sceneEnv(ctx,dest,at,dur,last){
- const g=ctx.createGain(),fade=Math.min(.9,dur/3),end=at+dur;
- g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(1,at+fade);
+/* غلاف خلفية المشهد: تداخل متساوي القدرة (sin/cos) لأن موسيقى وأجواء
+   المشهدين المتجاورين غير مترابطتين؛ التداخل الخطي القديم كان يهبط
+   بالقدرة الكلية ‎-3dB‎ في منتصف الانتقال ثم ينتفخ عائداً. الموسيقى
+   المخصصة مترابطة مع نفسها عبر الحدّ فتبقى خطية (correlated) حتى لا
+   يتضاعف مستواها ‎+3dB‎ في المنتصف. */
+function envCurve(rising,equalPower){
+ const n=25,c=new Float32Array(n);
+ for(let i=0;i<n;i++){const x=i/(n-1);
+  c[i]=equalPower?(rising?Math.sin(x*Math.PI/2):Math.cos(x*Math.PI/2))
+                 :(rising?x:1-x)}
+ c[0]=rising?0:1;c[n-1]=rising?1:0;return c}
+function sceneEnv(ctx,dest,at,dur,last,correlated){
+ const g=ctx.createGain(),fade=Math.min(.9,dur/3),end=at+dur,eq=!correlated;
+ g.gain.setValueCurveAtTime(envCurve(true,eq),at,fade);
  if(last){g.gain.setValueAtTime(1,Math.max(at+fade,end-fade));
-  g.gain.linearRampToValueAtTime(0,end)}
+  g.gain.setValueCurveAtTime(envCurve(false,eq),Math.max(at+fade,end-fade),fade)}
  else{g.gain.setValueAtTime(1,end);
-  g.gain.linearRampToValueAtTime(0,end+.9)}
+  g.gain.setValueCurveAtTime(envCurve(false,eq),end,.9)}
  g.connect(dest);return{g,stopAt:last?end:end+.9}}
 function feltPianoNote(ctx,dest,when,freq,gain,len,reg){
  const o1=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),g2=ctx.createGain();
@@ -4546,10 +4592,17 @@ function scheduleVoice(ctx,chain,buf,at,dur,isFirst,isLast,reg){
     السابق، مع تلاشي ناعم 25ms في البداية و35ms في النهاية لمنع أي طقطقة. */
  const fadeIn=isFirst?.18:.025;
  const fadeOut=isLast?.35:.035;
- g.gain.setValueAtTime(0,at);
- g.gain.linearRampToValueAtTime(1,at+Math.min(fadeIn,dur*.25));
- g.gain.setValueAtTime(1,Math.max(at+fadeIn,at+dur-fadeOut));
- g.gain.linearRampToValueAtTime(0,at+dur);
+ /* بين المشاهد لا يهبط الراوي لصفر: أرضية 0.18 بمنحنى جيبي ناعم من
+    الطرفين، فتتصل الوصلة بلا حفرة مستوى ولا طقة، والتوقيت لا يتغير. */
+ const floorIn=isFirst?0:.18,floorOut=isLast?0:.18;
+ const fi=Math.min(fadeIn,dur*.25),fo=Math.min(fadeOut,dur*.25);
+ const curve=(from,to)=>{const n=17,c=new Float32Array(n);
+  for(let i=0;i<n;i++){const x=i/(n-1);
+   c[i]=from+(to-from)*(.5-.5*Math.cos(x*Math.PI))}
+  c[0]=from;c[n-1]=to;return c};
+ g.gain.setValueCurveAtTime(curve(floorIn,1),at,fi);
+ g.gain.setValueAtTime(1,Math.max(at+fi,at+dur-fo));
+ g.gain.setValueCurveAtTime(curve(1,floorOut),Math.max(at+fi,at+dur-fo),fo);
  src.connect(g);g.connect(chain.voice);src.start(at);src.stop(at+dur+.04);
  src.onended=()=>{try{src.disconnect()}catch(_){}try{g.disconnect()}catch(_){}
   try{src.buffer=null}catch(_){}};
@@ -4569,7 +4622,7 @@ async function loadCustomMusicBuffer(ctx){
  try{const buf=await ctx.decodeAudioData(await blobArrayBuffer(m.blob));
   customMusicBufCache={ctx,buf,stamp:m.at||1};return buf}catch(_){return null}}
 function scheduleCustomMusic(ctx,dest,musicBuf,at,dur,last,reg,offsetSec){
- const env=sceneEnv(ctx,dest,at,dur,last);
+ const env=sceneEnv(ctx,dest,at,dur,last,true);
  const src=ctx.createBufferSource();src.buffer=musicBuf;src.loop=true;
  const g=ctx.createGain();g.gain.value=.48;
  src.connect(g);g.connect(env.g);regNode(reg,src);

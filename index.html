@@ -1373,7 +1373,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v3.5 — إصلاح وشيش انتقالات الصوت — 2026-12-28";
+const APP_VERSION="v3.6 اختبار — مسار موسيقى مستمر — 2026-12-28";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -4130,31 +4130,92 @@ function feltPianoNote(ctx,dest,when,freq,gain,len,reg){
  o1.connect(lpf);o2.connect(g2);g2.connect(lpf);lpf.connect(g);g.connect(dest);
  regNode(reg,o1);regNode(reg,o2);
  o1.start(when);o2.start(when);o1.stop(when+len+.06);o2.stop(when+len+.06)}
+/* مسار موسيقى واحد مستمر عبر القصة كلها (مرشحة اختبار محلية):
+   الوسادات والباص مقاطع أكوردات متصلة، لا غلاف مشهد ينطفئ ويبدأ عند
+   كل حدّ. التبديل بـ sin/cos متساوي القدرة فقط عند تغيّر الأكورد
+   فعلياً (داخل المشهد أو عند تغيّر المزاج عند الحدّ)؛ وإذا ثبت
+   المزاج عبر الحدّ يستمر الأكورد نفسه لنهايته الطبيعية بلا أي
+   تخفيت. الحالة محفوظة بين استدعاءات المشاهد المتتالية بمفتاح
+   مصفوفة مصادر التشغيل نفسها (reg)، فلا تختلط المعاينة بالتصدير
+   ولا بزر التجربة، وأي انقطاع (قفزة/توقف/مشهد بلا موسيقى) يبدأ
+   مساراً جديداً بدخول sin. البيانو والنبض نغمات عابرة كما كانت،
+   لكن بلا غلاف مشهد: دخولها الناعم عند بدء المسار أو تغيّر المزاج
+   فقط، وخروجها عند آخر مشهد فقط، وطور النبض يستمر إذا ثبت
+   المزاج. الموسيقى المخصصة لا تمرّ هنا أصلاً. */
+const musicTracks=new WeakMap();
 function scheduleMusic(ctx,dest,mood,intensity,at,dur,last,reg,seed){
  const def=MOOD_DEFS[mood]||MOOD_DEFS.mystery;
- const env=sceneEnv(ctx,dest,at,dur,last);
- const filt=ctx.createBiquadFilter();filt.type="lowpass";
- filt.frequency.value=def.cutoff*(.82+intensity*.48);filt.connect(env.g);
- const rng=seededRng(seed||7),semiF=s=>def.root*Math.pow(2,s/12);
+ const end=at+dur,X=.9;
+ const prev=(reg&&typeof reg==="object")?musicTracks.get(reg):null;
+ const cont=!!(prev&&prev.ctx===ctx&&prev.dest===dest&&
+  Math.abs(at-prev.nextAt)<=.06);
+ const moodChanged=!cont||prev.mood!==mood;
+ const rng=seededRng(seed||7);
  let notes=0;
- const padTone=(when,freq,len,gain,type)=>{
-  const detunes=type==="sine"?[0]:[-5.5,5.5];
-  const eachGain=gain/detunes.length;
-  for(const dt of detunes){
-   const o=ctx.createOscillator(),g=ctx.createGain();
-   o.type=type||def.wave;o.frequency.value=freq;if(dt)o.detune.value=dt;
-   g.gain.setValueAtTime(0,when);
-   g.gain.linearRampToValueAtTime(eachGain,when+Math.min(1.1,len*.38));
-   g.gain.setValueAtTime(eachGain,Math.max(when,when+len-1.0));
-   g.gain.linearRampToValueAtTime(0,when+len);
-   o.connect(g);g.connect(filt);regNode(reg,o);
-   o.start(when);o.stop(when+len+.06);notes++}};
- for(let t=at,ci=0;t<env.stopAt;t+=def.chordDur,ci++){
+ /* مقطع أكورد: مذبذباته بكسب ثابت، ثم مرشح المزاج، ثم كسبا دخول
+    sin وخروج cos منفصلان فيتسلسلان ضرباً حتى لو تراكبا (أكورد
+    قصير أو تبديل قرب نهاية القصة). الخروج لا يُجدول إلا عند
+    معرفة التبديل أو نهاية القصة، فيبقى المقطع مفتوحاً عبر الحدّ. */
+ const startSeg=(t,ci,fadeIn)=>{
   const chord=def.prog[ci%def.prog.length];
-  const len=Math.min(def.chordDur+1.35,env.stopAt-t+.25);
-  for(const s of chord)padTone(t,semiF(s),len,.048);
-  padTone(t,semiF(chord[0]-12),len,.09,"sine")}
- const beat=def.chordDur/4;
+  const filt=ctx.createBiquadFilter();filt.type="lowpass";
+  filt.frequency.value=def.cutoff*(.82+intensity*.48);
+  const gIn=ctx.createGain(),gOut=ctx.createGain();
+  if(fadeIn>0)gIn.gain.setValueCurveAtTime(envCurve(true,true),t,fadeIn);
+  filt.connect(gIn);gIn.connect(gOut);gOut.connect(dest);
+  const semiF=s=>def.root*Math.pow(2,s/12);
+  const nominalEnd=t+def.chordDur;
+  let stopAt=nominalEnd+X+.06;
+  if(last&&stopAt>end+.06)stopAt=end+.06;
+  const tone=(freq,gain,type)=>{
+   const detunes=type==="sine"?[0]:[-5.5,5.5];
+   for(const dt of detunes){
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type||def.wave;o.frequency.value=freq;if(dt)o.detune.value=dt;
+    g.gain.value=gain/detunes.length;
+    o.connect(g);g.connect(filt);regNode(reg,o);
+    o.start(t);o.stop(stopAt);notes++}};
+  for(const s of chord)tone(semiF(s),.048);
+  tone(semiF(chord[0]-12),.09,"sine");
+  return{ci,start:t,nominalEnd,gOut}};
+ const closeSeg=(seg,t,fade)=>{
+  seg.gOut.gain.setValueCurveAtTime(envCurve(false,true),t,Math.max(.01,fade))};
+ let seg=cont?prev.seg:null;
+ /* انقطاع على السياق نفسه (قفزة أو عودة بعد مشهد بلا موسيقى):
+    أغلق المقطع القديم المفتوح بـ cos بدل تركه يقطع عند توقف
+    مذبذباته. */
+ if(prev&&!cont&&prev.ctx===ctx&&prev.seg)closeSeg(prev.seg,at,X);
+ if(seg&&moodChanged){
+  /* تغيّر المزاج عند الحدّ = تغيّر أكورد فعلي: تبديل sin/cos عند
+     الحدّ نفسه، ويكتمل قبل نهاية القصة إن كان هذا آخر مشهد قصير */
+  const x=last?Math.min(X,dur):X;
+  closeSeg(seg,at,x);seg=startSeg(at,0,x)}
+ else if(!seg)seg=startSeg(at,0,Math.min(X,dur/3));
+ /* تبديلات الأكورد داخل المشهد على شبكة المزاج نفسها، وتعبر الحدّ
+    بلا انقطاع إذا ثبت المزاج. قرب نهاية آخر مشهد لا يبدأ أكورد
+    جديد لجزء أخير قصير؛ يختم الأكورد الحالي القصة. */
+ while(seg.nominalEnd<end){
+  const tc=Math.max(seg.nominalEnd,at);
+  if(last&&end-tc<.35)break;
+  const x=last?Math.min(X,end-tc):X;
+  const nextCi=(seg.ci+1)%def.prog.length;
+  closeSeg(seg,tc,x);seg=startSeg(tc,nextCi,x)}
+ if(last){
+  const ff=Math.min(X,dur/3),fs=Math.max(seg.start,end-ff);
+  closeSeg(seg,fs,end-fs)}
+ /* البيانو والنبض: بلا غلاف مشهد، دخول ناعم عند بدء المسار أو
+    تغيّر المزاج فقط حتى لا يظهر نبض كامل فجأة عند الحدّ، وخروج
+    ناعم في آخر مشهد فقط. */
+ const noteEnv=ctx.createGain();noteEnv.connect(dest);
+ const fadeIn=Math.min(X,dur/3);
+ if(moodChanged)
+  noteEnv.gain.setValueCurveAtTime(envCurve(true,true),at,fadeIn);
+ if(last){
+  const fs=Math.max(at+(moodChanged?fadeIn:0),end-fadeIn);
+  if(!moodChanged)noteEnv.gain.setValueAtTime(1,fs);
+  noteEnv.gain.setValueCurveAtTime(envCurve(false,true),fs,
+   Math.max(.01,end-fs))}
+ const beat=def.chordDur/4,semiF=s=>def.root*Math.pow(2,s/12);
  let prevIdx=Math.floor(def.scale.length/2);
  for(let t=at+beat*.5;t<at+dur-.4;t+=beat){
   if(rng()<def.melody*(.48+intensity*.85)){
@@ -4162,18 +4223,26 @@ function scheduleMusic(ctx,dest,mood,intensity,at,dur,last,reg,seed){
    prevIdx=Math.max(0,Math.min(def.scale.length-1,prevIdx+step));
    const s=def.scale[prevIdx]+12;
    const len=1.35+rng()*.7;
-   feltPianoNote(ctx,env.g,t,semiF(s),.082*(.75+intensity*.35),len,reg);
+   feltPianoNote(ctx,noteEnv,t,semiF(s),.082*(.75+intensity*.35),len,reg);
    notes++}}
- if(def.pulse)for(let t=at;t<at+dur-.25;t+=def.pulse){
-  const o=ctx.createOscillator(),g=ctx.createGain();
-  o.type="sine";o.frequency.setValueAtTime(def.root*.42,t);
-  o.frequency.exponentialRampToValueAtTime(34,t+.22);
-  g.gain.setValueAtTime(.0001,t);
-  g.gain.linearRampToValueAtTime(.14*(.55+intensity*.55),t+.016);
-  g.gain.exponentialRampToValueAtTime(.0001,t+.26);
-  o.connect(g);g.connect(env.g);regNode(reg,o);
-  o.start(t);o.stop(t+.28);notes++}
- return{mood,label:def.label,notes,stopAt:env.stopAt}}
+ let pulseNext=null;
+ if(def.pulse){
+  let t=(!moodChanged&&prev.pulseNext&&prev.pulseNext>=at-.001)
+   ?prev.pulseNext:at;
+  for(;t<at+dur-.25;t+=def.pulse){
+   const o=ctx.createOscillator(),g=ctx.createGain();
+   o.type="sine";o.frequency.setValueAtTime(def.root*.42,t);
+   o.frequency.exponentialRampToValueAtTime(34,t+.22);
+   g.gain.setValueAtTime(.0001,t);
+   g.gain.linearRampToValueAtTime(.14*(.55+intensity*.55),t+.016);
+   g.gain.exponentialRampToValueAtTime(.0001,t+.26);
+   o.connect(g);g.connect(noteEnv);regNode(reg,o);
+   o.start(t);o.stop(t+.28);notes++}
+  pulseNext=t}
+ if(reg&&typeof reg==="object"){
+  if(last)musicTracks.delete(reg);
+  else musicTracks.set(reg,{ctx,dest,nextAt:end,mood,seg,pulseNext})}
+ return{mood,label:def.label,notes,stopAt:last?end:end+X}}
 /* الأجواء المحيطة المحلية (8 بيئات متكاملة) */
 const AMB_DEFS={
  rain:{label:"🌧️ مطر خفيف على النوافذ"},

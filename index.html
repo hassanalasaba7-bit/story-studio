@@ -1265,7 +1265,7 @@ let lastSaveProject=null;
 function setSaveState(txt,failed){const el=$("saveState");if(!el)return;el.style.display="";el.textContent=txt;
  el.style.cursor=failed?"pointer":"";el.title=failed?"اضغط لإعادة محاولة الحفظ":"";
  el.onclick=failed?()=>{if(lastSaveProject)putProject(lastSaveProject).catch(()=>{})}:null}
-const putProject=async p=>{lastSaveProject=p;setSaveState("جارٍ الحفظ…");
+const putProject=async p=>{try{p.updatedAt=Date.now()}catch(_){} lastSaveProject=p;setSaveState("جارٍ الحفظ…");
  try{const r=await store("projects","readwrite",s=>s.put(p));
   setSaveState("تم الحفظ ✓ "+new Date().toLocaleTimeString("ar",{hour:"numeric",minute:"2-digit"}));return r}
  catch(e){setSaveState("⚠ لم يُحفظ — اضغط لإعادة المحاولة",true);throw e}};
@@ -1396,7 +1396,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v4.0 — خيارات تنزيل الحجم والدقة — 2026-12-29";
+const APP_VERSION="v4.1 — مربع القصص الجاهزة ومربع الاختيار — 2026-12-29";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -1540,7 +1540,7 @@ document.querySelectorAll("#bottomNav .bnav-btn").forEach(b=>b.onclick=async()=>
 document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{stopPlay();show("home");renderHome()});
 function deletedSeeds(){try{return JSON.parse(localStorage.getItem("deletedSeeds")||"[]")}catch(_){return[]}}
 /* قصصي: الأحدث أولاً دائماً (آخر قصة فوق) في المكتبة والرئيسية */
-function sortNewestFirst(list){return list.sort((a,b)=>((b&&b.created)||0)-((a&&a.created)||0))}
+function sortNewestFirst(list){return list.sort((a,b)=>(((b&&b.updatedAt)||(b&&b.created))||0)-(((a&&a.updatedAt)||(a&&a.created))||0))}
 /* حذف قصة واحدة ووسائطها فقط، بعد تأكيد؛ حذف المزروعة يُحترم في deletedSeeds فلا ترجع وحدها */
 async function deleteStoryById(id){
  const all=await getAllProjects();const p=all.find(x=>x.id===id);if(!p)return false;
@@ -1612,7 +1612,7 @@ async function renderStories(){
  storyCardUrls.forEach(revokeUrl);storyCardUrls=[];
  projects=sortNewestFirst(await getAllProjects());
  if(!projects.length){$("storyList").innerHTML='<div class="card"><p class="note">لا توجد قصص بعد. اضغط «جديد» لإنشاء أول قصة أو ريلز.</p></div>';return}
- const cards=[];
+ const readyCards=[],chooseCards=[];
  for(const p of projects){
   const c=await mediaCounts(p);
   const pct=Math.round(100*(c.img+c.aud)/(c.totalImg+c.totalAud||1));
@@ -1621,12 +1621,13 @@ async function renderStories(){
   if(m0&&m0.blob){const u=URL.createObjectURL(m0.blob);storyCardUrls.push(u);thumb='<img src="'+u+'" alt="">'}
   const fmt=p.scenes.length<=5?"📱 9:16 ريلز":"🎬 16:9 يوتيوب";
   const badge=pct===100?'<span class="chip ok">✅ جاهز 100%</span>':'<span class="chip warn">⏳ '+pct+'% (صور '+c.img+'/'+c.totalImg+')</span>';
-  cards.push('<div class="story-card" data-open-id="'+esc(p.id)+'"><div class="story-card-thumb">'+thumb+'</div><div>'+
+  (pct===100?readyCards:chooseCards).push('<div class="story-card" data-open-id="'+esc(p.id)+'"><div class="story-card-thumb">'+thumb+'</div><div>'+
    '<h3 style="margin:0 0 3px;font-size:16px">'+esc(sanitizeSecrets(p.title))+'</h3>'+
    '<p class="note" style="margin:0 0 6px">'+esc(sanitizeSecrets(p.idea||"").slice(0,95))+'</p>'+
    '<div class="row">'+badge+'<span class="chip">'+fmt+' • '+p.scenes.length+' مشاهد</span>'+
    '<button type="button" class="btn danger sm" data-delete-id="'+esc(p.id)+'" title="حذف هذه القصة">🗑️ حذف</button></div></div></div>')}
- $("storyList").innerHTML=cards.join("");
+ const box=(t,arr,empty)=>'<div class="card"><h3 style="margin:0 0 8px">'+t+' ('+arr.length+')</h3>'+(arr.length?arr.join(""):'<p class="note">'+empty+'</p>')+'</div>';
+ $("storyList").innerHTML=box("✅ قصص جاهزة — مرتبة بآخر تحديث",readyCards,"لا توجد قصص جاهزة بعد.")+box("📝 قصص للاختيار وقيد العمل — مرتبة بآخر تحديث",chooseCards,"لا توجد قصص بانتظار الاختيار.");
  $("storyList").querySelectorAll("[data-open-id]").forEach(el=>el.onclick=()=>openStory(el.dataset.openId));
  $("storyList").querySelectorAll("[data-delete-id]").forEach(el=>el.onclick=async ev=>{ev.stopPropagation();ev.preventDefault();
   if(await deleteStoryById(el.dataset.deleteId)){await renderStories();await renderHome();showToast("حُذفت القصة ووسائطها ✅ وبقية قصصك كما هي")}})}

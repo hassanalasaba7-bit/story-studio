@@ -636,6 +636,13 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
     <button class="btn" id="btnPlay" style="flex:1">▶ تشغيل</button>
     <button class="btn alt" id="btnStop" style="flex:1">⏹ إيقاف</button>
    </div>
+   <label style="margin-top:10px">خيارات التنزيل — الحجم والدقة</label>
+   <select id="dlQualityPreview">
+    <option value="eco" selected>جودة قوية وحجم صغير — الافتراضي (نحو 20 ميجا)</option>
+    <option value="tiny">أصغر حجم — أخف للرفع (نحو 14 ميجا)</option>
+    <option value="mid">متوازنة — أوضح (نحو 36 ميجا)</option>
+    <option value="high">أعلى دقة — أكبر حجماً (نحو 54 ميجا)</option>
+   </select>
    <div class="row" style="margin-top:8px">
     <button class="btn" id="btnDlMainPreview" style="flex:1">⬇ نزّل أفقي 16:9</button>
     <button class="btn alt" id="btnDlTeaserPreview" style="flex:1">⬇ نزّل عمودي 9:16</button>
@@ -737,7 +744,8 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
      <select id="expQuality">
       <option value="high">جودة يوتيوب عالية (1.8 Mbps — أوضح وأكبر حجماً)</option>
       <option value="mid">جودة متوازنة (1.2 Mbps)</option>
-      <option value="eco" selected>جودة قوية وحجم صغير (700 kbps — الافتراضي)</option>
+      <option value="eco" selected>جودة قوية وحجم صغير (700 kbps — الافتراضي، نحو 20 ميجا)</option>
+      <option value="tiny">أصغر حجم (450 kbps — نحو 14 ميجا، أخف للرفع)</option>
      </select>
     </div>
     <div>
@@ -1388,7 +1396,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v3.9 — ملء شاشة حقيقي للفيديو — 2026-12-29";
+const APP_VERSION="v4.0 — خيارات تنزيل الحجم والدقة — 2026-12-29";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -1654,7 +1662,7 @@ async function renderProd(){if(!current)return;try{resetDlCounterIfOtherProject(
 /* معدلات التصدير الكلية (فيديو+صوت): الافتراضي «جودة قوية وحجم
    صغير» مجموعه 700kbps فعلاً في كل المسارات (636 فيديو + 64 صوت)،
    فلا يتضخم الملف. الاختيارات الأعلى بيد حسن وحده من الإعدادات. */
-const EXPORT_RATES={eco:{video:636000,audio:64000,label:"جودة قوية وحجم صغير 700kbps"},
+const EXPORT_RATES={tiny:{video:386000,audio:64000,label:"أصغر حجم 450kbps"},eco:{video:636000,audio:64000,label:"جودة قوية وحجم صغير 700kbps"},
  mid:{video:1136000,audio:64000,label:"متوازن 1.2Mbps"},
  high:{video:1736000,audio:64000,label:"جودة عالية 1.8Mbps"}};
 function exportRate(prefs){const q=prefs&&EXPORT_RATES[prefs.quality]?prefs.quality:"eco";
@@ -1680,15 +1688,15 @@ function estimateExport(p,vertical,prefs,retryScale){prefs=prefs||exportPrefs();
  idx.forEach(i=>{sec+=estSceneSec(p.scenes[i]);
   if(!(Number(p.scenes[i].audioDur)>1))exact=false});
  let W=vertical?720:1280,H=vertical?1280:720,fps=24,capBytes=0;
- if(rate.quality==="eco"){
-  capBytes=ECO_CAP_BYTES;
+ if(rate.quality==="eco"||rate.quality==="tiny"){
+  capBytes=rate.quality==="tiny"?14*1048576:ECO_CAP_BYTES;
   const fitTotal=Math.floor(capBytes*8/Math.max(1,sec));
   let total=Math.min(rate.total,fitTotal);
   if(retryScale)total=Math.floor(total*retryScale);
   total=Math.max(320000,total);
   const audio=Math.min(64000,Math.max(48000,Math.floor(total*.14)));
-  rate={quality:"eco",video:total-audio,audio:audio,total:total,
-   label:"جودة قوية وحجم صغير "+Math.round(total/1000)+"kbps بسقف "+fmtMB(capBytes)};
+  rate={quality:rate.quality,video:total-audio,audio:audio,total:total,
+   label:(rate.quality==="tiny"?"أصغر حجم ":"جودة قوية وحجم صغير ")+Math.round(total/1000)+"kbps بسقف "+fmtMB(capBytes)};
   if(total<560000){W=vertical?540:960;H=vertical?960:540;fps=15}}
  return{scenes:idx.length,sec:sec,bytes:rate.total*sec/8,rate:rate,
   exact:exact,W:W,H:H,fps:fps,capBytes:capBytes}}
@@ -1726,6 +1734,7 @@ function updateSizeNote(){if(!current)return;
   " الاقتصادي بسقف حجم فعلي لا يتجاوزه.";
  if($("sizeNote"))$("sizeNote").textContent=txt;
  if($("dlSizePreview"))$("dlSizePreview").textContent=txt}
+try{const dq=$("dlQualityPreview"),eq=$("expQuality");if(dq&&eq){dq.value=eq.value;dq.onchange=()=>{eq.value=dq.value;saveExportPrefs()};eq.addEventListener("change",()=>{dq.value=eq.value})}}catch(_){}
 try{["expQuality","expSubStyle","expSubPos916","expScenes916","expPan916","expWatermark"].forEach(id=>{const el=$(id);if(el)el.onchange=saveExportPrefs});loadExportPrefsUi()}catch(_){}
 let sceneThumbUrls=[],sceneRenderToken=0;
 function renderThumbScenes(){const sel=$("thumbScene");if(!sel||!current)return;

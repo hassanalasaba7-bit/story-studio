@@ -1396,7 +1396,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v4.1 — مربع القصص الجاهزة ومربع الاختيار — 2026-12-29";
+const APP_VERSION="v4.2 — إصلاح الصفحة الفارغة عند الرجوع — 2026-12-30";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -1409,7 +1409,7 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
 const BUILD_COMMIT="6c3620bb34237f56b54bc205701a49cde308170f";
-const BUILD_DATE="2026-12-29T16:05:00Z";
+const BUILD_DATE="2026-12-29T21:00:38Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 let UPDATE_DEFER_POLL_MS=4000;
@@ -1493,6 +1493,14 @@ async function checkForUpdate(force){
   if(force&&msg)msg.textContent="تعذّر فحص التحديث الآن (لا نت أو حد GitHub المؤقت). موقعك يعمل عادياً، جرّب بعد قليل.";
   return false}}
 try{$("btnForceUpdate").onclick=()=>checkForUpdate(true)}catch(_){}
+try{
+ const recoverBlank=()=>{try{const ov=document.getElementById("autoUpdateOverlay");if(ov)ov.remove()}catch(_){}
+  try{const anyVisible=[...document.querySelectorAll("section[id^='screen-']")].some(el=>!el.classList.contains("hidden"));
+   if(!anyVisible&&typeof show==="function"){show("home");if(typeof renderHome==="function")renderHome()}}catch(_){}};
+ window.addEventListener("pageshow",recoverBlank);
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(recoverBlank,300)});
+}catch(_){}
+
 try{
  if(!sessionStorage.getItem("autoUpdateChecked")){
   sessionStorage.setItem("autoUpdateChecked","1");

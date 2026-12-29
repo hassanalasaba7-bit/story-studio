@@ -221,6 +221,10 @@ details.drawer[open] summary{margin-bottom:10px;border-bottom:1px solid var(--bo
  margin:auto;transition:aspect-ratio .22s ease,max-width .22s ease;
 }
 #playerWrap.vertical-mode{aspect-ratio:9/16;max-width:340px}
+#playerWrap:fullscreen{width:100%;height:100%;max-width:none;aspect-ratio:auto;border-radius:0;border:none;margin:0}
+#playerWrap:fullscreen img{object-fit:contain}
+#playerWrap:-webkit-full-screen{width:100%;height:100%;max-width:none;aspect-ratio:auto;border-radius:0;border:none;margin:0}
+#playerWrap:-webkit-full-screen img{object-fit:contain}
 #playerWrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:none;will-change:opacity,transform;transform-origin:center}
 #playerWrap img.show{opacity:1}
 #subtitle{
@@ -1384,7 +1388,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v3.8 — استيراد قصص جاهزة دفعة واحدة — 2026-12-29";
+const APP_VERSION="v3.9 — ملء شاشة حقيقي للفيديو — 2026-12-29";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -6012,9 +6016,15 @@ try{
  $("btnToggleAspect").onclick=()=>{playerAspectVert=!playerAspectVert;
   const w=$("playerWrap");if(w)w.classList.toggle("vertical-mode",playerAspectVert);
   $("btnToggleAspect").textContent=playerAspectVert?"🎬 معاينة 16:9":"📱 معاينة 9:16"};
- $("btnFullscreenPlayer").onclick=()=>{const w=$("playerWrap");if(!w)return;
-  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
-  else if(w.requestFullscreen)w.requestFullscreen().catch(()=>showToast("المتصفح لا يدعم ملء الشاشة هنا"))};
+ const togglePlayerFullscreen=async()=>{const w=$("playerWrap");if(!w)return;
+  try{
+   if(document.fullscreenElement||document.webkitFullscreenElement){await (document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen());try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(_){}}
+   else{const req=w.requestFullscreen||w.webkitRequestFullscreen;if(!req){showToast("المتصفح لا يدعم ملء الشاشة هنا");return}
+    await req.call(w);
+    try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock(playerAspectVert?"portrait":"landscape")}catch(_){}}
+  }catch(_){showToast("المتصفح لا يدعم ملء الشاشة هنا")}};
+ $("btnFullscreenPlayer").onclick=togglePlayerFullscreen;
+ $("playerWrap").addEventListener("click",togglePlayerFullscreen);
 }catch(_){}
 function renderPlayerPills(activeIdx){
  const box=$("playerScenePills");if(!box||!current)return;

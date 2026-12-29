@@ -512,6 +512,17 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
   <textarea id="pasteStory" rows="6" placeholder="الصق هنا ردّ المحادثة (JSON) أو أي قصة جاهزة، وسيقسمها الموقع مشاهد تلقائياً…"></textarea>
   <button class="btn" id="btnPaste" style="width:100%">✂️ استوردها مشاهد وافتحها</button>
  </details>
+
+ <div class="card gold-border">
+  <h3>📥 استيراد قصص جاهزة دفعة واحدة</h3>
+  <p class="note">عندك ملف قصص جهزتها وقرأتها بنفسك؟ ارفعه هنا مرة واحدة (حتى 60 قصة)، فيحفظها الموقع كلها في «قصصي» جاهزة للإنتاج: راوٍ وصور وفيديو، بدون أي كتابة بالذكاء الاصطناعي. القصة الموجودة أصلاً لا تتكرر.</p>
+  <p class="note"><b>صيغة الملف النصي البسيطة:</b> ابدأ كل قصة بسطر <b>=== قصة ===</b> ثم <b>العنوان:</b> وبعده إما مشاهد مرقمة <b>المشهد 1:</b> … <b>المشهد 12:</b> (12 مشهداً لنحو 4 دقائق)، أو سطر <b>النص:</b> وبعده النص الكامل وسيقسمه الموقع مشاهد وحده. ويقبل أيضاً ملف JSON فيه قائمة stories ولكل قصة title وscenes أو text. نزّل النموذج وعدّل عليه.</p>
+  <div class="row">
+   <label class="btn" style="cursor:pointer;flex:2;text-align:center">📥 استيراد قصص جاهزة<input id="bulkImportFile" type="file" accept=".txt,.json,text/plain,application/json" class="hidden"></label>
+   <button class="btn alt" id="btnBulkTemplate" style="flex:1">⬇ تنزيل نموذج الملف</button>
+  </div>
+  <p class="note" id="bulkImportMsg"></p>
+ </div>
 </section>
 
 <section id="screen-story" class="hidden">
@@ -1373,7 +1384,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v3.7 — إصلاح فحص القصة — 2026-12-29";
+const APP_VERSION="v3.8 — استيراد قصص جاهزة دفعة واحدة — 2026-12-29";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -1386,7 +1397,7 @@ try{$("appVersion").textContent=APP_VERSION}catch(_){}
    الرفع نفسه يخلق commit أحدث منهما، لذلك لا نطلب مساواة أبداً بل ننتقل
    فقط إذا كان أحدث commit مختلفاً عن BUILD_COMMIT وتاريخه بعد BUILD_DATE. */
 const BUILD_COMMIT="6c3620bb34237f56b54bc205701a49cde308170f";
-const BUILD_DATE="2026-12-27T19:56:00Z";
+const BUILD_DATE="2026-12-29T16:05:00Z";
 const UPDATE_REPO="hassanalasaba7-bit/story-studio";
 let UPDATE_REDIRECT_DELAY=800;
 let UPDATE_DEFER_POLL_MS=4000;
@@ -7142,6 +7153,168 @@ $("btnPaste").onclick=async()=>{const text=$("pasteStory").value.trim();
  const body=title===lines[0]?lines.slice(1).join("\n"):text;
  await saveStory({title,idea:"قصة جاهزة لصقها حسن",consistency:"Arab family in an old stone house; mother in a deep navy hijab and modest abaya; daughter in a burgundy hijab",
   scenes:splitPasted(body)},"قصة جاهزة ملصوقة")};
+/* ===== v3.8: استيراد قصص جاهزة دفعة واحدة (إضافي فقط) =====
+   حسن يجهز قصصه بنفسه في ملف، والموقع يدمج فقط: راوٍ + صور + فيديو.
+   لا كتابة AI هنا إطلاقاً. الصيغتان:
+   (1) نصي: === قصة === / العنوان: / المشهد 1: ... أو النص: <نص كامل>
+   (2) JSON: {"stories":[{"title":"...","scenes":[{"narration":"..."}]}]}
+       أو {"stories":[{"title":"...","text":"نص كامل"}]} أو قائمة مباشرة.
+   التكرار يُمنع ببصمة العنوان+النص، فإعادة رفع نفس الملف لا تكرر شيئاً. */
+/* bulk-import:start */
+const BULK_MAX_STORIES=60,BULK_MAX_SCENES=20;
+function bulkNorm(s){return String(s||"").replace(/[ً-ٰٟ]/g,"")
+ .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+ .replace(/[^\p{L}\p{N}]+/gu," ").trim().toLowerCase()}
+function bulkFingerprint(title,scenes){
+ return hash(bulkNorm(title)+"|"+(scenes||[]).map(x=>bulkNorm(x&&x.narration)).join("|"))}
+function bulkSplitFullText(text){
+ const clean=String(text||"").replace(/\r/g,"").trim();
+ if(/(?:^|\n)\s*المشهد\s+\d+\s*[:\-–—.]/m.test(clean)){
+  const parts=clean.split(/(?:^|\n)\s*المشهد\s+\d+\s*[:\-–—.]*\s*/m)
+   .map(x=>x.trim().replace(/\s+/g," ")).filter(x=>x.length>10);
+  if(parts.length>=2)return parts.slice(0,BULK_MAX_SCENES)}
+ const sentences=clean.split(/(?<=[.!؟…])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>2);
+ const words=clean.split(/\s+/).filter(Boolean).length;
+ const target=Math.max(2,Math.min(12,Math.round(words/50)||2));
+ const scenes=[];let cur="";
+ for(const s of sentences){
+  if(cur&&(cur+" "+s).split(/\s+/).length>Math.ceil(words/target)&&scenes.length<target-1){
+   scenes.push(cur);cur=s}else cur=cur?cur+" "+s:s}
+ if(cur)scenes.push(cur);
+ return scenes.filter(x=>x.trim().length>10)}
+function bulkStoryFromRaw(raw,idx){
+ const title=String((raw&&raw.title)||"").trim();
+ if(!title)return{error:"القصة رقم "+(idx+1)+" بلا عنوان"};
+ let scenes=[];
+ if(Array.isArray(raw.scenes)&&raw.scenes.length){
+  scenes=raw.scenes.map(x=>typeof x==="string"?{narration:x}:
+   {narration:String((x&&x.narration)||"").trim(),
+    tts:String((x&&x.tts)||"").trim(),
+    visual:String((x&&x.visual)||"").trim(),
+    prompt:String((x&&x.prompt)||"").trim()})
+   .filter(x=>x.narration.length>10);
+ }else{
+  const full=String(raw.text||raw.body||raw.narration||"").trim();
+  if(full)scenes=bulkSplitFullText(full).map(t=>({narration:t}));
+ }
+ if(scenes.length<2)return{error:"قصة «"+title+"» نصها قصير أو بلا مشاهد كافية (يلزم مشهدان على الأقل)"};
+ if(scenes.length>BULK_MAX_SCENES)return{error:"قصة «"+title+"» فيها "+scenes.length+" مشهداً والحد "+BULK_MAX_SCENES};
+ scenes=scenes.map(x=>({narration:x.narration.replace(/\s+/g," "),
+  tts:(x.tts||x.narration).replace(/\s+/g," "),
+  visual:x.visual||"",prompt:x.prompt||""}));
+ return{story:{title:title,idea:String(raw.idea||"قصة جاهزة مستوردة من ملف").trim(),
+  hook:String(raw.hook||"").trim(),thumbText:String(raw.thumbText||"").trim(),
+  consistency:String(raw.consistency||"Arab family in an old stone house; mother in a deep green hijab and modest clothing; daughter in a burgundy hijab and modest clothing").trim(),
+  characters:Array.isArray(raw.characters)?raw.characters.slice(0,4):[],
+  scenes:scenes}}}
+function bulkParseTextFile(txt){
+ const blocks=String(txt||"").replace(/\r/g,"").split(/^\s*===\s*قصة\s*===\s*$/m)
+  .map(x=>x.trim()).filter(Boolean);
+ if(!blocks.length)return[];
+ return blocks.map(block=>{
+  const raw={title:"",idea:"",scenes:[],text:""};
+  const lines=block.split("\n");let mode="";
+  for(const line of lines){
+   const t=line.trim();
+   if(/^#/.test(t))continue;
+   let m=t.match(/^العنوان\s*[:：]\s*(.*)$/);if(m){raw.title=m[1].trim();mode="";continue}
+   m=t.match(/^الفكرة\s*[:：]\s*(.*)$/);if(m){raw.idea=m[1].trim();mode="";continue}
+   m=t.match(/^المشهد\s+\d+\s*[:\-–—.]\s*(.*)$/);
+   if(m){raw.scenes.push({narration:m[1].trim()});mode="scene";continue}
+   if(/^النص\s*[:：]\s*$/.test(t)){mode="text";continue}
+   m=t.match(/^النص\s*[:：]\s*(.+)$/);if(m){raw.text=m[1].trim();mode="text";continue}
+   if(!t)continue;
+   if(mode==="scene"&&raw.scenes.length)
+    raw.scenes[raw.scenes.length-1].narration+=" "+t;
+   else if(mode==="text")raw.text+=(raw.text?"\n":"")+t;
+   else if(!raw.title)raw.title=t;
+   else raw.text+=(raw.text?"\n":"")+t}
+  if(raw.scenes.length)delete raw.text;
+  return raw}).filter(raw=>raw.title||raw.scenes.length||raw.text)}
+function bulkParseFile(txt){
+ const clean=String(txt||"").trim();
+ if(!clean)throw new Error("الملف فارغ. اختر ملف قصص فيه عنوان ونص لكل قصة، أو نزّل النموذج وعدّل عليه.");
+ let raws=null;
+ if(clean.startsWith("{")||clean.startsWith("[")){
+  let obj=null;try{obj=JSON.parse(clean)}catch(_){
+   throw new Error("هذا الملف يبدو JSON لكنه غير سليم، فلم أستورد شيئاً. صحّح صيغته أو استخدم النموذج النصي البسيط.")}
+  if(Array.isArray(obj))raws=obj;
+  else if(Array.isArray(obj.stories))raws=obj.stories;
+  else if(obj.title&&(obj.scenes||obj.text))raws=[obj];
+  else throw new Error("ملف JSON هذا لا يحتوي قصصاً بالصيغة المعروفة (stories فيها title وscenes أو text)، فلم أستورد شيئاً. نزّل النموذج وقارن.");
+ }else raws=bulkParseTextFile(clean);
+ if(!raws||!raws.length)
+  throw new Error("لم أجد أي قصة في هذا الملف، فلم أستورد شيئاً. ابدأ كل قصة بسطر === قصة === ثم العنوان: ثم المشاهد، أو نزّل النموذج وعدّل عليه.");
+ if(raws.length>BULK_MAX_STORIES)
+  throw new Error("الملف فيه "+raws.length+" قصة والحد "+BULK_MAX_STORIES+" قصة في المرة الواحدة، فلم أستورد شيئاً. قسّمه ملفين وارفعهما واحداً بعد الآخر.");
+ const stories=[],errors=[];
+ raws.forEach((raw,i)=>{const r=bulkStoryFromRaw(raw,i);
+  if(r.error)errors.push(r.error);else stories.push(r.story)});
+ if(!stories.length)
+  throw new Error("لم تصلح أي قصة في الملف، فلم أستورد شيئاً. "+errors.slice(0,3).join("؛ "));
+ return{stories:stories,errors:errors}}
+function bulkTemplateText(){
+ const sceneLines=Array.from({length:12},(_,i)=>
+  "المشهد "+(i+1)+": اكتب هنا نص المشهد "+(i+1)+" (نحو 45 إلى 60 كلمة، جمل تامة منقّطة).").join("\n");
+ return "# نموذج ملف القصص الجاهزة — عدّل النصوص ثم ارفع الملف من زر «استيراد قصص جاهزة»\n"+
+ "# كل قصة تبدأ بسطر === قصة === ثم العنوان: ثم 12 مشهداً لنحو 4 دقائق.\n"+
+ "# أو احذف المشاهد واكتب سطر النص: وبعده النص الكامل وسيقسمه الموقع مشاهد.\n"+
+ "# الحد: 60 قصة في الملف الواحد. الأسطر التي تبدأ بـ # تعليقات لا تُقرأ.\n\n"+
+ "=== قصة ===\nالعنوان: اكتب عنوان القصة الأولى هنا\nالفكرة: فكرة القصة في جملة واحدة (اختياري)\n"+sceneLines+
+ "\n\n=== قصة ===\nالعنوان: اكتب عنوان القصة الثانية هنا\nالنص:\n"+
+ "الصق هنا النص الكامل للقصة الثانية كما هو، فقرة بعد فقرة، وسيقسمه الموقع مشاهد تلقائياً عند الاستيراد. "+
+ "اكتب نحو 550 إلى 650 كلمة حتى تخرج القصة قريباً من أربع دقائق بصوت الراوي.\n"}
+/* bulk-import:end */
+async function bulkImportStories(file){
+ const msg=$("bulkImportMsg");
+ const say=t=>{if(msg)msg.textContent=t};
+ say("أقرأ الملف وأتحقق من قصصه…");
+ const txt=await file.text();
+ const parsed=bulkParseFile(txt);
+ const existing=await getAllProjects();
+ const seen=new Set(existing.map(p=>p.importFingerprint||
+  bulkFingerprint(p.title,p.scenes)));
+ let added=0,duplicates=0;const base=Date.now();
+ for(let i=0;i<parsed.stories.length;i++){
+  const s=parsed.stories[i];
+  const fp=bulkFingerprint(s.title,s.scenes);
+  if(seen.has(fp)){duplicates++;continue}
+  seen.add(fp);
+  try{repairSceneVisuals(s.scenes,s)}catch(_){}
+  const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),
+   title:s.title,idea:s.idea,consistency:s.consistency,
+   characters:normalizeCharacters(s.characters),scenes:s.scenes,
+   targetScenes:s.scenes.length,
+   visualStyle:($("visualStyle")&&$("visualStyle").value)||"natural",
+   genre:storyGenreValue(),
+   voiceFingerprint:{voiceName:narratorVoiceName(),provider:"gemini-tts",lockedAt:Date.now()},
+   hook:s.hook,thumbText:s.thumbText,nextTeaser:"",reviewReport:null,publish:null,
+   importFingerprint:fp,importedReady:true,
+   created:base-i*1000,waiting:""};
+  await putProject(p);added++;
+  say("استُوردت "+added+" قصة حتى الآن…")}
+ projects=sortNewestFirst(await getAllProjects());
+ const parts=["استُوردت "+added+" قصة جاهزة وحُفظت في «قصصي» ✅"];
+ if(duplicates)parts.push("وتخطيت "+duplicates+" موجودة أصلاً فلم تتكرر");
+ if(parsed.errors.length)parts.push("ورفضت "+parsed.errors.length+": "+parsed.errors.slice(0,3).join("؛ "));
+ parts.push("افتح أي قصة واضغط إنتاج، فيصنع الراوي والصور والفيديو بدون كتابة جديدة.");
+ say(parts.join(". ")+".");
+ showToast("استُوردت "+added+" قصة جاهزة ✅");
+ await renderStories();show("stories");
+ return{added:added,duplicates:duplicates,errors:parsed.errors}}
+try{$("bulkImportFile").onchange=async e=>{
+ const f=e.target.files&&e.target.files[0];e.target.value="";
+ if(!f)return;
+ try{await bulkImportStories(f)}
+ catch(err){const m=errText(err,"تعذّر استيراد هذا الملف.");
+  if($("bulkImportMsg"))$("bulkImportMsg").textContent="⚠ "+m;
+  alert(m)}}}catch(_){}
+try{$("btnBulkTemplate").onclick=()=>{
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([bulkTemplateText()],{type:"text/plain;charset=utf-8"}));
+ a.download="نموذج-قصص-جاهزة.txt";a.click();
+ setTimeout(()=>revokeUrl(a.href),4000);
+ showToast("نزّل النموذج ✅ عدّل نصوصه ثم ارفعه من زر الاستيراد")}}catch(_){}
 $("btnBundle").onclick=()=>{if(!current)return; const pk=publishPack(current);const slug=String(current.id).replace(/[^A-Za-z0-9_-]/g,"")||"story";
  const bundle=cleanForExport({app:"independent-studio-publish-bundle",version:1,storyId:slug,title:current.title,idea:current.idea,
   youtube:{title:pk.title,titleOptions:pk.titles,thumbnailText:pk.thumbText,pinnedComment:pk.pinned,description:pk.desc,hashtags:pk.tags,videoFile:slug+"/video-16x9.mp4",thumbnailFile:slug+"/thumbnail.png"},

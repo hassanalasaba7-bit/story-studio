@@ -871,22 +871,15 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
   <button class="btn alt" id="btnVoiceTest">🔊 جرّب صوت الراوي</button><span id="voiceTestMsg"></span>
  </div>
  <div class="card">
-  <h3>مفتاح Groq لكتابة القصص (احتياط)</h3>
-  <p class="note">اختياري ومجاني بدون بطاقة من <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>: سجّل، أنشئ مفتاحاً والصقه هنا. يُستخدم لكتابة القصة فقط إذا تعذّر Gemini، قبل Agnes. يُحفظ على جهازك فقط ولا يظهر، ولا تشاركه مع أحد ولا تدخل أي بطاقة.</p>
-  <div id="groqKeyList"></div>
-  <input id="groqKey" type="password" autocomplete="off" placeholder="الصق مفتاح Groq هنا">
-  <div class="row"><button class="btn" id="saveGroq">➕ إضافة المفتاح</button><span id="groqState"></span></div>
- </div>
- <div class="card">
   <h3>مفتاح OpenRouter لكتابة القصص (احتياط إضافي)</h3>
-  <p class="note">اختياري ومجاني من <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>: سجّل، أنشئ مفتاحاً والصقه هنا. الموقع يستخدم النماذج المجانية فقط ولا يشتري رصيداً ولا يحتاج بطاقة. يُستخدم لكتابة القصة بعد Gemini وGroq وقبل Agnes، ويُحفظ على جهازك فقط ولا يظهر.</p>
+  <p class="note">اختياري ومجاني من <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>: سجّل، أنشئ مفتاحاً والصقه هنا. الموقع يستخدم النماذج المجانية فقط ولا يشتري رصيداً ولا يحتاج بطاقة. يُستخدم لكتابة القصة بعد Gemini وقبل Agnes، ويُحفظ على جهازك فقط ولا يظهر.</p>
   <div id="openrouterKeyList"></div>
   <input id="openrouterKey" type="password" autocomplete="off" placeholder="الصق مفتاح OpenRouter هنا">
   <div class="row"><button class="btn" id="saveOpenrouter">➕ إضافة المفتاح</button><span id="openrouterState"></span></div>
  </div>
  <div class="card">
   <h3>🔍 فحص محركات الكتابة</h3>
-  <p class="note">يفحص Gemini وGroq وOpenRouter وAgnes بطلب صغير جداً لكل مفتاح حتى ينجح واحد، ويبين هل المفتاح موجود والمحرك يعمل أو مزدحم أو حصته منتهية أو مفتاحه مرفوض، بدون إظهار أي مفتاح وبدون كتابة قصة.</p>
+  <p class="note">يفحص Gemini وOpenRouter وAgnes بطلب صغير جداً لكل مفتاح حتى ينجح واحد، ويبين هل المفتاح موجود والمحرك يعمل أو مزدحم أو حصته منتهية أو مفتاحه مرفوض، بدون إظهار أي مفتاح وبدون كتابة قصة.</p>
   <button class="btn" id="btnCheckWriteKeys">🔍 افحص مفاتيح الكتابة</button>
   <p class="note" id="writeKeysCheckMsg"></p>
  </div>
@@ -897,9 +890,8 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
    <div>
     <label>أولوية محرك الكتابة والتحرير</label>
     <select id="writerPrioritySel">
-     <option value="auto" selected>تلقائي: الأقوى أولاً (Gemini ← Groq ← OpenRouter)</option>
+     <option value="auto" selected>تلقائي: الأقوى أولاً (Gemini ← OpenRouter)</option>
      <option value="Gemini">Gemini أولاً</option>
-     <option value="Groq">Groq أولاً</option>
      <option value="OpenRouter">OpenRouter أولاً</option>
     </select>
    </div>
@@ -978,7 +970,7 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
   <h3>💾 النسخة الاحتياطية والمزامنة لحسابك</h3>
   <p class="note">قصصك محفوظة داخل هذا المتصفح على هذا الرابط بالذات؛ رابط أو متصفح مختلف يظهر بيانات مختلفة. رابطك الرسمي الوحيد:</p>
   <div class="copybox" style="direction:ltr;text-align:left">https://raw.githack.com/hassanalasaba7-bit/story-studio/main/index.html</div>
-  <p class="note">ملف النسخة الاحتياطية فيه قصصك وصورك وأصواتك (بدون مفاتيح Agnes وGemini وGroq وOpenRouter وبدون مفتاح GitHub وبدون رمز تيليجرام). النسخ الجديدة تحمل بصمة تحقق SHA-256 تُفحص مع بنية الملف كاملة قبل الاسترجاع، والنسخة المعدّلة أو التالفة تُرفض برسالة واضحة دون مساس بقصصك الحالية؛ والنسخ القديمة بلا بصمة تُفحص بنيتها بصرامة وتحتاج موافقتك الصريحة بعد تحذير. نزّل النسخة واحفظها عندك، أو ارفعها لحسابك أنت في GitHub واسترجعها في أي متصفح.</p>
+  <p class="note">ملف النسخة الاحتياطية فيه قصصك وصورك وأصواتك (بدون مفاتيح Agnes وGemini وOpenRouter وبدون مفتاح GitHub وبدون رمز تيليجرام). النسخ الجديدة تحمل بصمة تحقق SHA-256 تُفحص مع بنية الملف كاملة قبل الاسترجاع، والنسخة المعدّلة أو التالفة تُرفض برسالة واضحة دون مساس بقصصك الحالية؛ والنسخ القديمة بلا بصمة تُفحص بنيتها بصرامة وتحتاج موافقتك الصريحة بعد تحذير. نزّل النسخة واحفظها عندك، أو ارفعها لحسابك أنت في GitHub واسترجعها في أي متصفح.</p>
   <div class="row"><button class="btn" id="btnBackup">⬇ تنزيل نسخة احتياطية</button>
   <label class="btn alt" style="cursor:pointer">⬆ استعادة من ملف<input id="restoreFile" type="file" accept="application/json" class="hidden"></label></div>
   <h4>☁ مزامنة مجانية على حسابك في GitHub (اختياري)</h4>
@@ -1406,7 +1398,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v4.7 — دقة الصور: توليد shots تلقائياً ومنع قصّ البرومبت وكشف البرومبت المرسل — 2026-12-30";
+const APP_VERSION="v4.8 — استخدام برومبت الصور الجاهز مباشرة بلا طلبات كتابة وإخراج Groq نهائياً — 2026-12-30";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -1616,7 +1608,7 @@ async function renderHome(){
  const kChip=(name,n,opt)=>'<span class="chip '+(n?"ok":(opt?"":"err"))+'">'+(n?"✅":(opt?"○":"❌"))+" "+name+(n?" ("+n+")":"")+"</span>";
  $("homeStatus").innerHTML="<b>حالة الاستوديو ("+projects.length+" مشاريع):</b>"+
   '<div class="stat-strip">'+kChip("Agnes",keys.agnesList.length,false)+kChip("Gemini",keys.geminiList.length,false)+
-  kChip("Groq",keys.groqList.length,true)+kChip("OpenRouter",keys.openrouterList.length,true)+"</div>"+
+  kChip("OpenRouter",keys.openrouterList.length,true)+"</div>"+
   '<div class="note" style="margin-top:8px">'+(lines.join("<br>")||"لا توجد مشاريع بعد.")+"</div>";
  try{renderPendingWriteBanner()}catch(_){}}
 $("btnStories").onclick=async()=>{await renderStories();show("stories")};
@@ -1915,7 +1907,7 @@ $("btnDownloadStoryText").onclick=()=>{if(!current)return;
    every engine request has a hard timeout, the user can cancel, the
    progress line shows stage + engine + elapsed seconds ticking, and the
    create buttons are always re-enabled in finally. */
-var WRITE_TIMEOUTS={gemini:25000,groq:30000,openrouter:30000,agnes:60000};
+var WRITE_TIMEOUTS={gemini:25000,openrouter:30000,agnes:60000};
 let writeSession=null;
 function cancelledError(){return{kind:"cancelled",msg:"ألغيت الكتابة. ما انحفظ شيء، والزر جاهز من جديد متى ما حبيت."}}
 function throwIfCancelled(session){if(session&&session.cancelled)throw cancelledError()}
@@ -1926,7 +1918,7 @@ function renderWriteProgress(){const ss=writeSession;if(!ss)return;
 function writeProgress(msg,kind){msg=sanitizeSecrets(msg);const ss=writeSession;if(!ss){try{$("createMsg").textContent=msg}catch(_){}return}
  if(kind==="stage")ss.stage=msg;else ss.engine=msg;renderWriteProgress()}
 function beginWriting(){if(writeSession)return null;
- try{exhaustedKeys.clear();exhaustedTextKeys.clear();exhaustedGroqKeys.clear();exhaustedOpenrouterKeys.clear()}catch(_){}
+ try{exhaustedKeys.clear();exhaustedTextKeys.clear();exhaustedOpenrouterKeys.clear()}catch(_){}
  const ss={controller:(typeof AbortController!=="undefined")?new AbortController():null,
   cancelled:false,startedAt:Date.now(),stage:"",engine:"",timer:null,
   scope:"writing",manual:false,reqCount:0};
@@ -2009,7 +2001,7 @@ function writeFailureReason(e){
    "رفض النموذج إلزام صيغة JSON (رمز 400)":"الطلب أو النموذج مرفوض"+(e.status?" (رمز "+e.status+")":""));
  return msg||("خطأ غير متوقع"+(e.status?" (رمز "+e.status+")":""))}
 function formatWriteFailures(failures){
- const order=["Gemini","Groq","OpenRouter","Agnes"];
+ const order=["Gemini","OpenRouter","Agnes"];
  const lines=order.map(name=>{
   const f=(failures||[]).find(x=>x.engine===name);
   return "• "+name+": "+(f?writeFailureReason(f.error):"لم يُجرَّب")});
@@ -2341,7 +2333,10 @@ function hasAiEnglishPrompt(scene){
  if(scene.visualSource==="local")return false;
  return isUsableAiShot(scene.prompt)||isUsableAiShot(scene.visual)}
 function hasUsableAiForShot(scene,sh){
- return !!(scene&&Array.isArray(scene.shots)&&isUsableAiShot(scene.shots[sh]))}
+ if(!scene)return false;
+ if(Array.isArray(scene.shots)&&isUsableAiShot(scene.shots[sh]))return true;
+ if(scene.visualSource==="local")return false;
+ return isUsableAiShot(scene.prompt)||isUsableAiShot(scene.visual)}
 function hasExplicitCorrectionFix(check){
  const rawFix=stripNegativeTraps(cleanCheckText(check&&check.fix,560));
  const lat=(rawFix.match(/[A-Za-z]/g)||[]).length;
@@ -2592,9 +2587,12 @@ function detailedShotPrompt(p,s,sh){
   const parts=[addLead,body,addHands].filter(Boolean);
   return ensurePromptWords(parts.join(" "),60,90,sh===2)}
  if(sceneAi&&isUsableAiShot(sceneAi)){
-  const body=trimWords(sceneAi,sh===2?54:58);
-  const parts=[shortLeads[sh],body,sh===2?"":people,light,"Candid moment, gaze on the action."].filter(Boolean);
-  return ensurePromptWords(parts.join(" "),60,88,sh===2)}
+  const stripped=sh>0?sceneAi.replace(/^(?:One\s+)?(?:continuous\s+)?(?:full-bleed\s+)?(?:35mm|50mm|85mm)?\s*(?:wide|medium|close-up)?\s*(?:live-action\s+)?(?:cinema\s+still|photograph)[,.\s:-]*/i,"").trim():sceneAi;
+  const core=stripped.length>=25?stripped:sceneAi;
+  const hasWide0=sh===0&&/\b(35mm|wide|full-bleed|cinema still)\b/i.test(core);
+  const body=trimWords(core,SHOT_AI_MAX_WORDS);
+  const parts=[hasWide0?"":shortLeads[sh],body].filter(Boolean);
+  return ensurePromptWords(parts.join(" "),60,90,sh===2)}
  /* احتياط محلي فقط عند غياب أي برومبت AI: كلمات كاملة غير ملتبسة فقط */
  const els=sceneElements(s);
  const obj=els[0][1];
@@ -3389,9 +3387,9 @@ async function produce(p,opts){if(producing||prodSession||!p)return false;
    return ex.hash===hash(shotPrompt(p,sc,sh))||
     (prevSc&&(ex.hash===hash(shotPrompt(p,prevSc,sh))||ex.hash===hash(v42DetailedShotPrompt(p,prevSc,sh))||ex.hash===hash(v36DetailedShotPrompt(p,prevSc,sh))||ex.hash===hash(legacyDetailedShotPrompt(p,prevSc,sh))||ex.hash===hash(prevDetailedShotPrompt(p,prevSc,sh))||ex.hash===hash(bibleShotPrompt(p,prevSc,sh))||ex.hash===hash(candidShotPrompt(p,prevSc,sh))))||
     ex.hash===hash(v42DetailedShotPrompt(p,sc,sh))||ex.hash===hash(v36DetailedShotPrompt(p,sc,sh))||ex.hash===hash(v32DetailedShotPrompt(p,sc,sh))||ex.hash===hash(legacyDetailedShotPrompt(p,sc,sh))||ex.hash===hash(prevDetailedShotPrompt(p,sc,sh))||ex.hash===hash(bibleShotPrompt(p,sc,sh))||ex.hash===hash(candidShotPrompt(p,sc,sh))||ex.hash===hash(elementShotPrompt(p,sc,sh))||ex.hash===hash(prevShotPrompt(p,sc,sh))||ex.hash===hash(naturalShotPrompt(p,sc,sh))||ex.hash===hash(legacyShotPrompt(p,sc,sh))};
-  /* v4.7: توليد shots[0..2] الحقيقية تلقائياً قبل رسم أي صورة لأي مشهد ناقص
-     (خصوصاً القصص المستوردة) مع استخراج شخصيات القصة الحقيقية إن غابت،
-     وتأكيد صريح بالعدد الدقيق قبل صرف حصة LLM/Agnes إن كانت هناك صور جاهزة ستُعاد */
+  /* v4.8: إذا كان برومبت الصور جاهزاً وصالحاً = صفر طلبات لمحركات الكتابة
+     (يُستخدم الجاهز أو يُحوَّل محلياً لـ 3 لقطات مختلفة)؛ وإذا كان ناقصاً أو محلياً فقط =
+     توقف واضح بلا إنشاء صامت وبلا استهلاك أي حصة كتابة أو صور من Agnes. */
   if(!audioOnly){
    const countShotPlan=async()=>{
     let kept=0,evalOnly=0,retryExisting=0,regenExisting=0,missingNew=0;
@@ -3406,59 +3404,23 @@ async function produce(p,opts){if(producing||prodSession||!p)return false;
      else missingNew++}
     return{kept,evalOnly,retryExisting,regenExisting,missingNew,
      willCallAgnes:missingNew+regenExisting+retryExisting}};
-   const needIdx=[];
+   const missingPromptScenes=[];
    for(let i=0;i<p.scenes.length;i++){
-    if(hasAllAiShots(p.scenes[i]))continue;
-    let needsNewImg=false;
+    let bad=false;
     for(let sh=0;sh<3;sh++){
      const ex=await getMedia(p.id+":img:"+i+":"+sh);
-     if(!shotMediaHashOk(ex,p.scenes[i],sh)){needsNewImg=true;break}
-    }
-    if(needsNewImg)needIdx.push(i)}
+     if(shotMediaHashOk(ex,p.scenes[i],sh))continue;
+     if(!hasUsableAiForShot(p.scenes[i],sh)){bad=true;break}}
+    if(bad)missingPromptScenes.push(i+1)}
+   if(missingPromptScenes.length)
+    throw{kind:"visuals-failed",msg:"توقف الإنتاج بأمان ولم تُستهلك أي حصة كتابة أو صور من Agnes: المشاهد ("+missingPromptScenes.join("، ")+") بلا برومبت إنجليزي صالح للصور (ناقص أو قالب محلي فقط). أضف برومبت الصور أو اضغط «🖼️ أصلح أوصاف الصور» أولاً ثم أعد الإنتاج."};
    const prePlan=await countShotPlan();
    if(prePlan.regenExisting>0){
     const msg="تنبيه حصة Agnes: توجد "+prePlan.regenExisting+" صورة جاهزة سابقاً ستُعاد توليدها (طلبات Agnes الأولية الجديدة: "+prePlan.willCallAgnes+
      (prePlan.evalOnly?"، و"+prePlan.evalOnly+" لقطة بانتظار التقييم فقط بلا توليد":"")+
      (prePlan.kept?"، و"+prePlan.kept+" جاهزة محفوظة لن تُعاد":"")+
-     "). هل تؤكد المتابعة"+(needIdx.length?" وتجهيز أوصاف اللقطات الثلاث":"")+"؟";
-    if(!confirm(msg))throw prodCancelledError()}
-   const hasAnyLlm=!!(keys.gemini||keys.groq||keys.openrouter||keys.agnes);
-   if(needIdx.length){
-    if(!hasAnyLlm)
-     throw{kind:"visuals-failed",msg:"توقف الإنتاج بأمان ولم تُستهلك أي حصة صور من Agnes: لا يوجد مفتاح كتابة متاح لتجهيز أوصاف اللقطات الثلاث بالذكاء الاصطناعي. لن أرجع للقالب المحلي حتى لا تُرسم صور خاطئة."};
-    throwIfProdCancelled(session);
-    prodStatus("تجهيز أوصاف اللقطات الثلاث بالذكاء الاصطناعي لـ "+needIdx.length+" مشهداً قبل رسم الصور…");
-    let genList=null;
-    try{
-     try{exhaustedTextKeys.clear();exhaustedGroqKeys.clear();exhaustedOpenrouterKeys.clear()}catch(_){}
-     const targetScenes=needIdx.map(idx=>p.scenes[idx]);
-     genList=await generateSceneVisuals(p,targetScenes,m=>prodStatus("تجهيز أوصاف الصور: "+m),session,false);
-    }catch(e){
-     if((e&&e.kind==="cancelled")||(session&&session.cancelled)||isCapError(e))throw e;
-     throw{kind:"visuals-failed",msg:"توقف الإنتاج بأمان ولم تُستهلك أي حصة صور من Agnes: تعذّر تجهيز أوصاف اللقطات الثلاث بالذكاء الاصطناعي ("+errText(e,"خطأ مؤقت")+"). لن أرجع للقالب المحلي حتى لا تُرسم صور خاطئة — أعد المحاولة بعد قليل أو اضغط «أصلح أوصاف الصور» أولاً."}}
-    if(genList.extractedCharacters&&(!Array.isArray(p.characters)||!p.characters.length))
-     p.characters=normalizeCharacters(genList.extractedCharacters);
-    if(genList.extractedConsistency&&isGenericBulkConsistency(p.consistency))
-     p.consistency=genList.extractedConsistency;
-    const stillMissing=[];
-    needIdx.forEach((idx,k)=>{
-     const sc=p.scenes[idx],v=genList[k];
-     if(!sc||!v||!Array.isArray(v.shots)||v.shots.length<3||!v.shots.every(isUsableAiShot)){stillMissing.push(idx+1);return}
-     if(sc.prevVisual===undefined)sc.prevVisual=sc.visual||"";
-     if(sc.prevPrompt===undefined)sc.prevPrompt=sc.prompt||"";
-     sc.visual=v.visual;sc.prompt=v.prompt;sc.shots=v.shots;sc.visualSource="ai"});
-    await putProject(p);try{renderScenes()}catch(_){}
-    if(stillMissing.length)
-     throw{kind:"visuals-failed",msg:"توقف الإنتاج بأمان ولم تُستهلك أي حصة صور من Agnes: تعذّر تجهيز 3 لقطات صالحة بالذكاء الاصطناعي للمشاهد ("+stillMissing.join("، ")+"). لن أرجع للقالب المحلي حتى لا تُرسم صور خاطئة — أعد المحاولة أو اضغط «أصلح أوصاف الصور» أولاً."};
-    const postPlan=await countShotPlan();
-    if(postPlan.regenExisting>prePlan.regenExisting){
-     const msg2="تنبيه حصة Agnes: بعد تحديث أوصاف اللقطات، توجد "+postPlan.regenExisting+" صورة جاهزة سابقاً ستُعاد توليدها (طلبات Agnes الأولية الجديدة: "+postPlan.willCallAgnes+
-      (postPlan.evalOnly?"، و"+postPlan.evalOnly+" بانتظار التقييم فقط بلا توليد":"")+
-      (postPlan.kept?"، و"+postPlan.kept+" جاهزة محفوظة لن تُعاد":"")+"). هل تؤكد المتابعة؟";
-     if(!confirm(msg2))throw prodCancelledError()}
-    prodStatus("✅ جُهّزت أوصاف اللقطات الثلاث لـ "+needIdx.length+" مشهداً — طلبات Agnes الجديدة: "+postPlan.willCallAgnes+
-     (postPlan.evalOnly?" (و"+postPlan.evalOnly+" بانتظار التقييم فقط)":"")+
-     (postPlan.kept?" (و"+postPlan.kept+" جاهزة محفوظة لن تُعاد)":"")+"…")}}
+     "). هل تؤكد المتابعة؟";
+    if(!confirm(msg))throw prodCancelledError()}}
   for(let i=0;i<p.scenes.length;i++){
    for(let sh=0;sh<3&&!audioOnly;sh++){throwIfProdCancelled(session);
     const id=p.id+":img:"+i+":"+sh;const ex=await getMedia(id);
@@ -3753,15 +3715,14 @@ function renderKeyList(name,label){const list=keyList(name);
   :'<p class="note">لا مفاتيح بعد.</p>';
  $(name+"State").textContent=list.length?list.length+" مفتاح محفوظ":"غير مدخل"}
 window.delKey=(name,i)=>{const list=keyList(name);list.splice(i,1);saveKeyList(name,list);renderKeyStates()};
-function renderKeyStates(){renderKeyList("agnes","Agnes");renderKeyList("gemini","Gemini");renderKeyList("groq","Groq");renderKeyList("openrouter","OpenRouter");
- $("agnesKey").value="";$("geminiKey").value="";$("groqKey").value="";$("openrouterKey").value=""}
+function renderKeyStates(){renderKeyList("agnes","Agnes");renderKeyList("gemini","Gemini");renderKeyList("openrouter","OpenRouter");
+ $("agnesKey").value="";$("geminiKey").value="";$("openrouterKey").value=""}
 function addKey(name,label){const v=$(name+"Key").value.trim();if(!v){alert("الصق المفتاح أولاً.");return}
  const list=keyList(name);if(list.includes(v)){alert("هذا المفتاح مضاف أصلاً.");return}
- list.push(v);saveKeyList(name,list);exhaustedKeys.clear();try{exhaustedTextKeys.clear();exhaustedGroqKeys.clear();exhaustedOpenrouterKeys.clear();exhaustedVisionKeys.clear()}catch(_){}renderKeyStates();
+ list.push(v);saveKeyList(name,list);exhaustedKeys.clear();try{exhaustedTextKeys.clear();exhaustedOpenrouterKeys.clear();exhaustedVisionKeys.clear()}catch(_){}renderKeyStates();
  alert("أُضيف مفتاح "+label+" رقم "+list.length+" وحُفظ على جهازك فقط.")}
 $("saveAgnes").onclick=()=>addKey("agnes","Agnes");
 $("saveGemini").onclick=()=>addKey("gemini","Gemini");
-$("saveGroq").onclick=()=>addKey("groq","Groq");
 $("saveOpenrouter").onclick=()=>addKey("openrouter","OpenRouter");
 $("btnVoiceTest").onclick=async()=>{if(!keys.gemini){alert("أدخل مفتاح Gemini أولاً.");return}
  if(producing||prodSession){$("voiceTestMsg").textContent="الإنتاج يعمل الآن؛ جرّب الصوت بعد اكتماله أو إلغائه حتى لا تتكرر الطلبات.";return}
@@ -7063,45 +7024,13 @@ async function geminiText(prompt,temperature,session){const list=keys.geminiList
   if(lastErr.kind!=="quota")throw lastErr;exhaustedTextKeys.add(k)}
  throw lastErr||apiError(429,"Gemini")}
 var GEMINI_RETRY_DELAYS=[5000];
-var GROQ_RATE_WAIT=10000;
-const exhaustedGroqKeys=new Set();
-/* Groq json_object mode 400s with json_validate_failed when the model
-   (gpt-oss) does not emit valid JSON, and it also requires the word JSON
-   in the messages. Every Groq prompt therefore says JSON explicitly, and
-   a json_validate_failed is retried once on the same key WITHOUT
-   response_format; parseJsonLoose then extracts the JSON object from the
-   free text. The key check sends a tiny plain prompt with no JSON forcing. */
 function ensureJsonWord(prompt){const t=String(prompt||"");
  return /JSON/i.test(t)?t:"المطلوب: أعد النتيجة بصيغة JSON فقط بدون أي شرح.\n"+t}
-function isJsonValidateFailure(out){return out&&out.status===400&&
- /json_validate_failed|failed to validate json/i.test(out.detail||"")}
 function chatMessageText(data){const m=(((data||{}).choices||[])[0]||{}).message||{};
  let c=m.content||"";
  if(Array.isArray(c))c=c.map(x=>typeof x==="string"?x:(x&&x.text)||"").join("");
  if(!String(c).trim())c=m.reasoning||m.reasoning_content||"";
  return String(c||"")}
-async function groqRequest(key,prompt,temperature,session,forceJson,manual,maxTokens){
- const plain=!forceJson&&manual; /* key-check ping: no JSON wording at all */
- const body={model:"openai/gpt-oss-120b",temperature:temperature,
-  max_completion_tokens:maxTokens||6000,messages:plain?
-   [{role:"user",content:prompt}]:
-   [{role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},
-    {role:"user",content:ensureJsonWord(prompt)}]};
- if(forceJson)body.response_format={type:"json_object"};
- return fetchWriting("https://api.groq.com/openai/v1/chat/completions",
-  {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
-   body:JSON.stringify(body)},WRITE_TIMEOUTS.groq,"Groq",session,manual)}
-async function groqText(prompt,temperature,session){const list=keys.groqList;let lastErr=null;
- for(let k=0;k<list.length;k++){if(exhaustedGroqKeys.has(k))continue;
-  let out=await groqRequest(list[k],prompt,temperature,session,true,false);
-  if(isJsonValidateFailure(out))
-   out=await groqRequest(list[k],prompt+"\nتنبيه: أعد JSON صالحاً فقط، يبدأ بـ { وينتهي بـ }، بلا أي نص قبله أو بعده.",
-    temperature,session,false,false);
-  if(out.ok){const txt=chatMessageText(out.data);
-   if(!txt)throw{kind:"invalid",msg:"رجع رد فارغ من Groq."};return txt}
-  lastErr=apiError(out.status,"Groq",out.detail);
-  if(lastErr.kind!=="quota")throw lastErr;exhaustedGroqKeys.add(k)}
- throw lastErr||apiError(429,"Groq")}
 const exhaustedOpenrouterKeys=new Set();
 /* OpenRouter free router can land on a reasoning model that spends a small
    max_tokens budget thinking and returns empty content. Writing therefore
@@ -7157,7 +7086,7 @@ async function openrouterText(prompt,temperature,session){const list=keys.openro
  throw lastErr||apiError(429,"OpenRouter")}
 function waitGeminiRetry(ms,attempt,onProgress,session,nextName){
  return new Promise((resolve,reject)=>{let done=false,btn=null,countTimer=null;
-  const nextEngine=nextName||(keys.groqList.length?"Groq":keys.openrouterList.length?"OpenRouter":"Agnes");
+  const nextEngine=nextName||(keys.openrouterList.length?"OpenRouter":"Agnes");
   const cleanup=()=>{clearTimeout(timer);if(countTimer)clearInterval(countTimer);
    if(btn){btn.classList.add("hidden");btn.onclick=null}
    if(session&&session.controller)try{session.controller.signal.removeEventListener("abort",onAbort)}catch(_){}};
@@ -7174,34 +7103,26 @@ function waitGeminiRetry(ms,attempt,onProgress,session,nextName){
    if(onProgress)onProgress("Gemini مزدحم، إعادة واحدة أخيرة بعد "+left+" ثوانٍ، وإن لم يرد أنتقل فوراً إلى "+nextEngine+"… أو اضغط «أكمل بالاحتياط الآن»")};
   tick();countTimer=setInterval(tick,1000)})}
 /* Engine order for one writing stage. preferNot lists engines to avoid in
-   priority order (auditor/editor prefer an engine different from the writer,
-   editor also different from the auditor when a third keyed engine exists).
-   Agnes is ALWAYS last in audit/edit: it never jumps ahead of the writer
-   or auditor just because they are avoided (that is how Agnes audited a
-   Groq-written story while a Groq key existed). All four engines are
-   still tried before giving up. */
-const WRITE_ENGINES=["Gemini","Groq","OpenRouter","Agnes"];
+   priority order. v4.8: Groq is permanently excluded from story writing,
+   review, and scene visual generation per Hassan's decision. */
+const WRITE_ENGINES=["Gemini","OpenRouter","Agnes"];
 function writeEngineHasKey(engine){
- return engine==="Gemini"?keys.geminiList.length>0:engine==="Groq"?keys.groqList.length>0:
+ return engine==="Gemini"?keys.geminiList.length>0:
   engine==="OpenRouter"?keys.openrouterList.length>0:keys.agnesList.length>0}
-function writerPriorityPref(){try{return localStorage.getItem("writerPriority")||"auto"}catch(_){return"auto"}}
+function writerPriorityPref(){try{const v=localStorage.getItem("writerPriority")||"auto";return v==="Groq"?"auto":v}catch(_){return"auto"}}
 function allowAgnesWritePref(){try{return localStorage.getItem("allowAgnesWrite")==="1"}catch(_){return false}}
-function writeEngineOrder(preferNot){
- /* v3.3: لا نُهبط النص العربي النهائي إلى OpenRouter الضعيف أبداً ما دام
-    Gemini أو Groq متاحَين! التبديل عند avoid يحدث فقط بين القويَين
-    (Gemini وGroq)، ولا يُستخدم OpenRouter إلا عند تعذر الاثنين معاً،
+function writeEngineOrder(preferNot,exclude){
+ /* v4.8: استبعاد Groq نهائياً من مسار الكتابة والمراجعة وتوليد أوصاف الصور؛
+    ويبقى Gemini أولاً قبل OpenRouter ما لم يختَر حسن OpenRouter صراحة،
     ولا يُستخدم Agnes إلا بسماح صريح أو غياب كل المفاتيح الأخرى. */
+ const excluded=new Set(["Groq",...(Array.isArray(exclude)?exclude:[])]);
  const pref=writerPriorityPref();
- let strong=WRITE_ENGINES.filter(e=>e!=="Agnes");
- if(pref!=="auto"&&strong.includes(pref))strong=[pref,...strong.filter(e=>e!==pref)];
- const avoid=(preferNot||[]).filter(Boolean);
- const topTwo=strong.filter(e=>e==="Gemini"||e==="Groq");
- const rest=strong.filter(e=>e!=="Gemini"&&e!=="Groq");
- const ordered=topTwo.filter(e=>!avoid.includes(e))
-  .concat(topTwo.filter(e=>avoid.includes(e)))
-  .concat(rest);
+ const strong=WRITE_ENGINES.filter(e=>e!=="Agnes"&&!excluded.has(e));
+ const top=strong.filter(e=>e==="Gemini");
+ const rest=strong.filter(e=>e!=="Gemini");
+ const ordered=(pref==="OpenRouter"&&rest.includes("OpenRouter"))?rest.concat(top):top.concat(rest);
  const noStrongKeys=!strong.some(writeEngineHasKey);
- return(allowAgnesWritePref()||noStrongKeys)?ordered.concat(["Agnes"]):ordered}
+ return(!excluded.has("Agnes")&&(allowAgnesWritePref()||noStrongKeys))?ordered.concat(["Agnes"]):ordered}
 try{
  const wp=$("writerPrioritySel"),nv=$("narratorVoiceSel"),aw=$("allowAgnesWrite"),wm=$("writerPrefsMsg");
  if(wp){wp.value=writerPriorityPref();wp.onchange=()=>{try{localStorage.setItem("writerPriority",wp.value)}catch(_){}
@@ -7227,18 +7148,6 @@ async function tryWriteEngine(engine,prompt,temperature,onProgress,session,next,
      if(onProgress)onProgress("تمام، أكمل الكتابة بالاحتياط الآن بدون انتظار Gemini…");
      e.announced=true;throw e}
     throw e}}}
- if(engine==="Groq"){
-  try{return parseJsonLoose(await groqText(prompt,temperature,session))}
-  catch(e){
-   if(e&&e.kind==="cancelled")throw e;
-   if(isCapError(e))throw e;
-   record("Groq",e);
-   if(e&&e.kind==="quota"){
-    if(onProgress)onProgress("Groq وصل حد المعدل، أنتظر قليلاً وأعيد المحاولة مرة واحدة…");
-    await sleepWriting(GROQ_RATE_WAIT,session);
-    exhaustedGroqKeys.clear();
-    return parseJsonLoose(await groqText(prompt,temperature,session))}
-   throw e}}
  if(engine==="OpenRouter")return parseJsonLoose(await openrouterText(prompt,temperature,session));
  const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:temperature,max_tokens:6000,messages:[
   {role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},
@@ -7252,7 +7161,7 @@ async function llmJsonMeta(prompt,temperature,onProgress,session,opts){
  const record=(engine,error)=>{const old=failures.findIndex(x=>x.engine===engine);
   const item={engine:engine,error:error||{kind:"other",msg:"سبب غير معروف"}};
   if(old>=0)failures[old]=item;else failures.push(item)};
- const order=writeEngineOrder(opts&&opts.preferNot);
+ const order=writeEngineOrder(opts&&opts.preferNot,opts&&opts.exclude);
  const timeoutOf=e=>e==="Gemini"?25:e==="Agnes"?60:30;
  for(let idx=0;idx<order.length;idx++){const engine=order[idx];
   if(!writeEngineHasKey(engine)){record(engine,{kind:"missing",msg:"المفتاح غير موجود"});continue}
@@ -7272,7 +7181,7 @@ async function llmJson(prompt,temperature,onProgress,session,opts){
  return (await llmJsonMeta(prompt,temperature,onProgress,session,opts)).data}
 /* ---------- writing-key health check: one tiny request per engine ---------- */
 async function checkOneWriteEngine(engine){
- const list=engine==="Gemini"?keys.geminiList:engine==="Groq"?keys.groqList:
+ const list=engine==="Gemini"?keys.geminiList:
   engine==="OpenRouter"?keys.openrouterList:keys.agnesList;
  if(!list.length)return engine+": ❌ المفتاح غير موجود / غير مدخل في الإعدادات";
  let lastErr=null;
@@ -7287,13 +7196,10 @@ async function checkOneWriteEngine(engine){
    if(!out.ok)throw apiError(out.status,"Gemini",out.detail);
    const txt=((((out.data||{}).candidates||[])[0]||{}).content||{}).parts?.map(x=>x.text||"").join("")||"";
    if(!txt)throw{kind:"invalid",msg:"رد فارغ"}}
-  else if(engine==="Groq"||engine==="OpenRouter"){
-   /* tiny plain ping: no response_format/JSON forcing (that alone caused
-      Groq 400 json_validate_failed) and enough tokens for reasoning
-      models, which returned empty content at 16 tokens */
-   const out=engine==="Groq"?
-    await groqRequest(key,"قل كلمة واحدة: جاهز",0,null,false,true,256):
-    await openrouterCall(key,"قل كلمة واحدة: جاهز",0,null,true,1024);
+  else if(engine==="OpenRouter"){
+   /* tiny plain ping: no response_format/JSON forcing and enough tokens
+      for reasoning models, which returned empty content at 16 tokens */
+   const out=await openrouterCall(key,"قل كلمة واحدة: جاهز",0,null,true,1024);
    if(!out.ok)throw apiError(out.status,engine,out.detail);
    if(!chatMessageText(out.data).trim())throw emptyReplyReason(engine,out.data)}
   else{
@@ -7315,7 +7221,7 @@ async function checkWriteKeys(){
  if(msg)msg.textContent="جارٍ فحص Gemini…";
  const lines=[];
  try{
-  for(const engine of["Gemini","Groq","OpenRouter","Agnes"]){
+  for(const engine of["Gemini","OpenRouter","Agnes"]){
    if(msg)msg.textContent=sanitizeSecrets((lines.length?lines.join("\n")+"\n":"")+"جارٍ فحص "+engine+"…");
    lines.push(await checkOneWriteEngine(engine))}
   if(msg)msg.textContent=sanitizeSecrets(lines.join("\n")+"\nالفحص طلب صغير واحد لكل مفتاح حتى ينجح واحد، ولم تظهر أي مفاتيح.");
@@ -7503,7 +7409,7 @@ async function generateSceneVisuals(p,scenes,onProgress,session,manual){
   charBlock+
   "المشاهد:\n"+scenes.map((x,i)=>"المشهد "+(i+1)+": "+String((x&&x.narration)||"").trim()).join("\n")+
   '\nأعد JSON بهذا الشكل فقط، بنفس عدد المشاهد ('+scenes.length+'): '+shape;
- const res=await llmJson(prompt,.25,onProgress,session,manual?{preferNot:[]}:undefined);
+ const res=await llmJson(prompt,.25,onProgress,session,Object.assign(manual?{preferNot:[]}:{},{exclude:["Groq"]}));
  if(!res||!Array.isArray(res.scenes)||res.scenes.length!==scenes.length)
   throw{kind:"invalid",msg:"رجع وصف صور ناقص العدد"};
  const extractedChars=Array.isArray(res.characters)?normalizeCharacters(res.characters):[];

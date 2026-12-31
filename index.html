@@ -872,39 +872,65 @@ code{background:var(--bg-deep);padding:2px 7px;border-radius:7px;direction:ltr;d
  </div>
  <div class="card">
   <h3>مفتاح OpenRouter لكتابة القصص (احتياط إضافي)</h3>
-  <p class="note">اختياري ومجاني من <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>: سجّل، أنشئ مفتاحاً والصقه هنا. الموقع يستخدم النماذج المجانية فقط ولا يشتري رصيداً ولا يحتاج بطاقة. يُستخدم لكتابة القصة بعد Gemini وقبل Agnes، ويُحفظ على جهازك فقط ولا يظهر.</p>
+  <p class="note">اختياري ومجاني من <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>: سجّل، أنشئ مفتاحاً والصقه هنا. الموقع يستخدم النماذج المجانية فقط ولا يشتري رصيداً ولا يحتاج بطاقة. يُستخدم لكتابة القصة بعد Gemini وقبل البدائل الأخرى، ويُحفظ على جهازك فقط ولا يظهر.</p>
   <div id="openrouterKeyList"></div>
   <input id="openrouterKey" type="password" autocomplete="off" placeholder="الصق مفتاح OpenRouter هنا">
   <div class="row"><button class="btn" id="saveOpenrouter">➕ إضافة المفتاح</button><span id="openrouterState"></span></div>
  </div>
  <div class="card">
+  <h3>مفتاح Pollinations للصور والكتابة معاً (احتياط مجاني)</h3>
+  <p class="note">اختياري ومجاني من <a href="https://enter.pollinations.ai/keys" target="_blank" rel="noopener">enter.pollinations.ai/keys</a>: مفتاح واحد يفتح لك <b>توليد الصور (Z-Image Turbo / FLUX) والكتابة (GPT-5.4 Nano) معاً</b> مباشرة من المتصفح، ويدعم إضافة أكثر من مفتاح للتدوير التلقائي عند نفاد الحصة.</p>
+  <div id="pollinationsKeyList"></div>
+  <input id="pollinationsKey" type="password" autocomplete="off" placeholder="الصق مفتاح Pollinations هنا">
+  <div class="row"><button class="btn" id="savePollinations">➕ إضافة المفتاح</button><span id="pollinationsState"></span></div>
+ </div>
+ <div class="card">
+  <h3>🌐 بدائل مجانية بلا مفتاح API (Puter.js وAI Horde)</h3>
+  <p class="note"><b>Puter.js:</b> يعمل مباشرة من المتصفح للصور والكتابة بلا مفتاح API (يحتاج تسجيل دخول بحساب Puter مجاني من المتصفح). <b>AI Horde:</b> مجاني بلا حساب وبلا مفتاح لكنه بطيء (طابور مجتمعي) — خيار احتياطي أخير للصور فقط.</p>
+  <label style="cursor:pointer;display:block;margin:6px 0"><input type="checkbox" id="allowPuter" style="width:auto"> تفعيل Puter.js كبديل تلقائي للصور والكتابة</label>
+  <div class="row"><button class="btn alt" id="btnPuterLogin">🔐 ربط / فحص حساب Puter</button><span id="puterState" class="note"></span></div>
+  <label style="cursor:pointer;display:block;margin:8px 0 4px"><input type="checkbox" id="allowAiHorde" style="width:auto"> تفعيل AI Horde كاحتياطي أخير للصور (بطيء — قد ينتظر دقيقة أو أكثر)</label>
+ </div>
+ <div class="card">
   <h3>🔍 فحص محركات الكتابة</h3>
-  <p class="note">يفحص Gemini وOpenRouter وAgnes بطلب صغير جداً لكل مفتاح حتى ينجح واحد، ويبين هل المفتاح موجود والمحرك يعمل أو مزدحم أو حصته منتهية أو مفتاحه مرفوض، بدون إظهار أي مفتاح وبدون كتابة قصة.</p>
+  <p class="note">يفحص Gemini وOpenRouter وPollinations وAgnes بطلب صغير جداً لكل مفتاح حتى ينجح واحد، ويبين هل المفتاح موجود والمحرك يعمل أو مزدحم أو حصته منتهية أو مفتاحه مرفوض، بدون إظهار أي مفتاح وبدون كتابة قصة.</p>
   <button class="btn" id="btnCheckWriteKeys">🔍 افحص مفاتيح الكتابة</button>
   <p class="note" id="writeKeysCheckMsg"></p>
  </div>
  <div class="card">
-  <h3>🎛️ أولوية الكاتب وصوت الراوي</h3>
-  <p class="note">تختار أي محرك يكتب ويدقق ويحرر أولاً. Agnes ممنوع من كتابة أو تحرير العربية إلا إذا سمحت له بنفسك هنا، أو غابت مفاتيح كل المحركات الأقوى فلا يبقى غيره.</p>
+  <h3>🎛️ أولوية الكاتب ومحرك الصور وصوت الراوي</h3>
+  <p class="note">تختار أولوية محرك الكتابة ومحرك الصور؛ وعند تأخر أو تعذّر أي محرك ينتقل الموقع تلقائياً للبديل التالي في السلسلة. Agnes ممنوع من كتابة أو تحرير العربية إلا إذا سمحت له بنفسك هنا، أو غابت كل المحركات الأخرى.</p>
   <div class="grid2">
    <div>
     <label>أولوية محرك الكتابة والتحرير</label>
     <select id="writerPrioritySel">
-     <option value="auto" selected>تلقائي: الأقوى أولاً (Gemini ← OpenRouter)</option>
+     <option value="auto" selected>تلقائي (Gemini ← OpenRouter ← Pollinations ← Puter)</option>
      <option value="Gemini">Gemini أولاً</option>
      <option value="OpenRouter">OpenRouter أولاً</option>
+     <option value="Pollinations">Pollinations أولاً</option>
+     <option value="Puter">Puter.js أولاً</option>
     </select>
    </div>
    <div>
-    <label>صوت الراوي للقصص الجديدة (Gemini TTS)</label>
-    <select id="narratorVoiceSel">
-     <option value="Charon" selected>Charon (عميق ووقور — الافتراضي)</option>
-     <option value="Orus">Orus (حازم ودرامي)</option>
-     <option value="Fenrir">Fenrir (هادئ وحميمي)</option>
-     <option value="Aoede">Aoede (نسائي ناعم)</option>
-     <option value="Puck">Puck (شبابي سريع)</option>
+    <label>أولوية محرك الصور</label>
+    <select id="imagePrioritySel">
+     <option value="auto" selected>تلقائي (Agnes ← Pollinations ← Puter ← AI Horde)</option>
+     <option value="Agnes">Agnes أولاً</option>
+     <option value="Pollinations">Pollinations أولاً</option>
+     <option value="Puter">Puter.js أولاً</option>
+     <option value="AIHorde">AI Horde أولاً</option>
     </select>
    </div>
+  </div>
+  <div style="margin-top:8px">
+   <label>صوت الراوي للقصص الجديدة (Gemini TTS)</label>
+   <select id="narratorVoiceSel">
+    <option value="Charon" selected>Charon (عميق ووقور — الافتراضي)</option>
+    <option value="Orus">Orus (حازم ودرامي)</option>
+    <option value="Fenrir">Fenrir (هادئ وحميمي)</option>
+    <option value="Aoede">Aoede (نسائي ناعم)</option>
+    <option value="Puck">Puck (شبابي سريع)</option>
+   </select>
   </div>
   <label style="cursor:pointer"><input type="checkbox" id="allowAgnesWrite" style="width:auto"> السماح لـ Agnes بكتابة أو تحرير القصص كخيار أخير (غير موصى به للعربية)</label>
   <p class="note" id="writerPrefsMsg"></p>
@@ -1285,8 +1311,8 @@ function keyList(name){let list=[];
  const legacy=String(localStorage.getItem(name+"Key")||"").trim();return legacy?[legacy]:[]}
 function saveKeyList(name,list){list=cleanKeyList(list);localStorage.setItem(name+"Keys",JSON.stringify(list));
  if(list.length)localStorage.setItem(name+"Key",list[0]);else localStorage.removeItem(name+"Key");return list}
-const keys={get agnesList(){return keyList("agnes")},get geminiList(){return keyList("gemini")},get groqList(){return keyList("groq")},get openrouterList(){return keyList("openrouter")},
- get agnes(){return this.agnesList[0]||""},get gemini(){return this.geminiList[0]||""},get groq(){return this.groqList[0]||""},get openrouter(){return this.openrouterList[0]||""}};
+const keys={get agnesList(){return keyList("agnes")},get geminiList(){return keyList("gemini")},get groqList(){return keyList("groq")},get openrouterList(){return keyList("openrouter")},get pollinationsList(){return keyList("pollinations")},
+ get agnes(){return this.agnesList[0]||""},get gemini(){return this.geminiList[0]||""},get groq(){return this.groqList[0]||""},get openrouter(){return this.openrouterList[0]||""},get pollinations(){return this.pollinationsList[0]||""}};
 let lastKeyNote="";const exhaustedKeys=new Set();
 function keyNote(msg){msg=sanitizeSecrets(msg);lastKeyNote=msg;const el=$("prodStatus");if(el&&producing)el.textContent=msg}
 /* ---------- protection (audit item 10): unified request caps + secret scrubbing ----------
@@ -1363,7 +1389,7 @@ function renderReqCounter(){try{const el=$("reqCountState");if(!el)return;
    REQ_CAPS.perWriting+"، وسقف الإجراء اليدوي الواحد "+REQ_CAPS.perManualAction+
    ". عند بلوغ أي سقف التوقف آمن والجاهز لا يُعاد، ويُستأنف من الناقص فقط."}catch(_){}}
 function knownSecretValues(){const out=[];
- try{for(const n of["agnes","gemini","groq","openrouter"])
+ try{for(const n of["agnes","gemini","groq","openrouter","pollinations"])
   for(const v of keyList(n))out.push(v)}catch(_){}
  try{const g=localStorage.getItem("ghToken");if(g)out.push(g)}catch(_){}
  try{const n=JSON.parse(localStorage.getItem("notifySettings")||"{}");
@@ -1398,7 +1424,7 @@ function cleanForExport(v,depth){depth=depth||0;if(depth>12)return null;
    out[k]=cleanForExport(v[k],depth+1)}return out}
  return v}
 let projects=[],current=null,producing=false,playing=false,exporting=false,exportCancel=false;
-const APP_VERSION="v4.8 — استخدام برومبت الصور الجاهز مباشرة بلا طلبات كتابة وإخراج Groq نهائياً — 2026-12-30";
+const APP_VERSION="v4.9 — تخطي الجاهز في إصلاح الأوصاف + دفعات صغيرة + سلسلة بدائل للكتابة والصور — 2026-12-30";
 try{$("appVersion").textContent=APP_VERSION}catch(_){}
 /* auto-update:start */
 /* فحص تحديث تلقائي: raw.githack قد يخدم نسخة main قديمة من الكاش لساعات،
@@ -1608,7 +1634,8 @@ async function renderHome(){
  const kChip=(name,n,opt)=>'<span class="chip '+(n?"ok":(opt?"":"err"))+'">'+(n?"✅":(opt?"○":"❌"))+" "+name+(n?" ("+n+")":"")+"</span>";
  $("homeStatus").innerHTML="<b>حالة الاستوديو ("+projects.length+" مشاريع):</b>"+
   '<div class="stat-strip">'+kChip("Agnes",keys.agnesList.length,false)+kChip("Gemini",keys.geminiList.length,false)+
-  kChip("OpenRouter",keys.openrouterList.length,true)+"</div>"+
+  kChip("OpenRouter",keys.openrouterList.length,true)+
+  kChip("Pollinations",keys.pollinationsList.length,true)+"</div>"+
   '<div class="note" style="margin-top:8px">'+(lines.join("<br>")||"لا توجد مشاريع بعد.")+"</div>";
  try{renderPendingWriteBanner()}catch(_){}}
 $("btnStories").onclick=async()=>{await renderStories();show("stories")};
@@ -1907,7 +1934,7 @@ $("btnDownloadStoryText").onclick=()=>{if(!current)return;
    every engine request has a hard timeout, the user can cancel, the
    progress line shows stage + engine + elapsed seconds ticking, and the
    create buttons are always re-enabled in finally. */
-var WRITE_TIMEOUTS={gemini:25000,openrouter:30000,agnes:60000};
+var WRITE_TIMEOUTS={gemini:40000,openrouter:45000,pollinations:40000,puter:45000,agnes:60000};
 let writeSession=null;
 function cancelledError(){return{kind:"cancelled",msg:"ألغيت الكتابة. ما انحفظ شيء، والزر جاهز من جديد متى ما حبيت."}}
 function throwIfCancelled(session){if(session&&session.cancelled)throw cancelledError()}
@@ -1918,7 +1945,7 @@ function renderWriteProgress(){const ss=writeSession;if(!ss)return;
 function writeProgress(msg,kind){msg=sanitizeSecrets(msg);const ss=writeSession;if(!ss){try{$("createMsg").textContent=msg}catch(_){}return}
  if(kind==="stage")ss.stage=msg;else ss.engine=msg;renderWriteProgress()}
 function beginWriting(){if(writeSession)return null;
- try{exhaustedKeys.clear();exhaustedTextKeys.clear();exhaustedOpenrouterKeys.clear()}catch(_){}
+ try{exhaustedKeys.clear();exhaustedTextKeys.clear();exhaustedOpenrouterKeys.clear();exhaustedPollinationsTextKeys.clear()}catch(_){}
  const ss={controller:(typeof AbortController!=="undefined")?new AbortController():null,
   cancelled:false,startedAt:Date.now(),stage:"",engine:"",timer:null,
   scope:"writing",manual:false,reqCount:0};
@@ -2001,8 +2028,8 @@ function writeFailureReason(e){
    "رفض النموذج إلزام صيغة JSON (رمز 400)":"الطلب أو النموذج مرفوض"+(e.status?" (رمز "+e.status+")":""));
  return msg||("خطأ غير متوقع"+(e.status?" (رمز "+e.status+")":""))}
 function formatWriteFailures(failures){
- const order=["Gemini","OpenRouter","Agnes"];
- const lines=order.map(name=>{
+ const order=["Gemini","OpenRouter","Pollinations","Puter","Agnes"];
+ const lines=order.filter(name=>name!=="Puter"||puterEnabledPref()||(failures||[]).some(x=>x.engine===name)).map(name=>{
   const f=(failures||[]).find(x=>x.engine===name);
   return "• "+name+": "+(f?writeFailureReason(f.error):"لم يُجرَّب")});
  return sanitizeSecrets("تعذّرت كتابة القصة بالذكاء الاصطناعي. سبب كل محرك:\n"+lines.join("\n"))}
@@ -2878,6 +2905,114 @@ async function referenceImagesDetailed(p,i,sh){
  return refs}
 async function referenceImages(p,i,sh){
  return (await referenceImagesDetailed(p,i,sh)).map(x=>x.uri)}
+/* ---------- multi-provider image fallback chain (v4.9) ---------- */
+function puterEnabledPref(){try{return localStorage.getItem("allowPuter")==="1"}catch(_){return false}}
+function allowAiHordePref(){try{return localStorage.getItem("allowAiHorde")==="1"}catch(_){return false}}
+function imagePriorityPref(){try{return localStorage.getItem("imagePriority")||"auto"}catch(_){return"auto"}}
+function hasAnyImageProvider(){
+ return keys.agnesList.length>0||keys.pollinationsList.length>0||puterEnabledPref()||allowAiHordePref()}
+function imageEngineOrder(){
+ const avail=[];
+ if(keys.agnesList.length>0)avail.push("Agnes");
+ if(keys.pollinationsList.length>0)avail.push("Pollinations");
+ if(puterEnabledPref())avail.push("Puter");
+ if(allowAiHordePref())avail.push("AIHorde");
+ const pref=imagePriorityPref();
+ if(pref&&pref!=="auto"&&avail.includes(pref))
+  return [pref].concat(avail.filter(x=>x!==pref));
+ return avail}
+const exhaustedPollinationsImgKeys=new Set();
+let puterSdkPromise=null;
+async function loadPuterSdk(timeoutMs){
+ if(typeof window!=="undefined"&&window.puter&&window.puter.ai)return window.puter;
+ if(puterSdkPromise)return puterSdkPromise;
+ puterSdkPromise=new Promise((resolve,reject)=>{
+  if(typeof document==="undefined"){puterSdkPromise=null;reject({kind:"other",msg:"Puter.js يعمل داخل المتصفح فقط."});return}
+  let done=false;
+  const finish=(ok,val)=>{if(done)return;done=true;clearTimeout(t);if(!ok)puterSdkPromise=null;ok?resolve(val):reject(val)};
+  const t=setTimeout(()=>finish(false,{kind:"timeout",msg:"تأخر تحميل مكتبة Puter.js أكثر من المسموح."}),timeoutMs||15000);
+  const s=document.createElement("script");
+  s.src="https://js.puter.com/v2/";s.async=true;
+  s.onload=()=>{if(window.puter&&window.puter.ai)finish(true,window.puter);
+   else finish(false,{kind:"other",msg:"لم تتهيأ مكتبة Puter.js بعد التحميل."})};
+  s.onerror=()=>finish(false,{kind:"network",msg:"تعذّر تحميل مكتبة Puter.js من المتصفح."});
+  document.head.appendChild(s)});
+ return puterSdkPromise}
+async function fetchWithTimeout(url,init,timeoutMs,session){
+ throwIfProdCancelled(session);
+ const ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+ let timedOut=false;
+ const timer=ctrl?setTimeout(()=>{timedOut=true;try{ctrl.abort()}catch(_){}},timeoutMs):null;
+ const onParentAbort=()=>{try{if(ctrl)ctrl.abort()}catch(_){}};
+ if(session&&session.controller&&ctrl)session.controller.signal.addEventListener("abort",onParentAbort,{once:true});
+ try{return await fetch(url,Object.assign({},init||{},ctrl?{signal:ctrl.signal}:{}))}
+ catch(e){
+  if(session&&session.cancelled)throw prodCancelledError();
+  if(timedOut)throw{kind:"timeout",msg:"تأخر الرد أكثر من "+Math.round(timeoutMs/1000)+" ثانية."};
+  throw{kind:"network",msg:"تعذّر الاتصال بالخدمة ("+((e&&e.message)||"انقطاع شبكة")+")"}}
+ finally{if(timer)clearTimeout(timer);
+  if(session&&session.controller&&ctrl)try{session.controller.signal.removeEventListener("abort",onParentAbort)}catch(_){}}}
+async function pollinationsImageBlob(prompt,session){
+ const list=keys.pollinationsList;if(!list.length)throw{kind:"key",msg:"لا يوجد مفتاح Pollinations."};
+ let lastErr=null;const seed=Math.floor(Math.random()*999999)+1;
+ for(let k=0;k<list.length;k++){
+  if(exhaustedPollinationsImgKeys.has(k))continue;
+  for(const model of["zimage","flux"]){
+   throwIfProdCancelled(session);
+   const url="https://gen.pollinations.ai/image/"+encodeURIComponent(prompt)+
+    "?model="+encodeURIComponent(model)+"&width=1024&height=576&nologo=true&seed="+seed;
+   const res=await fetchWithTimeout(url,{method:"GET",headers:{"Authorization":"Bearer "+list[k]}},45000,session);
+   if(res.ok){
+    const ct=String(res.headers&&res.headers.get("content-type")||"").toLowerCase();
+    const blob=await res.blob();
+    if((!ct||ct.startsWith("image/"))&&blob&&blob.size>512)return blob;
+    lastErr={kind:"other",msg:"رد Pollinations ليس صورة صالحة."};continue}
+   const detail=await res.text().catch(()=>"");
+   lastErr=apiError(res.status,"Pollinations",detail);
+   if(res.status===400||res.status===404)continue;
+   if(lastErr.kind==="quota"){exhaustedPollinationsImgKeys.add(k);break}
+   throw lastErr}}
+ throw lastErr||apiError(429,"Pollinations")}
+async function puterImageBlob(prompt,session){
+ throwIfProdCancelled(session);
+ const puter=await loadPuterSdk(15000);
+ throwIfProdCancelled(session);
+ const res=await Promise.race([
+  puter.ai.txt2img(prompt),
+  new Promise((_,rej)=>setTimeout(()=>rej({kind:"timeout",msg:"تأخر توليد الصورة عبر Puter.js أكثر من 60 ثانية."}),60000))]);
+ throwIfProdCancelled(session);
+ if(res instanceof Blob&&res.size>512)return res;
+ const src=(res&&typeof res.src==="string"&&res.src)||(res&&typeof res.url==="string"&&res.url)||"";
+ if(src){
+  const r=await fetchWithTimeout(src,{method:"GET"},25000,session);
+  if(r.ok){const b=await r.blob();if(b&&b.size>512)return b}}
+ throw{kind:"other",msg:"تعذّر قراءة الصورة العائدة من Puter.js (تأكد من تسجيل الدخول في الإعدادات)."}}
+async function aiHordeImageBlob(prompt,session){
+ throwIfProdCancelled(session);
+ const hdr={"Content-Type":"application/json","apikey":"0000000000","Client-Agent":"StoryStudio:4.9:local"};
+ const sub=await fetchWithTimeout("https://aihorde.net/api/v2/generate/async",{method:"POST",headers:hdr,
+  body:JSON.stringify({prompt:prompt,params:{width:576,height:576,steps:20,n:1},r2:true,nsfw:false})},20000,session);
+ if(!sub.ok)throw apiError(sub.status,"AI Horde",await sub.text().catch(()=>""));
+ const j=await sub.json().catch(()=>null);
+ if(!j||!j.id)throw{kind:"other",msg:"لم يرجع معرف طلب من AI Horde."};
+ const deadline=Date.now()+90000;
+ while(Date.now()<deadline){
+  throwIfProdCancelled(session);
+  await new Promise(r=>setTimeout(r,4000));
+  throwIfProdCancelled(session);
+  const ck=await fetchWithTimeout("https://aihorde.net/api/v2/generate/check/"+encodeURIComponent(j.id),{method:"GET",headers:hdr},15000,session);
+  if(!ck.ok)continue;
+  const cj=await ck.json().catch(()=>null);
+  if(cj&&cj.done){
+   const st=await fetchWithTimeout("https://aihorde.net/api/v2/generate/status/"+encodeURIComponent(j.id),{method:"GET",headers:hdr},20000,session);
+   const sj=await st.json().catch(()=>null);
+   const imgUrl=sj&&Array.isArray(sj.generations)&&sj.generations[0]&&sj.generations[0].img;
+   if(imgUrl){
+    const ir=await fetchWithTimeout(imgUrl,{method:"GET"},25000,session);
+    if(ir.ok){const b=await ir.blob();if(b&&b.size>512)return b}}
+   throw{kind:"other",msg:"انتهى طلب AI Horde بلا صورة صالحة."}}
+  if(cj&&cj.faulted)throw{kind:"other",msg:"تعثر طلب AI Horde."}}
+ throw{kind:"timeout",msg:"تأخر طابور AI Horde أكثر من 90 ثانية."}}
 async function genImage(p,i,sh,session,opts){
  return dedupeProd(p.id+":img:"+i+":"+sh,()=>genImageOnce(p,i,sh,session||prodSession,opts))}
 async function genImageOnce(p,i,sh,session,opts){throwIfProdCancelled(session);
@@ -2885,19 +3020,44 @@ async function genImageOnce(p,i,sh,session,opts){throwIfProdCancelled(session);
  const explicitPrompt=(opts&&typeof opts.prompt==="string"&&opts.prompt.trim())?opts.prompt.trim():"";
  const allowExplicit=!!(explicitPrompt&&opts&&opts.explicitFix&&!isLocalFallbackPrompt(explicitPrompt));
  if(!allowExplicit&&!hasUsableAiForShot(s,sh))
-  throw{kind:"visuals-failed",msg:"توقف توليد هذه اللقطة بأمان ولم تُستهلك أي حصة صور من Agnes: هذا المشهد بلا برومبت ذكاء اصطناعي صالح (قالب محلي فقط). اضغط «🖼️ أصلح أوصاف الصور» أو «أنتج الصور» أولاً لتجهيز اللقطات الثلاث بالذكاء الاصطناعي."};
+  throw{kind:"visuals-failed",msg:"توقف توليد هذه اللقطة بأمان ولم تُستهلك أي حصة صور: هذا المشهد بلا برومبت ذكاء اصطناعي صالح (قالب محلي فقط). اضغط «🖼️ أصلح أوصاف الصور» أو «أنتج الصور» أولاً لتجهيز اللقطات الثلاث بالذكاء الاصطناعي."};
  const prompt=explicitPrompt||shotPrompt(p,s,sh);
  const refs=await referenceImagesDetailed(p,i,sh);throwIfProdCancelled(session);
  const refPrefix=refs.length?("CHARACTER IDENTITY REFERENCES ONLY ("+refs.length+"): copy ONLY each person's face, age, clothes and hijab color. IGNORE the reference background, room, furniture, framing and pose completely — the new scene's place, action, pose and key object come from the prompt below and must differ from the reference image: "):"";
- const body={model:"agnes-image-2.5-flash",prompt:refPrefix+prompt,size:"1K",ratio:"16:9",return_base64:true,extra_body:{response_format:"b64_json"}};
- if(refs.length)body.extra_body.image=refs.map(r=>r.uri);
- let d;try{d=await agnes("/images/generations",body,null,{session:session})}catch(e){
-  if(!refs.length||e.kind!=="other")throw e;
-  delete body.extra_body.image;body.prompt=prompt;
-  d=await agnes("/images/generations",body,null,{session:session})}
- const blob=await extractImageBlob(d,session);
+ const order=imageEngineOrder();
+ if(!order.length)throw{kind:"key",msg:"لا يوجد محرك صور مهيأ. أدخل مفتاح Agnes أو Pollinations أو فعّل Puter.js من الإعدادات."};
+ let blob=null,sentPromptText=prompt,usedEngine="",lastErr=null;const imgFailures=[];
+ for(let ei=0;ei<order.length;ei++){
+  const engine=order[ei];
+  throwIfProdCancelled(session);
+  try{
+   if(engine==="Agnes"){
+    const body={model:"agnes-image-2.5-flash",prompt:refPrefix+prompt,size:"1K",ratio:"16:9",return_base64:true,extra_body:{response_format:"b64_json"}};
+    if(refs.length)body.extra_body.image=refs.map(r=>r.uri);
+    let d;try{d=await agnes("/images/generations",body,null,{session:session})}catch(e){
+     if(!refs.length||e.kind!=="other")throw e;
+     delete body.extra_body.image;body.prompt=prompt;
+     d=await agnes("/images/generations",body,null,{session:session})}
+    blob=await extractImageBlob(d,session);sentPromptText=String(body.prompt||prompt||"")}
+   else if(engine==="Pollinations"){
+    blob=await pollinationsImageBlob(prompt,session);sentPromptText=prompt}
+   else if(engine==="Puter"){
+    blob=await puterImageBlob(prompt,session);sentPromptText=prompt}
+   else if(engine==="AIHorde"){
+    blob=await aiHordeImageBlob(prompt,session);sentPromptText=prompt}
+   usedEngine=engine;break}
+  catch(e){
+   if(e&&e.kind==="cancelled")throw e;
+   if(isCapError(e))throw e;
+   lastErr=e;imgFailures.push(engine+": "+writeFailureReason(e));
+   const next=order[ei+1];
+   if(next)prodStatus("تعذّر توليد الصورة عبر "+engine+" ("+writeFailureReason(e)+") — أنتقل تلقائياً إلى "+next+"…")}}
+ if(!blob){
+  if(order.length===1&&lastErr)throw lastErr;
+  const allQuota=imgFailures.length>0&&lastErr&&lastErr.kind==="quota";
+  throw{kind:allQuota?"quota":"other",msg:"تعذّرت كل محركات الصور المفعّلة:\n• "+imgFailures.join("\n• ")}}
  await putMedia({id:p.id+":img:"+i+":"+sh,blob,hash:hash(shotPrompt(p,s,sh)),
-  sentPrompt:String(body.prompt||prompt||""),
+  sentPrompt:sentPromptText,provider:usedEngine,
   imageCheck:(opts&&opts.imageCheck)||{status:"pending",attempts:0,at:Date.now()}})}
 /* ---------- image/scene match evaluation (audit item 7) ----------
    After each NEW image/sub-shot is generated it is scored by Gemini vision
@@ -3349,11 +3509,11 @@ async function produce(p,opts){if(producing||prodSession||!p)return false;
  const imagesOnly=!audioOnly&&(visualTrialOn()||!!opts.imagesOnly);
  if(otherTabProducing()){prodStatus("الإنتاج يعمل الآن في تبويب آخر من هذا المتصفح، فلم أبدأ إنتاجاً ثانياً حتى لا تتكرر الطلبات. انتظر اكتماله أو أوقفه من تبويبه.");
   return false}
- if(imagesOnly&&!keys.agnes){alert("أدخل مفتاح Agnes أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return false}
+ if(imagesOnly&&!hasAnyImageProvider()){alert("أدخل مفتاح Agnes أو Pollinations أو فعّل Puter.js أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return false}
  if(audioOnly&&!keys.gemini){alert("أدخل مفتاح Gemini أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return false}
- if(!imagesOnly&&!audioOnly&&(!keys.agnes||!keys.gemini)){alert("أدخل مفتاحي Agnes وGemini أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return false}
+ if(!imagesOnly&&!audioOnly&&(!hasAnyImageProvider()||!keys.gemini)){alert("أدخل محرك صور (Agnes أو Pollinations أو Puter.js) ومفتاح Gemini أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return false}
  const session=beginProduction(p);if(!session)return false;
- exhaustedKeys.clear();exhaustedVisionKeys.clear();p.waiting="";p.producing=true;
+ exhaustedKeys.clear();exhaustedVisionKeys.clear();exhaustedPollinationsImgKeys.clear();p.waiting="";p.producing=true;
  const beat=()=>{try{localStorage.setItem("producingLock",
   JSON.stringify({id:p.id,at:Date.now(),tab:PROD_TAB_ID}))}catch(_){}};
  beat();const beatTimer=setInterval(beat,3000);
@@ -3716,14 +3876,32 @@ function renderKeyList(name,label){const list=keyList(name);
  $(name+"State").textContent=list.length?list.length+" مفتاح محفوظ":"غير مدخل"}
 window.delKey=(name,i)=>{const list=keyList(name);list.splice(i,1);saveKeyList(name,list);renderKeyStates()};
 function renderKeyStates(){renderKeyList("agnes","Agnes");renderKeyList("gemini","Gemini");renderKeyList("openrouter","OpenRouter");
- $("agnesKey").value="";$("geminiKey").value="";$("openrouterKey").value=""}
+ renderKeyList("pollinations","Pollinations");
+ $("agnesKey").value="";$("geminiKey").value="";$("openrouterKey").value="";
+ try{$("pollinationsKey").value=""}catch(_){}
+ try{if($("allowPuter"))$("allowPuter").checked=puterEnabledPref();
+  if($("allowAiHorde"))$("allowAiHorde").checked=allowAiHordePref();
+  if($("imagePrioritySel"))$("imagePrioritySel").value=imagePriorityPref()}catch(_){}}
 function addKey(name,label){const v=$(name+"Key").value.trim();if(!v){alert("الصق المفتاح أولاً.");return}
  const list=keyList(name);if(list.includes(v)){alert("هذا المفتاح مضاف أصلاً.");return}
- list.push(v);saveKeyList(name,list);exhaustedKeys.clear();try{exhaustedTextKeys.clear();exhaustedOpenrouterKeys.clear();exhaustedVisionKeys.clear()}catch(_){}renderKeyStates();
+ list.push(v);saveKeyList(name,list);exhaustedKeys.clear();try{exhaustedTextKeys.clear();exhaustedOpenrouterKeys.clear();exhaustedPollinationsTextKeys.clear();exhaustedPollinationsImgKeys.clear();exhaustedVisionKeys.clear()}catch(_){}renderKeyStates();
  alert("أُضيف مفتاح "+label+" رقم "+list.length+" وحُفظ على جهازك فقط.")}
 $("saveAgnes").onclick=()=>addKey("agnes","Agnes");
 $("saveGemini").onclick=()=>addKey("gemini","Gemini");
 $("saveOpenrouter").onclick=()=>addKey("openrouter","OpenRouter");
+try{$("savePollinations").onclick=()=>addKey("pollinations","Pollinations")}catch(_){}
+try{
+ const ap=$("allowPuter"),ah=$("allowAiHorde"),ip=$("imagePrioritySel"),pb=$("btnPuterLogin"),ps=$("puterState");
+ if(ap){ap.checked=puterEnabledPref();ap.onchange=()=>{try{localStorage.setItem("allowPuter",ap.checked?"1":"0")}catch(_){}showToast(ap.checked?"تم تفعيل Puter.js ✅":"تم إيقاف Puter.js")}}
+ if(ah){ah.checked=allowAiHordePref();ah.onchange=()=>{try{localStorage.setItem("allowAiHorde",ah.checked?"1":"0")}catch(_){}showToast(ah.checked?"تم تفعيل AI Horde كاحتياطي أخير ✅":"تم إيقاف AI Horde")}}
+ if(ip){ip.value=imagePriorityPref();ip.onchange=()=>{try{localStorage.setItem("imagePriority",ip.value)}catch(_){}showToast("حُفظت أولوية محرك الصور ✅")}}
+ if(pb){pb.onclick=async()=>{if(ps)ps.textContent="جارٍ تحميل Puter.js…";try{const puter=await loadPuterSdk(15000);
+   if(puter.auth&&typeof puter.auth.isSignedIn==="function"&&!puter.auth.isSignedIn()&&typeof puter.auth.signIn==="function"){
+    if(ps)ps.textContent="افتح نافذة تسجيل دخول Puter…";await puter.auth.signIn()}
+   const ok=!(puter.auth&&typeof puter.auth.isSignedIn==="function")||puter.auth.isSignedIn();
+   if(ok){try{localStorage.setItem("allowPuter","1");if(ap)ap.checked=true}catch(_){}if(ps)ps.textContent="✅ متصل بحساب Puter وجاهز للصور والكتابة"}
+   else if(ps)ps.textContent="⚠️ لم يكتمل تسجيل الدخول في Puter."}
+  catch(e){if(ps)ps.textContent="⚠️ "+errText(e,"تعذّر الاتصال بـ Puter.js من هذا المتصفح.")}}}}catch(_){}
 $("btnVoiceTest").onclick=async()=>{if(!keys.gemini){alert("أدخل مفتاح Gemini أولاً.");return}
  if(producing||prodSession){$("voiceTestMsg").textContent="الإنتاج يعمل الآن؛ جرّب الصوت بعد اكتماله أو إلغائه حتى لا تتكرر الطلبات.";return}
  $("voiceTestMsg").textContent="جارٍ توليد العيّنة…";
@@ -6400,8 +6578,8 @@ window.qualityGateFix=async(action,arg)=>{
     qualityGateFixBusy=false;await rerun(true);return}
    if(action==="evalUneval"&&!keys.gemini){
     alert("أدخل مفتاح Gemini أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return}
-   if(action!=="evalUneval"&&!keys.agnes){
-    alert("أدخل مفتاح Agnes أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return}
+   if(action!=="evalUneval"&&!hasAnyImageProvider()){
+    alert("أدخل محرك صور (Agnes أو Pollinations أو Puter.js) أولاً من الإعدادات والمفاتيح.");show("settings");renderKeyStates();return}
    const what=action==="evalUneval"?
      "تقييم "+targets.length+" لقطة غير مقيّمة فقط؟ يستهلك طلب رؤية واحداً لكل لقطة من حصة Gemini المجانية، ولا يعيد توليد أي صورة ولا يمس الصوت أو بقية اللقطات.":
      action==="regenFailed"?
@@ -7084,9 +7262,41 @@ async function openrouterText(prompt,temperature,session){const list=keys.openro
   lastErr=apiError(out.status,"OpenRouter",out.detail);
   if(lastErr.kind!=="quota")throw lastErr;exhaustedOpenrouterKeys.add(k)}
  throw lastErr||apiError(429,"OpenRouter")}
+const exhaustedPollinationsTextKeys=new Set();
+async function pollinationsTextRequest(key,prompt,temperature,session,manual,maxTokens){
+ return fetchWriting("https://gen.pollinations.ai/v1/chat/completions",
+  {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+   body:JSON.stringify({model:"openai",temperature:temperature,max_tokens:maxTokens||6000,messages:manual?
+    [{role:"user",content:prompt}]:
+    [{role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},
+     {role:"user",content:ensureJsonWord(prompt)}]})},
+  WRITE_TIMEOUTS.pollinations,"Pollinations",session,manual)}
+async function pollinationsText(prompt,temperature,session){const list=keys.pollinationsList;let lastErr=null;
+ for(let k=0;k<list.length;k++){if(exhaustedPollinationsTextKeys.has(k))continue;
+  const out=await pollinationsTextRequest(list[k],prompt,temperature,session,false,6000);
+  if(out.ok){const txt=chatMessageText(out.data);
+   if(!txt.trim())throw emptyReplyReason("Pollinations",out.data);return txt}
+  lastErr=apiError(out.status,"Pollinations",out.detail);
+  if(lastErr.kind!=="quota")throw lastErr;exhaustedPollinationsTextKeys.add(k)}
+ throw lastErr||apiError(429,"Pollinations")}
+async function puterText(prompt,session){
+ throwIfCancelled(session);
+ const puter=await loadPuterSdk(15000);
+ throwIfCancelled(session);
+ const fullPrompt="أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح.\n\n"+ensureJsonWord(prompt);
+ const res=await Promise.race([
+  puter.ai.chat(fullPrompt),
+  new Promise((_,rej)=>setTimeout(()=>rej({kind:"timeout",msg:"تأخر رد Puter.js أكثر من "+Math.round(WRITE_TIMEOUTS.puter/1000)+" ثانية."}),WRITE_TIMEOUTS.puter))]);
+ throwIfCancelled(session);
+ const txt=typeof res==="string"?res:
+  (res&&res.message&&typeof res.message.content==="string"?res.message.content:
+   res&&res.message&&Array.isArray(res.message.content)?res.message.content.map(x=>typeof x==="string"?x:(x&&x.text)||"").join(""):
+   res&&typeof res.text==="string"?res.text:"");
+ if(!String(txt).trim())throw{kind:"invalid",msg:"رجع رد فارغ من Puter.js."};
+ return String(txt)}
 function waitGeminiRetry(ms,attempt,onProgress,session,nextName){
  return new Promise((resolve,reject)=>{let done=false,btn=null,countTimer=null;
-  const nextEngine=nextName||(keys.openrouterList.length?"OpenRouter":"Agnes");
+  const nextEngine=nextName||(keys.openrouterList.length?"OpenRouter":keys.pollinationsList.length?"Pollinations":puterEnabledPref()?"Puter":"Agnes");
   const cleanup=()=>{clearTimeout(timer);if(countTimer)clearInterval(countTimer);
    if(btn){btn.classList.add("hidden");btn.onclick=null}
    if(session&&session.controller)try{session.controller.signal.removeEventListener("abort",onAbort)}catch(_){}};
@@ -7102,25 +7312,23 @@ function waitGeminiRetry(ms,attempt,onProgress,session,nextName){
   const tick=()=>{const left=Math.max(0,Math.ceil((until-Date.now())/1000));
    if(onProgress)onProgress("Gemini مزدحم، إعادة واحدة أخيرة بعد "+left+" ثوانٍ، وإن لم يرد أنتقل فوراً إلى "+nextEngine+"… أو اضغط «أكمل بالاحتياط الآن»")};
   tick();countTimer=setInterval(tick,1000)})}
-/* Engine order for one writing stage. preferNot lists engines to avoid in
-   priority order. v4.8: Groq is permanently excluded from story writing,
-   review, and scene visual generation per Hassan's decision. */
-const WRITE_ENGINES=["Gemini","OpenRouter","Agnes"];
+/* Engine order for one writing stage. v4.9: Groq stays permanently excluded;
+   automatic multi-provider fallback chain (all real-browser CORS verified):
+   Gemini -> OpenRouter -> Pollinations -> Puter (opt-in) -> Agnes (opt-in). */
+const WRITE_ENGINES=["Gemini","OpenRouter","Pollinations","Puter","Agnes"];
 function writeEngineHasKey(engine){
  return engine==="Gemini"?keys.geminiList.length>0:
-  engine==="OpenRouter"?keys.openrouterList.length>0:keys.agnesList.length>0}
+  engine==="OpenRouter"?keys.openrouterList.length>0:
+  engine==="Pollinations"?keys.pollinationsList.length>0:
+  engine==="Puter"?puterEnabledPref():keys.agnesList.length>0}
 function writerPriorityPref(){try{const v=localStorage.getItem("writerPriority")||"auto";return v==="Groq"?"auto":v}catch(_){return"auto"}}
 function allowAgnesWritePref(){try{return localStorage.getItem("allowAgnesWrite")==="1"}catch(_){return false}}
 function writeEngineOrder(preferNot,exclude){
- /* v4.8: استبعاد Groq نهائياً من مسار الكتابة والمراجعة وتوليد أوصاف الصور؛
-    ويبقى Gemini أولاً قبل OpenRouter ما لم يختَر حسن OpenRouter صراحة،
-    ولا يُستخدم Agnes إلا بسماح صريح أو غياب كل المفاتيح الأخرى. */
  const excluded=new Set(["Groq",...(Array.isArray(exclude)?exclude:[])]);
  const pref=writerPriorityPref();
- const strong=WRITE_ENGINES.filter(e=>e!=="Agnes"&&!excluded.has(e));
- const top=strong.filter(e=>e==="Gemini");
- const rest=strong.filter(e=>e!=="Gemini");
- const ordered=(pref==="OpenRouter"&&rest.includes("OpenRouter"))?rest.concat(top):top.concat(rest);
+ const strong=WRITE_ENGINES.filter(e=>e!=="Agnes"&&!excluded.has(e)&&(e!=="Puter"||puterEnabledPref()));
+ const ordered=(pref&&pref!=="auto"&&strong.includes(pref))?
+  [pref].concat(strong.filter(e=>e!==pref)):strong.slice();
  const noStrongKeys=!strong.some(writeEngineHasKey);
  return(!excluded.has("Agnes")&&(allowAgnesWritePref()||noStrongKeys))?ordered.concat(["Agnes"]):ordered}
 try{
@@ -7144,11 +7352,13 @@ async function tryWriteEngine(engine,prompt,temperature,onProgress,session,next,
     const transient=e&&(e.kind==="busy"||e.kind==="network");
     if(transient&&attempt<GEMINI_RETRY_DELAYS.length){
      const skipped=await waitGeminiRetry(GEMINI_RETRY_DELAYS[attempt],attempt+1,onProgress,session,next);
-     if(!skipped){if(onProgress)onProgress("المحرك: Gemini — الإعادة الأخيرة، 25 ثانية كحد أقصى ثم الاحتياط التالي");continue}
+     if(!skipped){if(onProgress)onProgress("المحرك: Gemini — الإعادة الأخيرة، "+Math.round(WRITE_TIMEOUTS.gemini/1000)+" ثانية كحد أقصى ثم الاحتياط التالي");continue}
      if(onProgress)onProgress("تمام، أكمل الكتابة بالاحتياط الآن بدون انتظار Gemini…");
      e.announced=true;throw e}
     throw e}}}
  if(engine==="OpenRouter")return parseJsonLoose(await openrouterText(prompt,temperature,session));
+ if(engine==="Pollinations")return parseJsonLoose(await pollinationsText(prompt,temperature,session));
+ if(engine==="Puter")return parseJsonLoose(await puterText(prompt,session));
  const d=await agnes("/chat/completions",{model:"agnes-3.0-flash",temperature:temperature,max_tokens:6000,messages:[
   {role:"system",content:"أنت كاتب ومحرر قصص غموض عائلي واقعي بالعربية الفصحى السليمة البسيطة. أعد JSON فقط بدون أي شرح."},
   {role:"user",content:prompt}]},{session:session});
@@ -7162,7 +7372,7 @@ async function llmJsonMeta(prompt,temperature,onProgress,session,opts){
   const item={engine:engine,error:error||{kind:"other",msg:"سبب غير معروف"}};
   if(old>=0)failures[old]=item;else failures.push(item)};
  const order=writeEngineOrder(opts&&opts.preferNot,opts&&opts.exclude);
- const timeoutOf=e=>e==="Gemini"?25:e==="Agnes"?60:30;
+ const timeoutOf=e=>Math.round((WRITE_TIMEOUTS[e.toLowerCase()]||40000)/1000);
  for(let idx=0;idx<order.length;idx++){const engine=order[idx];
   if(!writeEngineHasKey(engine)){record(engine,{kind:"missing",msg:"المفتاح غير موجود"});continue}
   const next=order.slice(idx+1).find(writeEngineHasKey)||null;
@@ -7175,14 +7385,15 @@ async function llmJsonMeta(prompt,temperature,onProgress,session,opts){
    if(isCapError(e))throw e;
    record(engine,e);
    if(next&&onProgress&&!(e&&e.announced))
-    onProgress("تعذّرت كتابة "+engine+" ("+writeFailureReason(e)+") أكمل الكتابة بـ "+next+"…")}}
+    onProgress("تعذّرت كتابة "+engine+" ("+writeFailureReason(e)+") أنتقل تلقائياً إلى "+next+"…")}}
  throw{kind:"all-engines",failures:failures,msg:formatWriteFailures(failures)}}
 async function llmJson(prompt,temperature,onProgress,session,opts){
  return (await llmJsonMeta(prompt,temperature,onProgress,session,opts)).data}
 /* ---------- writing-key health check: one tiny request per engine ---------- */
 async function checkOneWriteEngine(engine){
  const list=engine==="Gemini"?keys.geminiList:
-  engine==="OpenRouter"?keys.openrouterList:keys.agnesList;
+  engine==="OpenRouter"?keys.openrouterList:
+  engine==="Pollinations"?keys.pollinationsList:keys.agnesList;
  if(!list.length)return engine+": ❌ المفتاح غير موجود / غير مدخل في الإعدادات";
  let lastErr=null;
  for(let ki=0;ki<list.length;ki++){const key=list[ki];
@@ -7197,11 +7408,13 @@ async function checkOneWriteEngine(engine){
    const txt=((((out.data||{}).candidates||[])[0]||{}).content||{}).parts?.map(x=>x.text||"").join("")||"";
    if(!txt)throw{kind:"invalid",msg:"رد فارغ"}}
   else if(engine==="OpenRouter"){
-   /* tiny plain ping: no response_format/JSON forcing and enough tokens
-      for reasoning models, which returned empty content at 16 tokens */
    const out=await openrouterCall(key,"قل كلمة واحدة: جاهز",0,null,true,1024);
    if(!out.ok)throw apiError(out.status,engine,out.detail);
    if(!chatMessageText(out.data).trim())throw emptyReplyReason(engine,out.data)}
+  else if(engine==="Pollinations"){
+   const out=await pollinationsTextRequest(key,"قل كلمة واحدة: جاهز",0,null,true,256);
+   if(!out.ok)throw apiError(out.status,"Pollinations",out.detail);
+   if(!chatMessageText(out.data).trim())throw emptyReplyReason("Pollinations",out.data)}
   else{
    const out=await fetchWriting("https://apihub.agnes-ai.com/v1/chat/completions",
     {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
@@ -7221,7 +7434,7 @@ async function checkWriteKeys(){
  if(msg)msg.textContent="جارٍ فحص Gemini…";
  const lines=[];
  try{
-  for(const engine of["Gemini","OpenRouter","Agnes"]){
+  for(const engine of["Gemini","OpenRouter","Pollinations","Agnes"]){
    if(msg)msg.textContent=sanitizeSecrets((lines.length?lines.join("\n")+"\n":"")+"جارٍ فحص "+engine+"…");
    lines.push(await checkOneWriteEngine(engine))}
   if(msg)msg.textContent=sanitizeSecrets(lines.join("\n")+"\nالفحص طلب صغير واحد لكل مفتاح حتى ينجح واحد، ولم تظهر أي مفاتيح.");
@@ -7384,8 +7597,9 @@ function repairSceneVisuals(scenes,p){
   s.visual=en;s.prompt=en;s.visualSource="local";
   changed++});
  return changed}
-/* توليد أوصاف الصور: 3 لقطات إنجليزية قصيرة (60-90 كلمة) بوصف إيجابي مباشر لكل مشهد في طلب واحد */
-async function generateSceneVisuals(p,scenes,onProgress,session,manual){
+/* توليد أوصاف الصور: 3 لقطات إنجليزية قصيرة (60-90 كلمة) بوصف إيجابي مباشر على دفعات صغيرة (مشهدان/طلب) */
+var VISUAL_BATCH_SIZE=2;
+async function generateSceneVisualsBatch(p,scenes,onProgress,session,manual){
  const hasRealChars=(Array.isArray(p&&p.characters)&&p.characters.length>0)||
   (!isGenericBulkConsistency(p&&p.consistency)&&parseConsistencyCharacters(p||{}).length>0);
  const chars=hasRealChars?storyCharacters(p||{}):[];
@@ -7430,6 +7644,27 @@ async function generateSceneVisuals(p,scenes,onProgress,session,manual){
  if(extractedChars.length)mapped.extractedCharacters=extractedChars;
  if(extractedCons)mapped.extractedConsistency=extractedCons;
  return mapped}
+async function generateSceneVisuals(p,scenes,onProgress,session,manual){
+ const list=Array.isArray(scenes)?scenes:[];
+ if(!list.length)return[];
+ if(list.length<=VISUAL_BATCH_SIZE)
+  return generateSceneVisualsBatch(p,list,onProgress,session,manual);
+ const all=[];let effProj=p;let firstChars=null,firstCons="";
+ const totalBatches=Math.ceil(list.length/VISUAL_BATCH_SIZE);
+ for(let start=0,b=0;start<list.length;start+=VISUAL_BATCH_SIZE,b++){
+  const slice=list.slice(start,start+VISUAL_BATCH_SIZE);
+  const res=await generateSceneVisualsBatch(effProj,slice,
+   m=>{if(onProgress)onProgress("دفعة أوصاف "+(b+1)+"/"+totalBatches+" — "+m)},session,manual);
+  if(res.extractedCharacters&&!firstChars){
+   firstChars=res.extractedCharacters;
+   effProj=Object.assign({},effProj,{characters:firstChars})}
+  if(res.extractedConsistency&&!firstCons){
+   firstCons=res.extractedConsistency;
+   effProj=Object.assign({},effProj,{consistency:firstCons})}
+  for(const item of res)all.push(item)}
+ if(firstChars)all.extractedCharacters=firstChars;
+ if(firstCons)all.extractedConsistency=firstCons;
+ return all}
 async function aiStory(idea,n,invent,onProgress,session,resume){n=[3,4,5,12].includes(Number(n))?Number(n):REQUIRED_SCENES;const wr=wordRangeFor(n);const minLen=Math.min(6,Math.max(2,n));const avoid=usedIdeas().slice(-20).map(x=>sanitizeSecrets(x)).join("؛ ");
  const say=m=>{throwIfCancelled(session);if(onProgress)onProgress(m,"stage")};
  const mode=invent?"invent":"idea";
@@ -7598,42 +7833,83 @@ async function aiStory(idea,n,invent,onProgress,session,resume){n=[3,4,5,12].inc
    visual:(visualList[i]&&visualList[i].visual)||buildSceneEnglishPrompt(x,pseudoProj,i),
    prompt:(visualList[i]&&visualList[i].prompt)||"",shots:(visualList[i]&&visualList[i].shots)||undefined,
    visualSource:(visualList[i]&&visualList[i].visualSource)||"local"}))}}
-/* زر تعبئة أوصاف الصور الفارغة للقصص المحفوظة مسبقاً دون المساس بالنص أو التشكيل أو الصور الجاهزة */
-try{$("btnFillVisuals").onclick=async()=>{
- if(!current||producing)return;
+/* زر تعبئة أوصاف الصور الفارغة للقصص المحفوظة مسبقاً دون المساس بالنص أو التشكيل أو الصور الجاهزة:
+   v4.9: يتخطى كل مشهد برومبته الإنجليزي جاهز تماماً (صفر طلبات كتابة إذا الكل جاهز)،
+   ويطلب الكتابة للناقص فعلاً فقط على دفعات صغيرة (مشهدان/طلب) مع حفظ فوري بعد كل دفعة. */
+function readyScenePromptSignature(sc){
+ if(!sc)return"";
+ const norm=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
+ if(hasAllAiShots(sc))return"shots:"+sc.shots.slice(0,3).map(norm).join("|");
+ if(hasUsableAiForShot(sc,0)){
+  const v=String(sc.visual||"").trim(),q=String(sc.prompt||"").trim();
+  const best=(q&&!isLocalFallbackPrompt(q)&&isUsableAiShot(q))?q:v;
+  return best?("p:"+norm(best)):""}
+ return""}
+function syncReadyScenePromptLocally(sc){
+ if(!sc)return"missing";
+ if(hasAllAiShots(sc)){if(sc.visualSource==="local")sc.visualSource="ai";return"ready"}
+ if(hasUsableAiForShot(sc,0)){
+  const v=String(sc.visual||"").trim(),q=String(sc.prompt||"").trim();
+  const best=(q&&!isLocalFallbackPrompt(q)&&isUsableAiShot(q))?q:v;
+  if(best){
+   if(!q||isLocalFallbackPrompt(q)){if(sc.prevPrompt===undefined)sc.prevPrompt=q;sc.prompt=best}
+   if(!v||isLocalFallbackPrompt(v)){if(sc.prevVisual===undefined)sc.prevVisual=v;sc.visual=best}}
+  sc.visualSource="ai";
+  return"ready"}
+ return"missing"}
+async function fillVisualsAction(){
+ if(!current||producing)return{ready:0,missing:0,aiApplied:0,batches:0};
  const msg=$("fillVisualsMsg"),btn=$("btnFillVisuals");
- btn.disabled=true;
+ if(btn)btn.disabled=true;
  try{
-  const changed=repairSceneVisuals(current.scenes,current);
-  if(changed)await putProject(current);
-  renderScenes();renderSceneAudioMap();
-  /* v4.3: توليد 3 لقطات AI لكل مشهد بطلب واحد للقصص السابقة،
-     دون مساس بالصوت أو الصور الجاهزة (بصماتها القديمة مقبولة). */
-  if(msg)msg.textContent="جارٍ توليد 3 لقطات مختلفة لكل مشهد بطلب واحد… الصوت والصور الجاهزة لا تُمس.";
-  try{
-   const list=await generateSceneVisuals(current,current.scenes,
-    m=>{if(msg)msg.textContent=m},null,true);
-   if(list.extractedCharacters&&(!Array.isArray(current.characters)||!current.characters.length))
-    current.characters=normalizeCharacters(list.extractedCharacters);
-   if(list.extractedConsistency&&isGenericBulkConsistency(current.consistency))
-    current.consistency=list.extractedConsistency;
-   let applied=0;
-   list.forEach((v,i)=>{const sc=current.scenes[i];if(!sc||!v)return;
-    if(sc.prevVisual===undefined)sc.prevVisual=sc.visual||"";
-    if(sc.prevPrompt===undefined)sc.prevPrompt=sc.prompt||"";
-    sc.visual=v.visual;sc.prompt=v.prompt;
-    if(v.shots)sc.shots=v.shots;
-    sc.visualSource=v.visualSource||"ai";applied++});
+  const scenes=Array.isArray(current.scenes)?current.scenes:[];
+  let readyCount=0;const missingIdx=[],seenSigs=new Set();
+  scenes.forEach((sc,i)=>{
+   const sig=readyScenePromptSignature(sc);
+   if(sig&&!seenSigs.has(sig)&&syncReadyScenePromptLocally(sc)==="ready"){
+    seenSigs.add(sig);readyCount++}
+   else missingIdx.push(i)});
+  if(!missingIdx.length){
    await putProject(current);renderScenes();renderSceneAudioMap();
-   if(msg)msg.textContent="أُصلحت أوصاف الصور في "+applied+" مشهداً ✅ صار لكل مشهد 3 لقطات مختلفة (واسعة/متوسطة/قريبة) بقيد أغراض صارم وقفل عمر وحجاب، والصوت والصور الجاهزة لم تُمس ولن تُعاد.";
-   showToast("أُصلحت أوصاف الصور واللقطات ✅");
-  }catch(e){
-   if(msg)msg.textContent=(changed?"أُصلحت الأوصاف محلياً في "+changed+" مشهداً. ":"")+
-    "تعذّر توليد اللقطات بالذكاء الاصطناعي الآن: "+errText(e,"خطأ غير متوقع")+" — الصوت والصور الجاهزة لم تُمس.";
-  }
- }
- catch(e){if(msg)msg.textContent=errText(e,"تعذّر إصلاح أوصاف الصور الآن.")}
- finally{btn.disabled=false}}}catch(_){}
+   if(msg)msg.textContent="كل المشاهد ("+readyCount+") لديها برومبت صور جاهز وصالح بالفعل ✅ — 0 طلبات كتابة (اللقطات الثلاث تُجهّز محلياً تلقائياً عند الإنتاج)، والصوت والصور الجاهزة لم تُمس.";
+   showToast("كل المشاهد جاهزة — 0 طلبات كتابة ✅");
+   return{ready:readyCount,missing:0,aiApplied:0,batches:0}}
+  const totalBatches=Math.ceil(missingIdx.length/VISUAL_BATCH_SIZE);
+  let aiApplied=0,batchesDone=0;
+  try{
+   for(let start=0,b=0;start<missingIdx.length;start+=VISUAL_BATCH_SIZE,b++){
+    const batchIdx=missingIdx.slice(start,start+VISUAL_BATCH_SIZE);
+    const batchScenes=batchIdx.map(idx=>scenes[idx]);
+    const label="دفعة "+(b+1)+"/"+totalBatches+" (المشاهد "+batchIdx.map(x=>x+1).join("، ")+")";
+    if(msg)msg.textContent="جارٍ تجهيز المشاهد الناقصة فقط ("+missingIdx.length+" من "+scenes.length+") — "+label+"… الجاهز لا يُعاد.";
+    const list=await generateSceneVisualsBatch(current,batchScenes,
+     m=>{if(msg)msg.textContent=label+" — "+m},null,true);
+    if(list.extractedCharacters&&(!Array.isArray(current.characters)||!current.characters.length))
+     current.characters=normalizeCharacters(list.extractedCharacters);
+    if(list.extractedConsistency&&isGenericBulkConsistency(current.consistency))
+     current.consistency=list.extractedConsistency;
+    list.forEach((v,j)=>{const sc=scenes[batchIdx[j]];if(!sc||!v)return;
+     if(sc.prevVisual===undefined)sc.prevVisual=sc.visual||"";
+     if(sc.prevPrompt===undefined)sc.prevPrompt=sc.prompt||"";
+     sc.visual=v.visual;sc.prompt=v.prompt;
+     if(v.shots)sc.shots=v.shots;
+     sc.visualSource=v.visualSource||"ai";aiApplied++});
+    batchesDone++;
+    await putProject(current);renderScenes();renderSceneAudioMap()}
+   if(msg)msg.textContent="أُصلحت أوصاف المشاهد الناقصة ("+aiApplied+") على "+totalBatches+" دفعات ✅"+
+    (readyCount?" وتخطّينا "+readyCount+" مشهداً جاهزاً بـ 0 طلبات كتابة":"")+
+    "، والصوت والصور الجاهزة لم تُمس ولن تُعاد.";
+   showToast("أُصلحت أوصاف المشاهد الناقصة ✅");
+   return{ready:readyCount,missing:missingIdx.length,aiApplied:aiApplied,batches:batchesDone}}
+  catch(e){
+   const remaining=missingIdx.length-aiApplied;
+   if(msg)msg.textContent=(readyCount?"تم تخطي "+readyCount+" مشهداً جاهزاً. ":"")+
+    (aiApplied?"حُفظت "+aiApplied+" مشاهد مكتملة قبل التوقف (وبقي "+remaining+"). ":"")+
+    "تعذّر إكمال الدفعة الحالية بالذكاء الاصطناعي الآن: "+errText(e,"خطأ غير متوقع")+" — الصوت والصور الجاهزة لم تُمس.";
+   return{ready:readyCount,missing:missingIdx.length,aiApplied:aiApplied,batches:batchesDone,error:e}}}
+ catch(e){if(msg)msg.textContent=errText(e,"تعذّر إصلاح أوصاف الصور الآن.");return{error:e}}
+ finally{if(btn)btn.disabled=false}}
+try{$("btnFillVisuals").onclick=fillVisualsAction}catch(_){}
 async function saveStory(story,idea){try{repairSceneVisuals(story.scenes,story)}catch(_){}const vs=($("visualStyle")&&$("visualStyle").value)||"natural";
  const p={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:story.title||"قصة جديدة",idea:story.idea||idea||"",
  consistency:story.consistency||"",characters:normalizeCharacters(story.characters),scenes:story.scenes.slice(0,20),
@@ -8030,11 +8306,11 @@ try{$("btnExportZip").onclick=async()=>{if(!current)return;
  const pending=projects.find(p=>p.producing);
  if(pending&&lockFresh&&!producing)setTimeout(async()=>{projects=await getAllProjects();await renderHome();
   const again=projects.find(x=>x.producing);let l2=null;try{l2=JSON.parse(localStorage.getItem("producingLock")||"null")}catch(_){}
-  if(again&&!(l2&&Date.now()-l2.at<8000)&&keys.agnes&&keys.gemini&&!producing){await openStory(again.id);produce(again)}},9000);
+  if(again&&!(l2&&Date.now()-l2.at<8000)&&hasAnyImageProvider()&&keys.gemini&&!producing){await openStory(again.id);produce(again)}},9000);
  if(pending&&!lockFresh){
   const c=await mediaCounts(pending);
   if(c.img>=c.totalImg&&c.aud>=c.totalAud){pending.producing=false;await putProject(pending);await renderHome()}
-  else if(keys.agnes&&keys.gemini){
+  else if(hasAnyImageProvider()&&keys.gemini){
    $("homeStatus").innerHTML+='<br><span class="ok">رجعت ✅ «'+esc(pending.title)+'» تكمل إنتاجها الآن من الناقص فقط، والجاهز لا يُعاد.</span>';
    await openStory(pending.id);produce(pending);return}
   else $("homeStatus").innerHTML+='<br><span class="warn">«'+esc(pending.title)+'» قيد الإنتاج وناقصها يكمل بعد إدخال المفاتيح من الإعدادات.</span>'}
